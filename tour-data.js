@@ -1,374 +1,350 @@
 /* ==========================================================================
-   Curated 12-Stop Exterior & Interior 3D Walkthrough Data (v2 — CD Set + Slides)
-   Coordinate Convention (1 unit = 1 ft):
-     +X = East (Pool Courtyard)    -X = West (Driveway / Carport)
-     +Y = Elevation above 1st Fl   (0.0 = 1st Fl, -1.5 = ADU, +11.69 = 2nd Fl)
-     -Z = North (Street Front)     +Z = South (Rear ADU)
+   Optional Architectural & Material Design Notes (Mapped by Room ID)
+   Synthesized from 10.06.26 CD Set + Interior Design Presentation Boards
    ========================================================================== */
-window.PROPERTY_TOUR = [
-  {
-    id: "north-front",
-    num: "01",
-    shortLabel: "North Front",
-    kicker: "EXTERIOR · NORTH FACADE (A3.0-1)",
-    title: "North Street Arrival",
-    mode: "exterior",
-    cutaway: "full",
-    image: "assets/north-front.jpg",
-    imageTag: "A3.0-1 · North Orthographic Study",
-    camPos: [10, 16.5, -98],
-    camTarget: [-3.5, 11.5, -36],
-    pinPos: [5.5, 10.8, -50.5],
-    dims: [
-      { val: "29'-7½\"", lbl: "High Eave (+FFE)" },
-      { val: "4 : 12", lbl: "Main Shed Pitch" },
-      { val: "10'-0\"", lbl: "Fluted Glass (V)" }
-    ],
-    summary: "Sculptural asymmetrical shed massing anchored by a curved stacked-bond Iron Ore brick entry volume, recessed matte-black Board & Batten window channel (I & A), and 2'-0\" T&G wood-soffit overhangs.",
-    swatches: [
-      { color: "#4d3836", name: "Iron Ore Velour Brick", note: "Vertical stacked-bond masonry on curved entry wall & 2-story vertical pier." },
-      { color: "#f3efe6", name: "Warm Off-White / Ecru Stucco", note: "Smooth primary body cladding across upper shed wall and 4:12 office wing." },
-      { color: "#1f2226", name: "Matte Black Board & Batten", note: "Full-height recessed North channel above, between, and below stacked windows I & A." },
-      { color: "#cfe0e8", name: "Q19 Doric Fluted Glass Block", note: "Twin 1'-4\" × 10'-0\" vertical strips (Type V); dimensional fluted ribs face inward." }
-    ],
-    details: [
-      "Curved dark-charcoal Hardie eyebrow canopy framing the 5'×10' full-lite entry door, 2' sidelite, and 2' transom.",
-      "Architectural vertical linear LED wall sconce centered on the brick field beside the entry.",
-      "Crushed-granite walkway with steel edging leading cleanly to the no-step visitable entry threshold."
-    ]
-  },
-  {
-    id: "pool-courtyard",
-    num: "02",
-    shortLabel: "Pool & Courtyard",
-    kicker: "EXTERIOR · EAST COURTYARD & POOL (A1.0 / A3.0-2)",
-    title: "East Pool & Breeze-Block Courtyard",
-    mode: "exterior",
-    cutaway: "full",
-    image: "assets/pool-courtyard.jpg",
-    imageTag: "A1.0 · Raised D-Pool & Ecru 2nd Story",
-    camPos: [72, 23, -8],
-    camTarget: [8, 9.5, -22],
-    pinPos: [22.5, 2.2, -25.4],
-    dims: [
-      { val: "15' × 11'", lbl: "Raised D-Shape Pool" },
-      { val: "6'-0\" Band", lbl: "Ecru Board & Batten" },
-      { val: "12' × 10'", lbl: "Arched Pool Doors" }
-    ],
-    summary: "Raised D-shaped plunge pool centered directly outside the 12-foot arched Living Room doors under a curved-post black metal pergola, framed by warm off-white/ecru upstairs cladding and geometric triangular pavers.",
-    swatches: [
-      { color: "#18857c", name: "Dragon-Scale Glazed Pool Tile", note: "Scalloped ceramic waterline tile — cut top row with uncut lower course to highlight scale relief." },
-      { color: "#eee9df", name: "Off-White Stucco & 6' B&B Band", note: "Upstairs East & South walls are warm off-white/ecru stucco above & below a 6'-0\" vertical Board & Batten belly band wrapping the curved SE corner." },
-      { color: "#dfd9cc", name: "Posa Architectural Breeze Block", note: "Open rectangular masonry garden wall separating the south driveway & equipment pad from the pool terrace." },
-      { color: "#2b2e33", name: "Triangular Stepping Pavers & Pergola", note: "Large geometric dark stone pavers in black river gravel + curved-post metal trellis over side porch." }
-    ],
-    details: [
-      "Semi-circular West end of the raised-coping pool aligns on axis with the triple-arched Living Room doors.",
-      "Smooth continuous curved glass Dining Bay (Type D curved lites) overlooks the south-west corner of the pool."
-    ]
-  },
-  {
-    id: "entry-stair",
-    num: "03",
-    shortLabel: "Front Entry",
-    kicker: "INTERIOR · 1ST FLOOR FOYER (A5.0 / A5.2)",
-    title: "Front Entry & Curved Stair",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/entry-stair.jpg",
-    imageTag: "A5.0 · Curved Stair & Fluted Walnut Arch",
-    camPos: [3.2, 5.4, -47.2],
-    camTarget: [3.0, 5.0, -35.5],
-    pinPos: [3.5, 4.0, -43.5],
-    dims: [
-      { val: "10'-0\"", lbl: "Ceiling Height" },
-      { val: "8'-0\"", lbl: "Twin Deep Arches" },
-      { val: "33\" / 51\"", lbl: "Archway Depths" }
-    ],
-    summary: "Graphic diagonal black-and-white tile foyer anchored by a sculptural curved plaster stair wall, custom charcoal-stained walnut shoe-storage bench, and wide fluted walnut paneling wrapping twin deep archways.",
-    swatches: [
-      { color: "#2c231f", name: "Rubio Charcoal-Stained Walnut", note: "Wide fluted 3D wall panels captured by smooth walnut trim continuing up and over the 8' arch." },
-      { color: "#ede9e0", name: "Diagonal Black & White Tile", note: "Checkerboard floor field transitioning cleanly to wide-plank wood at the archway thresholds." },
-      { color: "#9d7149", name: "Bamboo Treads & Walnut Rail", note: "Rounded lower landing step with bamboo upper treads and wall-mounted walnut standoff handrail." }
-    ],
-    details: [
-      "Twin opposing contemporary rounded archways (33\" and 51\" deep) with motion-activated concealed LED grazing.",
-      "Tiered glass chandelier on the 10' ceiling; consolidated scene keypad bank relocated beside the stair."
-    ]
-  },
-  {
-    id: "reading-nook",
-    num: "04",
-    shortLabel: "Reading & Pool Bath",
-    kicker: "INTERIOR · NE CORNER & POWDER (A5.1-9..15)",
-    title: "Reading Nook ('Neutral Goth')",
-    altTitle: "Tiled Pool / Powder Bath",
-    altSubLabel: "Pool Bath (Powder)",
-    mainSubLabel: "Reading Nook",
-    altImage: "assets/pool-bath.jpg",
-    altImageTag: "A5.1 · Marigold Metallic Tile & Glass Block",
-    altCamPos: [13.2, 5.0, -35.8],
-    altCamTarget: [16.8, 4.8, -39.2],
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/reading-nook.jpg",
-    imageTag: "A5.1 · Damask Wallpaper, Collectibles & Fluted Glass",
-    camPos: [11.8, 5.2, -42.2],
-    camTarget: [15.5, 4.8, -48.5],
-    pinPos: [14.5, 4.0, -45.5],
-    dims: [
-      { val: "10'-0\"", lbl: "Ceiling Height" },
-      { val: "3 × 10'", lbl: "V Glass Blocks (Nook+Bath)" },
-      { val: "TV-Size", lbl: "Linear Elec. Hearth" }
-    ],
-    summary: "Moody 'Neutral Goth' collector's parlor wrapped in dark charcoal damask wallpaper with floor-to-ceiling curiosities & framed-art shelving, curved window bench under twin 10' fluted glass blocks, burnt-amber velvet swivel chair, and violet-amber linear hearth — paired with a fully tiled Marigold Metallic Pool Bath next door.",
-    swatches: [
-      { color: "#232629", name: "Dark Charcoal Damask Wallpaper", note: "Tonal matte black-on-charcoal botanical damask enveloping walls around full-height dark shelving." },
-      { color: "#a44d22", name: "Burnt-Amber Velvet Swivel Chair", note: "Sculptural rust-amber velvet lounge chair paired with clustered Moroccan perforated pendant lanterns." },
-      { color: "#7c5b38", name: "Pool Bath: Marigold Metallic Tile", note: "Adjacent Powder/Pool Bath is 100% tiled in Ann Sacks bronze honeycomb + floral feature mural, Basalt Concrete floating vanity & black smart toilet." }
-    ],
-    details: [
-      "Curved floating wood window bench hugs the NE corner beneath two 10' interior-fluted Q19 glass-block strips.",
-      "Flush wall-mounted TV-sized linear electric fireplace on the west partition (Elevation A5.1-13); toggle above to inspect the adjacent Pool Bath."
-    ]
-  },
-  {
-    id: "living-room",
-    num: "05",
-    shortLabel: "Living Room",
-    kicker: "INTERIOR · MAIN LIVING CORE (A5.0 / A5.1-8)",
-    title: "Living Room & Arched Steel Doors",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/living-arches.jpg",
-    imageTag: "A5.0 · Indoor-Outdoor Arched Glazing",
-    camPos: [-4.5, 5.4, -22.5],
-    camTarget: [12.0, 4.8, -25.0],
-    pinPos: [2.0, 4.0, -24.5],
-    dims: [
-      { val: "10'-0\"", lbl: "Ceiling Height" },
-      { val: "12' × 10'", lbl: "Arched Pool Doors" },
-      { val: "10'-0\"", lbl: "West Fixed Slot E" }
-    ],
-    summary: "Mid-century modern bring-the-outside-in gathering core framed by twin 10-foot black-steel arched glass walls — looking directly out into the raised turquoise D-shaped plunge pool.",
-    swatches: [
-      { color: "#23262b", name: "Slim Black Steel Arched Glazing", note: "Fixed curved-top foyer glass partition echoing the 12'-wide triple-arched courtyard doors." },
-      { color: "#69462d", name: "Variegated Vertical Walnut Slats", note: "Non-traditional multi-width walnut slat detailing & full-height recessed fireplace library." },
-      { color: "#dad3c6", name: "Pit Sofa & Twin Eames Loungers", note: "Deep modular pit sofa paired with two carryover Eames-style leather chairs & ottomans." }
-    ],
-    details: [
-      "Direct axial view from the fireplace hearth through the triple-arched steel doors onto the raised D-shaped pool.",
-      "Custom window casing detail captures 3D kitchen tile on one side and warm wood paneling on the Living Room side."
-    ]
-  },
-  {
-    id: "kitchen",
-    num: "06",
-    shortLabel: "Kitchen",
-    kicker: "INTERIOR · CULINARY CORE (A5.0 / A5.1-5..7)",
-    title: "Kitchen & Avocatus Waterfall Island",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/kitchen-avocatus.jpg",
-    imageTag: "A5.0 · Avocatus Quartzite & Black Walnut",
-    camPos: [-5.2, 5.5, -18.0],
-    camTarget: [1.5, 4.0, -10.5],
-    pinPos: [-1.0, 4.0, -11.5],
-    dims: [
-      { val: "10'-4\"", lbl: "Avocatus Island" },
-      { val: "84\" Wide", lbl: "Walnut LED Bar" },
-      { val: "¾\" Bead", lbl: "Tambour Island Base" }
-    ],
-    summary: "Showpiece kitchen centered on a single-level 10'-4\" Avocatus quartzite waterfall island templated to showcase the slab's sweeping 'dragon-head' veining, paired with black-stained vertical-grain walnut cabinetry.",
-    swatches: [
-      { color: "#234433", name: "Avocatus Leathered Quartzite", note: "Deep forest-green stone with dramatic emerald-gold movement & smooth waterfall drop." },
-      { color: "#2c231f", name: "Black-Stained Vertical Walnut", note: "Continuous vertical-grain Rubio charcoal walnut fronts + micro-reeded tambour island back flush with toe-kick." },
-      { color: "#17191c", name: "Infiniti Black / Black Diamond", note: "Perimeter cooktop & beverage bar tops paired with Dark Bronze appliances & open walnut shelves." }
-    ],
-    details: [
-      "Up to 84\" stained-walnut linear LED bar pendant suspended over the island.",
-      "Adjacent Mud/Pantry features a 12'×2' glass-block transom (Type U) to the screened porch, Fenix cabinets, and recessed undercounter dog-bowl station."
-    ]
-  },
-  {
-    id: "dining-banquette",
-    num: "07",
-    shortLabel: "Dining Bay",
-    kicker: "INTERIOR · CURVED ALCOVE (A5.0 / A5.1-4..5)",
-    title: "Curved Dining Banquette",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/dining-banquette.jpg",
-    imageTag: "A5.0 · Dark-Teal Crypton & 3x Faceted Pendants",
-    camPos: [5.5, 5.3, -13.5],
-    camTarget: [14.0, 4.6, -8.0],
-    pinPos: [13.0, 4.0, -8.5],
-    dims: [
-      { val: "4 × 2'-9\"", lbl: "Curved Bay Glass D" },
-      { val: "× 3", lbl: "Faceted Pendants" },
-      { val: "10'-0\"", lbl: "Ceiling Height" }
-    ],
-    summary: "Continuous curved panoramic glass bay wrapping a custom dark charcoal-teal Crypton velvet banquette and contoured Wenge wood dining table beneath three faceted black-and-walnut pendants.",
-    swatches: [
-      { color: "#213136", name: "Dark Charcoal-Teal Crypton", note: "Easy-clean performance velvet/chenille upholstery tailored to the exact architectural curve." },
-      { color: "#2c231f", name: "Contoured Dark Wenge Table", note: "Custom organic pedestal tabletop shaped for effortless seating flow beside the island." },
-      { color: "#23262b", name: "3× Faceted Geometric Pendants", note: "Cluster of three matte-black & warm-walnut polyhedral pendants suspended over the table." }
-    ],
-    details: [
-      "Unobstructed view north across the turquoise Dragon-Scale plunge pool through Type C & curved Type D glass.",
-      "Steps directly out through full-lite door 109 onto the covered Screened Patio."
-    ]
-  },
-  {
-    id: "office-study",
-    num: "08",
-    shortLabel: "Study / Office",
-    kicker: "INTERIOR · 1ST FL NW STUDY (A2.0)",
-    title: "Downstairs Study & Office",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/office-study.jpg",
-    imageTag: "A2.0 · Arched Door, Corner Desk & Live-Edge Shelves",
-    camPos: [-13.5, 5.2, -43.2],
-    camTarget: [-10.0, 4.6, -37.5],
-    pinPos: [-12.5, 4.0, -39.5],
-    dims: [
-      { val: "9'-0\"", lbl: "Flat Ceiling" },
-      { val: "8'-0\"", lbl: "Arched Door 101" },
-      { val: "2 × 59\"", lbl: "Live-Edge Shelves" }
-    ],
-    summary: "Moody matte charcoal-graphite study entered through an 8-foot rounded-arch walnut door, featuring a wall-blocked curved-corner Basalt Concrete desk with dual monitors, under-desk hard-drive cabinetry, and twin 59\" live-edge shelves.",
-    swatches: [
-      { color: "#2a2d30", name: "Moody Charcoal-Graphite Walls", note: "Rich dark envelope with clean 9'-0\" flat ceiling and warm wide-plank oak flooring." },
-      { color: "#2d2f33", name: "Basalt Concrete / Midnight Melange", note: "Curved-corner floating worktop with ventilated under-desk built-in housing drives & power." },
-      { color: "#69462d", name: "59\" Live-Edge Wood Shelves", note: "Reused natural live-edge floating shelves on minimal black brackets + cognac leather chair." }
-    ],
-    details: [
-      "Across from the desk sits a tailored lounge sofa flanked by end tables beneath West casement window G (3'×5') and North vertical slot window A (1'-6\"×5').",
-      "Connects directly via door 102 to the moody 1st-Floor Office Bath (Stop 09)."
-    ]
-  },
-  {
-    id: "office-bath",
-    num: "09",
-    shortLabel: "Office Bath",
-    kicker: "INTERIOR · 1ST FLOOR BATH 1 (A5.1-16..18)",
-    title: "1st Floor Office Bath (Bath 1)",
-    mode: "interior",
-    cutaway: "first",
-    image: "assets/office-bath.jpg",
-    imageTag: "A5.1 · 3D Black Chevron Tile & Emerald Shower Floor",
-    camPos: [-11.5, 5.0, -26.8],
-    camTarget: [-16.2, 4.6, -30.5],
-    pinPos: [-14.0, 4.0, -29.5],
+window.ROOM_DESIGN_NOTES = {
+  "laundry": {
+    kicker: "2ND FLOOR · LAUNDRY ROOM (A2.1 / DOOR 203)",
+    title: "Upstairs Laundry & Utility Room",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
-      { val: "5' × 3'", lbl: "Shower Clerestory F" },
-      { val: "32\" Drain", lbl: "Matte Black Linear" }
+      { val: "3'-0\"×6'-8\"", lbl: "Door 203 + Transom" },
+      { val: "Side×Side", lbl: "Washer & Dryer" }
     ],
-    summary: "Moody & rich jewel-box bath pairing dramatic black 3D geometric chevron stone shower walls and emerald-green herringbone floor mosaic with Champagne Bronze fixtures, matte-black smart toilet, and an octagonal gold bamboo mirror.",
-    swatches: [
-      { color: "#1f2226", name: "3D Chevron & Smooth Dark Slate", note: "Dimensional fluted/chevron black stone side walls paired with smooth coordinating panels on the shower plumbing wall." },
-      { color: "#2d5e4a", name: "Emerald Herringbone Shower Floor", note: "Rich green mosaic shower pan with black marble curb and matte-black linear trench drain." },
-      { color: "#c9a769", name: "Champagne Bronze & Avocatus Top", note: "Delta Trinsic Champagne Bronze shower/wall faucet, Kohler black sink, Avocatus remnant vanity top & octagonal bamboo mirror." }
-    ],
+    summary: "Centrally positioned on the 2nd floor between Bath 2, Primary Bath, and the sunlit East gallery hallway — entered via 3'-0\" swing door 203 with overhead glass transom.",
     details: [
-      "High 5'×3' West clerestory window (Type F) washes natural daylight down the dimensional 3D black tile relief.",
-      "Includes Anzzi matte-black auto-flush smart bidet toilet and double-door hallway closet (103)."
+      "West wall: Side-by-side front-load Washer (WASH) & Dryer (DRY) with continuous folding countertop and upper wall cabinets.",
+      "South wall: Built-in cabinetry with integrated pull-out Undercounter Laundry Hamper (UC LAUNDRY HAMPER).",
+      "North-East corner: Recessed Water Heater closet/chase (W.H.), Wall-Mounted Ironing Board, and central Floor Drain (F.D.)."
     ]
   },
-  {
-    id: "game-room",
-    num: "10",
-    shortLabel: "Game Room & Bath 2",
-    kicker: "INTERIOR · 2ND FL NORTH & BATH 2 (A4.0 / A5.2)",
-    title: "Upstairs Game Room & Poster Hall",
-    altTitle: "Game Room Bath (Bath 2)",
-    altSubLabel: "Game Bath (Bath 2)",
-    mainSubLabel: "Game Room",
-    altImage: "assets/game-bath.jpg",
-    altImageTag: "A5.2 · Bijoux Black Terrazzo & Glass-Brick Shower",
-    altCamPos: [-4.2, 16.8, -28.8],
-    altCamTarget: [-8.5, 16.2, -24.5],
-    mode: "interior",
-    cutaway: "second",
-    image: "assets/game-room.jpg",
-    imageTag: "2nd Fl · Flat 9' LED Cove, 3D Wave Wall & Dual Desk",
-    camPos: [-0.5, 16.9, -34.2],
-    camTarget: [3.2, 16.0, -43.5],
-    pinPos: [1.5, 15.5, -40.0],
+  "primary-clst": {
+    kicker: "2ND FLOOR · PRIMARY WALK-IN CLOSET (A2.1 / DOORS 206–208)",
+    title: "Primary Walk-In Closet",
     dims: [
-      { val: "9'-0\" Flat", lbl: "LED Cove Ceiling" },
-      { val: "2 Stations", lbl: "Mounted Monitor Desk" },
-      { val: "24\" × 48\"", lbl: "Bijoux Terrazzo" }
+      { val: "18'-6\"×7'-10\"", lbl: "Walk-In Footprint" },
+      { val: "9'-0\"×2'-0\"", lbl: "Clerestory Win O" },
+      { val: "3 × Pocket", lbl: "Doors 206, 207, 208" }
     ],
-    summary: "Contemporary 9-foot flat-ceiling media & gaming lounge wrapped in matte-black micro-reeded tambour wainscoting with a concealed LED uplight ledge grazing dark 3D wavy sculpted walls, dual-station Basalt Concrete monitor desk, and adjacent Glass-Brick & Terrazzo Bath 2.",
-    swatches: [
-      { color: "#1f2226", name: "Tambour Wainscot & 3D Wave Wall", note: "Flush-baseboard black micro-tambour wainscot + upward-shining LED channel ledge illuminating 3D wavy charcoal wall texture." },
-      { color: "#2d2f33", name: "Dual-Monitor Basalt Concrete Desk", note: "Wall-blocked dual gaming/workstation desk along the stair wall + perimeter ceiling LED cove." },
-      { color: "#151619", name: "Bath 2: Bijoux Black Terrazzo", note: "Toggle above to view Bath 2: 24\"×48\" speckled black terrazzo floor, plum-black vertical tile, Glass-Brick walk-in shower & wavy black marble LED mirror." }
-    ],
+    summary: "Full-length walk-in wardrobe along the South-West 2nd floor with triple pocket-door circulation: direct access from Primary Bath (Door 206) plus dual his-and-hers pocket doors (207 & 208) flanking the Primary Bedroom headboard wall.",
     details: [
-      "Approached via the sunlit 2nd-floor concert/music poster gallery corridor with low-heat black track heads and 10' panoramic window L.",
-      "Single narrow 1'-6\"×6' North slot window (I) and 3'×6' West casement (S) preserve glare-free screen viewing."
+      "West wall: 9'-0\" × 2'-0\" operable awning clerestory window (Type O, 7'-0\" sill to 9'-0\" head) brings natural daylight above full-height hanging rods.",
+      "Continuous perimeter shelving and hanging rods wrap the West, South, North, and East headboard partitions.",
+      "9'-0\" flat ceiling height throughout."
     ]
   },
-  {
-    id: "primary-bath",
-    num: "11",
-    shortLabel: "Master / Primary Bath",
-    kicker: "INTERIOR · 2ND FL BATH 3 (A5.2-12..15)",
-    title: "Master / Primary Bath Sanctuary",
-    mode: "interior",
-    cutaway: "second",
+  "primary-bdrm": {
+    kicker: "2ND FLOOR · SOUTH SUITE (A2.1 / DOOR 209)",
+    title: "Vaulted Primary Bedroom",
+    dims: [
+      { val: "Vaulted", lbl: "4:12 Shed Ceiling" },
+      { val: "9'-0\"×6'-0\"", lbl: "South Slider N" },
+      { val: "2 × 3'×9'", lbl: "East Casements M" }
+    ],
+    summary: "Sunlit vaulted primary suite anchored by the sculptural curved South-East corner wall, entered from the East gallery hall via Door 209 (3'-0\" × 6'-8\" w/ transom).",
+    details: [
+      "King bed wall sits centered between twin pocket doors 207 (North) and 208 (South) leading directly into the Primary Closet.",
+      "East wall features two tall 3'-0\" × 9'-0\" casement windows (Type M, 3'-0\" sill to 12'-0\" head).",
+      "South wall features a 9'-0\" × 6'-0\" 3-panel horizontal sliding window (Type N)."
+    ]
+  },
+  "bath-3": {
+    kicker: "2ND FLOOR · PRIMARY BATH / BATH 3 (A2.1 / A5.2)",
+    title: "Primary Bath Sanctuary",
     image: "assets/primary-bath.jpg",
-    imageTag: "A5.2 · 72\" Black Clawfoot Tub, B&W Mosaic & Skylight",
-    camPos: [2.8, 16.9, -11.5],
-    camTarget: [-3.5, 16.0, -16.8],
-    pinPos: [-2.0, 15.5, -14.5],
+    imageTag: "A5.2 · 72\" Clawfoot Tub, Double Shower & Skylight T",
     dims: [
-      { val: "72\" Black", lbl: "Lena Clawfoot Tub" },
-      { val: "×2 Heads", lbl: "Arched Double Shower" },
-      { val: "Skylight T", lbl: "Overhead Daylight" }
+      { val: "9'-0\"", lbl: "Ceiling + Skylight T" },
+      { val: "7'-2\"×3'-0\"", lbl: "Shower Window P" },
+      { val: "Pocket 204", lbl: "Hall Entry + Transom" }
     ],
-    summary: "Skylit spa sanctuary featuring a 72\" matte-black cast-iron double-slipper clawfoot tub flanked by quartzite-topped shelf walls beneath an arched B&W star-and-cross mosaic inset, matching B&W mosaic floor rug, arched double walk-in shower, and backlit walnut/Infiniti-Black double vanity.",
-    swatches: [
-      { color: "#17191c", name: "72\" Matte-Black Clawfoot & Filler", note: "Signature Hardware Lena black cast-iron tub (black claw feet, white interior) + matte-black floor filler & Infiniti Black shelf ledges." },
-      { color: "#ede9e0", name: "B&W Star-and-Cross Mosaic Inlays", note: "Graphic black-and-white mosaic tile featured in the arched over-tub niche, central floor rug, and arched double shower focal wall." },
-      { color: "#69462d", name: "Walnut & Infiniti Black Dual Vanity", note: "Floating walnut double vanity + secondary makeup vanity, two black Ladena sinks, matte-black Brizo wall faucets, recessed backlit mirror cabinets & LED toe-kick." }
-    ],
+    summary: "Skylit primary bath connecting the East hallway (Pocket Door 204), Private WC (Door 205), and Primary Closet (Pocket Door 206).",
     details: [
-      "Overhead roof skylight (Type T) floods the arched glass double shower (twin matte-black rain heads + built-in bench under 7'-2\" window P) with natural zenithal light.",
-      "Includes dual matte-black hardwired towel warmers and connects directly to the vaulted Primary Bedroom & Primary Closet."
+      "West wall: Full-width walk-in double shower with built-in bench (BENCH), flanked shelving niches (SHLVS), and 7'-2\" × 3'-0\" window P (5'-0\" sill).",
+      "East wall niche: Freestanding 72\" clawfoot tub beneath overhead flat-roof Skylight T (1'-9½\" × 5'-10¾\").",
+      "South & SW walls: Long double-sink vanity + L-return makeup counter."
     ]
   },
-  {
-    id: "rear-adu",
-    num: "12",
-    shortLabel: "Rear ADU",
-    kicker: "EXTERIOR & INTERIOR · DETACHED ADU (A2.0 / A5.2)",
-    title: "Detached Rear ADU Suite (607 SF)",
-    mode: "exterior",
-    cutaway: "full",
-    image: "assets/adu-suite.jpg",
-    imageTag: "A5.2 · Two-Tone Fenix Kitchenette & Fluted Glass",
-    camPos: [32, 9.5, 58],
-    camTarget: [-2, 4.0, 56],
-    pinPos: [6, 4.0, 56],
+  "bath-3-wc": {
+    kicker: "2ND FLOOR · PRIMARY WC (A2.1 / DOOR 205)",
+    title: "Primary Bath Private WC",
     dims: [
-      { val: "607 SF", lbl: "1-Bed Detached ADU" },
-      { val: "10'-0\"", lbl: "Ceiling Height" },
-      { val: "-1'-6\"", lbl: "ADU Floor Datum" }
+      { val: "9'-0\"", lbl: "Ceiling Height" },
+      { val: "3'-0\"×3'-0\"", lbl: "Casement Win Q" },
+      { val: "2'-8\"×6'-8\"", lbl: "Door 205 + Transom" }
     ],
-    summary: "Self-contained 1-bedroom residence across the breezeway carport featuring an Iron Ore stacked-bond brick & fluted glass-block east facade, softly rounded drywall corners, two-tone matte Fenix kitchenette, and accessible aged-bronze spa bath.",
-    swatches: [
-      { color: "#5f5c58", name: "Two-Tone Matte Fenix Cabinetry", note: "Full stainless appliance suite (24\" range, micro, 18\" DW, 30\" ref) with leathered Black Diamond stone top." },
-      { color: "#8c6d46", name: "Aged Bronze Accessible Bath", note: "Walk-in shower with 36\" & 12\" grab bars, handheld slide bar, shower niche, and 24\"×24\" leather-textured wall tiles." },
-      { color: "#4d3836", name: "Iron Ore Brick & Twin V Glass Blocks", note: "Two full-height 10' fluted glass-block strips illuminate the living area while preserving courtyard privacy." }
-    ],
+    summary: "Enclosed water closet tucked in the North-East corner of Primary Bath with its own operable casement window and built-in storage.",
     details: [
-      "Rounded plaster drywall corners throughout and lever hardware on all interior doors.",
-      "Private entry door (300) with integrated between-glass mini-blinds and 2' transom."
+      "West exterior wall: 3'-0\" × 3'-0\" operable casement window Q (5'-0\" sill to 8'-0\" head).",
+      "Entered via 2'-8\" × 6'-8\" swing door 205 with transom; adjacent SHLVS linen recess."
+    ]
+  },
+  "bath-2": {
+    kicker: "2ND FLOOR · BATH 2 (A2.1 / DOOR 201)",
+    title: "Upstairs Bath 2 & Closet 202",
+    image: "assets/game-bath.jpg",
+    imageTag: "A5.2 · Walk-In Shower, Window R & Closet 202",
+    dims: [
+      { val: "9'-0\"", lbl: "Ceiling Height" },
+      { val: "5'-0\"×3'-0\"", lbl: "Clerestory Win R" },
+      { val: "D201 / D202", lbl: "Entry & Closet Doors" }
+    ],
+    summary: "Full upstairs bathroom serving the Game Room via Door 201 (2'-6\" × 6'-8\" w/ transom), complete with walk-in shower and dedicated double-door closet (202).",
+    details: [
+      "West wall: Walk-in shower beneath 5'-0\" × 3'-0\" fixed clerestory window R (5'-0\" sill).",
+      "North-East alcove: Built-in closet behind 3'-0\" × 6'-8\" double doors (Door 202)."
+    ]
+  },
+  "game-room": {
+    kicker: "2ND FLOOR · NORTH LOUNGE (A2.1 / DOOR 200)",
+    title: "Upstairs Game Room",
+    image: "assets/game-room.jpg",
+    imageTag: "A2.1 · 9' Flat Ceiling, Dual Workstation & 7 Windows",
+    dims: [
+      { val: "9'-0\"", lbl: "Flat Ceiling" },
+      { val: "4 × Type I", lbl: "1'-6\"×6' Slot Wins" },
+      { val: "Win S, J, K", lbl: "West & Stairwell Light" }
+    ],
+    summary: "Spacious North 2nd-floor lounge at the top of the staircase, separated from the South bedroom/laundry wing by Door 200 (2'-8\" × 6'-8\" w/ transom).",
+    details: [
+      "North & NW walls: Four 1'-6\" × 6'-0\" vertical slot windows (Type I, 2'-6\" sill) including the curved NW corner channel.",
+      "West wall: 3'-0\" × 6'-0\" operable casement S (2'-0\" sill); East stairwell wall: 3'-0\" × 9'-0\" tall window J & 4'×3' clerestory K."
+    ]
+  },
+  "hallway-2": {
+    kicker: "2ND FLOOR · EAST GALLERY CORRIDOR (A2.1)",
+    title: "2nd-Floor Gallery Hallway & Stairwell",
+    dims: [
+      { val: "10'-0\"×3'-0\"", lbl: "Panoramic Win L" },
+      { val: "4'-0\"×3'-0\"", lbl: "Clerestory Win K" },
+      { val: "Doors 200–209", lbl: "All Upstairs Suites" }
+    ],
+    summary: "Daylit East gallery corridor linking the open stairwell landing and Door 200 directly to Laundry (203), Primary Bath (204), and Primary Bedroom (209).",
+    details: [
+      "East wall features a 10'-0\" × 3'-0\" panoramic clerestory (Type L) and 4'-0\" × 3'-0\" clerestory (Type K) at 6'-0\" sill height overlooking the pool courtyard."
+    ]
+  },
+  "entry": {
+    kicker: "1ST FLOOR · NORTH ARRIVAL (A2.0 / DOOR 100)",
+    title: "Front Entry, Deep Archways & Stair",
+    image: "assets/entry-stair.jpg",
+    imageTag: "A5.0 · Curved Stair, Shoe Bench & Deep Archways",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "5'-0\"×10'-0\"", lbl: "Entry 100 + Lites" },
+      { val: "33\" / 51\"", lbl: "Twin Deep Archways" }
+    ],
+    summary: "No-step North entry foyer with full-height West cabinetry, custom stair shoe bench, curved staircase rising South along the East brick wall, and twin deep archways.",
+    details: [
+      "West 33\"-deep archway frames 8'-0\" arched Door 101 into Study / Office.",
+      "East 51\"-deep archway leads to Reading Nook, Pool Bath (104), and Under-Stair Closet (107).",
+      "South arched steel-and-glass partition opens axially into the Living Room."
+    ]
+  },
+  "reading-nook": {
+    kicker: "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
+    title: "Reading Nook",
+    image: "assets/reading-nook.jpg",
+    imageTag: "A5.1 · Curved NE Corner & Twin 10' Glass Blocks V",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "2 × 1'-4\"×10'", lbl: "Glass Blocks V" },
+      { val: "Linear FP", lbl: "West Partition" }
+    ],
+    summary: "Tucked into the curved North-East brick volume beside the deep foyer archway, illuminated by twin floor-to-ceiling 10' fluted glass-block slots (Type V).",
+    details: [
+      "West wall houses a recessed linear electric fireplace; North wall features built-in bench seating.",
+      "Directly adjoins the Pool / Powder Bath via Pocket Door 104."
+    ]
+  },
+  "powder": {
+    kicker: "1ST FLOOR · POOL / POWDER BATH (A2.0 / DOORS 104 & 105)",
+    title: "Pool / Powder Bath",
+    image: "assets/pool-bath.jpg",
+    imageTag: "A5.1 · Dual Access (Interior Pocket 104 + Exterior Pool 105)",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "Pocket 104", lbl: "3'×8' + Transom" },
+      { val: "Door 105", lbl: "2'-6\"×8' Pool Door" }
+    ],
+    summary: "Dual-entry powder and pool bath accessed from inside via 3'-0\" × 8'-0\" Pocket Door 104 (w/ transom) and directly from the Pool Courtyard via Exterior Door 105.",
+    details: [
+      "East wall features a 1'-4\" × 10'-0\" full-height fluted glass-block slot (Type V) for privacy + daylight."
+    ]
+  },
+  "office": {
+    kicker: "1ST FLOOR · NW STUDY (A2.0 / DOORS 101 & 102)",
+    title: "Downstairs Study / Office",
+    image: "assets/office-study.jpg",
+    imageTag: "A2.0 · Arched Door 101, Pocket Door 102 & Windows A, G",
+    dims: [
+      { val: "9'-0\"", lbl: "Ceiling Height" },
+      { val: "2 × 1'-6\"×5'", lbl: "North Windows A" },
+      { val: "3'-0\"×5'-0\"", lbl: "West Casement G" }
+    ],
+    summary: "Private North-West study entered from the foyer via 8'-0\" Arched Door 101, with direct pocket-door access (Door 102) into the Bath 1 vestibule.",
+    details: [
+      "Two North-facing 1'-6\" × 5'-0\" fixed windows (Type A, 3'-0\" sill) including the curved recessed B&B channel.",
+      "West-facing 3'-0\" × 5'-0\" operable casement window (Type G, 3'-0\" sill)."
+    ]
+  },
+  "bath-1": {
+    kicker: "1ST FLOOR · BATH 1 & CLOSET 103 (A2.0 / A5.1)",
+    title: "Office Bath (Bath 1) & Hall Closet",
+    image: "assets/office-bath.jpg",
+    imageTag: "A5.1 · Walk-In Shower, Clerestory F & Closet 103",
+    dims: [
+      { val: "9'-0\"", lbl: "Ceiling Height" },
+      { val: "5'-0\"×3'-0\"", lbl: "Clerestory Win F" },
+      { val: "Door 103", lbl: "3'×8' Hall Closet" }
+    ],
+    summary: "Full 1st-floor bath accessible from both the Office (Pocket Door 102) and Living Room vestibule, paired with double-door Hall Closet 103.",
+    details: [
+      "South-West walk-in shower illuminated by 5'-0\" × 3'-0\" fixed clerestory window F (6'-0\" sill to 9'-0\" head)."
+    ]
+  },
+  "living": {
+    kicker: "1ST FLOOR · CENTRAL GATHERING (A2.0 / DOOR 108)",
+    title: "Living Room",
+    image: "assets/living-arches.jpg",
+    imageTag: "A5.0 · 12'×10' Arched Courtyard Doors 108 & Window E",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "12'-0\"×10'-0\"", lbl: "Courtyard Doors 108" },
+      { val: "3'-0\"×10'-0\"", lbl: "West Slot Win E" }
+    ],
+    summary: "Central living core linking Entry, Bath 1/Office, Kitchen, and the East Pool Courtyard through a 12'-wide × 10'-tall arched glass door assembly (108).",
+    details: [
+      "West wall features built-in fireplace/shelving flanked by a floor-to-ceiling 3'-0\" × 10'-0\" fixed window (Type E)."
+    ]
+  },
+  "kitchen": {
+    kicker: "1ST FLOOR · KITCHEN (A2.0 / A5.0)",
+    title: "Kitchen & 10'-4\" Island",
+    image: "assets/kitchen-avocatus.jpg",
+    imageTag: "A5.0 · Waterfall Island, Appliance Wall & Mud Entry 110",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "10'-4\"×4'-1\"", lbl: "Center Island" },
+      { val: "Door 110", lbl: "3'×8' Dbl to Mud" }
+    ],
+    summary: "Open culinary core centered on a 10'-4\" single-level island with sink & DW, West refrigeration/oven wall, South range wall, and double-door entry 110 into the Mud Room.",
+    details: [
+      "West wall: Undercounter beverage ref, ice maker, wall oven & micro, and 36\" refrigerator.",
+      "Direct sightlines east across the curved Dining Bay and north across the Living Room to the pool."
+    ]
+  },
+  "dining": {
+    kicker: "1ST FLOOR · CURVED BAY (A2.0 / DOOR 109)",
+    title: "Curved Dining Bay",
+    image: "assets/dining-banquette.jpg",
+    imageTag: "A5.0 · 4× Curved Windows D, Pool Window C & Patio Door 109",
+    dims: [
+      { val: "4 × 2'-9\"×7'", lbl: "Curved Glass D" },
+      { val: "3'-0\"×10'-0\"", lbl: "North Pool Win C" },
+      { val: "Door 109", lbl: "3'×8' Patio Door" }
+    ],
+    summary: "Sweeping quarter-round SE glass bay wrapped by four curved 2'-9\" × 7'-0\" windows (Type D, 3'-0\" sill), a 3'×10' North pool window (Type C), and Patio Door 109.",
+    details: [
+      "Full-lite exterior door 109 (3'-0\" × 8'-0\" w/ 2' transom) opens directly onto the covered Screened Patio."
+    ]
+  },
+  "mud-room": {
+    kicker: "1ST FLOOR · MUD ROOM & KENNELS (A2.0 / DOORS 110–112)",
+    title: "Mud Room, Pantry & Dog Kennel",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "12'-0\"×2'-0\"", lbl: "Glass-Block Win U" },
+      { val: "D110/111/112", lbl: "Kit · Yard · Garage" }
+    ],
+    summary: "Hard-working utility hub linking Kitchen (Double Door 110 w/ transom), West side yard (Full-Lite Door 111 w/ transom), and 2-Car Garage (Door 112).",
+    details: [
+      "West wall built-ins: Undercounter Dog Kennel (U.C. DOG KENNEL), Mops/Brooms closet, and Coats/Shoes storage.",
+      "East partition shared with Screened Patio features a 12'-0\" × 2'-0\" high glass-block transom (Type U, 8'-0\" sill) + secondary 30\" refrigerator."
+    ]
+  },
+  "screened-patio": {
+    kicker: "1ST FLOOR · COVERED OUTDOOR ROOM (A2.0 / D109 & D110)",
+    title: "Screened Patio",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "154 SF", lbl: "Screened Area" },
+      { val: "Screen D110", lbl: "3'-0\"×8'-0\" East" }
+    ],
+    summary: "Insect-screened outdoor lounge tucked between the Dining Bay, Mud Room, and Garage with an electric fireplace wall and courtyard Screen Door 110.",
+    details: [
+      "Borrows diffused interior/exterior light across the 12' glass-block transom (Type U) shared with the Mud Room."
+    ]
+  },
+  "garage": {
+    kicker: "1ST FLOOR · GARAGE & CARPORT (A2.0 / DOORS 112–114)",
+    title: "2-Car Garage",
+    dims: [
+      { val: "523 SF", lbl: "22'-0\" × 23'-5\"" },
+      { val: "16'-0\"×8'-0\"", lbl: "Garage Door 113" },
+      { val: "Door 114", lbl: "3'×8' to Carport" }
+    ],
+    summary: "Full 2-car garage connecting north into the Mud Room (Door 112), east to the driveway/courtyard approach (16'×8' Door 113), and south down steps (DN) into the covered Carport (Door 114).",
+    details: [
+      "Includes water softener (WS) hookup along the West wall."
+    ]
+  },
+  "adu-living": {
+    kicker: "DETACHED ADU · LIVING & KITCHENETTE (A2.0 / D300–302)",
+    title: "ADU Living, Kitchenette & W/D",
+    image: "assets/adu-suite.jpg",
+    imageTag: "A5.2 · 607 SF Detached 1-Bedroom Suite (-1'-6\" FFE)",
+    dims: [
+      { val: "607 SF", lbl: "Total ADU Area" },
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "Doors 300/301", lbl: "East & South Glass" }
+    ],
+    summary: "Open living/dining/kitchenette core of the detached rear ADU (-1'-6\" floor datum) with curved SE brick wall, twin 10' glass blocks V, Entry Door 300, South Door/Sidelites 301, and 2-in-1 W/D Laundry Closet (Door 302).",
+    details: [
+      "Full kitchenette along North wall: 18\" DW, sink, 24\" range, 30\" ref, and pantry.",
+      "Dedicated 2-in-1 Washer/Dryer laundry closet behind 2'-8\" × 8'-0\" Door 302."
+    ]
+  },
+  "adu-bdrm": {
+    kicker: "DETACHED ADU · BEDROOM & CLOSET (A2.0 / D303 & D304)",
+    title: "ADU Bedroom & Closet 304",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "2 × 1'-6\"×10'", lbl: "South Windows B" },
+      { val: "2 × 3'×5'", lbl: "West Casements G" }
+    ],
+    summary: "Corner bedroom entered from the ADU hall via 3'-0\" × 8'-0\" Door 303, featuring four windows and a double-door reach-in closet (Door 304).",
+    details: [
+      "South wall: Twin floor-to-ceiling 1'-6\" × 10'-0\" fixed windows (Type B) flanking the bed.",
+      "West wall: Twin 3'-0\" × 5'-0\" operable casement windows (Type G, 3'-0\" sill)."
+    ]
+  },
+  "adu-bath": {
+    kicker: "DETACHED ADU · ACCESSIBLE BATH & LINEN (A2.0 / D305 & D306)",
+    title: "ADU Bath & Hall Linen Closet",
+    dims: [
+      { val: "10'-0\"", lbl: "Ceiling Height" },
+      { val: "5'-6\"×2'-0\"", lbl: "Clerestory Win H" },
+      { val: "D306 / D305", lbl: "Bath & Linen Doors" }
+    ],
+    summary: "Accessible walk-in shower bath entered via 3'-0\" × 8'-0\" Door 306 opposite the double-door Hall Linen Closet (Door 305).",
+    details: [
+      "West exterior wall features a 5'-6\" × 2'-0\" high clerestory fixed window (Type H, 6'-0\" sill to 8'-0\" head)."
+    ]
+  },
+  "pool-courtyard": {
+    kicker: "EXTERIOR · EAST COURTYARD & NORTH FACADE (A1.0 / A3.0)",
+    title: "Full Property & Raised D-Pool",
+    image: "assets/pool-courtyard.jpg",
+    imageTag: "A1.0 · Raised D-Shaped Pool & Courtyard Massing",
+    dims: [
+      { val: "4,004 SF", lbl: "Total FAR (Main+ADU)" },
+      { val: "33 Doors", lbl: "100–306 Schedule" },
+      { val: "45 Openings", lbl: "A–V Window Schedule" }
+    ],
+    summary: "Complete CAD-extruded 3D architectural model spanning First Floor (1,581 SF), Second Floor (1,294 SF), 2-Car Garage (523 SF), Screened Patio (154 SF), Detached ADU (607 SF), and the East D-shaped plunge pool.",
+    details: [
+      "Use the Floor Cutaway buttons (2nd Fl / 1st Fl / Explode) + Wall Height slider to inspect the entire floorplan from above, or click Walk Inside to tour every room and closet at eye level."
     ]
   }
-];
+};

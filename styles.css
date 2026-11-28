@@ -261,12 +261,12 @@ body {
   border-color: rgba(212, 163, 115, 0.45);
 }
 
-/* Left Floating Controls: Environment & Live Radar Minimap */
 .left-stack {
   position: fixed;
-  top: 80px;
+  top: 78px;
   left: 14px;
-  width: 248px;
+  bottom: 82px;
+  width: 274px;
   z-index: 15;
   display: flex;
   flex-direction: column;
@@ -783,5 +783,316 @@ body {
   }
   .inspector-hero {
     aspect-ratio: 21 / 9;
+  }
+}
+
+/* ==========================================================================
+   v3 Full CAD Floorplan Directory, Door/Window Callout Tags & Walk Bar
+   ========================================================================== */
+.room-dir-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.controls-panel {
+  flex-shrink: 0;
+}
+
+.chips-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.mini-action-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 163, 115, 0.5);
+  background: rgba(212, 163, 115, 0.16);
+  color: var(--accent-warm);
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  transition: all 0.15s ease;
+}
+
+.mini-action-btn:hover {
+  background: var(--accent-warm);
+  color: #141619;
+}
+
+.dir-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  background: rgba(0, 0, 0, 0.34);
+  padding: 3px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.dir-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 5px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dir-tab:hover {
+  color: var(--text-primary);
+}
+
+.dir-tab.active {
+  background: var(--text-primary);
+  color: #141619;
+  font-weight: 600;
+}
+
+.room-dir-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-right: 3px;
+}
+
+.room-dir-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.room-dir-list::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+}
+
+.room-item-btn {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-card);
+  color: var(--text-primary);
+  padding: 6px 9px;
+  border-radius: 7px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transition: all 0.14s ease;
+}
+
+.room-item-btn:hover {
+  background: var(--surface-card-hover);
+  border-color: var(--border-strong);
+}
+
+.room-item-btn.active {
+  background: rgba(212, 163, 115, 0.22);
+  border-color: var(--accent-warm);
+}
+
+.room-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.room-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.room-item-ceil {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--accent-warm);
+  opacity: 0.9;
+}
+
+.room-item-sub {
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 3D Projected Callout Tags: Rooms, Doors (D###), and Windows (W-*) */
+.tag-room {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(18, 20, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #f6f3ec;
+}
+
+.tag-room.is-closet {
+  font-size: 10px;
+  padding: 3px 7px;
+  background: rgba(28, 31, 37, 0.8);
+  color: #d8d3c8;
+}
+
+.tag-door,
+.tag-window {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.32);
+  transition: transform 0.14s ease;
+}
+
+.tag-door {
+  background: rgba(46, 30, 16, 0.88);
+  color: #f8c98e;
+  border: 1px solid rgba(240, 174, 96, 0.52);
+}
+
+.tag-window {
+  background: rgba(15, 36, 52, 0.88);
+  color: #9be0ff;
+  border: 1px solid rgba(110, 205, 255, 0.5);
+}
+
+.tag-door:hover,
+.tag-window:hover {
+  transform: translate(-50%, -50%) scale(1.12);
+  z-index: 12;
+}
+
+/* Opening Schedule Hover Tooltip */
+.opening-tooltip {
+  position: fixed;
+  z-index: 45;
+  pointer-events: none;
+  display: none;
+  background: rgba(16, 18, 22, 0.95);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 7px 10px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  max-width: 280px;
+}
+
+.opening-tooltip strong {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-primary);
+  margin-bottom: 2px;
+}
+
+.opening-tooltip span {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--accent-warm);
+}
+
+/* Bottom Active Room Readout & Walk Button */
+.active-room-readout {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.floor-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm);
+  border: 1px solid rgba(212, 163, 115, 0.4);
+  white-space: nowrap;
+}
+
+.active-room-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.active-room-text strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.active-room-text span {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.walk-hint-pill {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+  text-align: center;
+  padding: 0 8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-pill-btn {
+  appearance: none;
+  border: 1px solid rgba(212, 163, 115, 0.55);
+  background: var(--accent-warm-soft);
+  color: var(--accent-warm);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 13px;
+  height: 34px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.action-pill-btn:hover,
+.action-pill-btn.active {
+  background: var(--accent-warm);
+  color: #141619;
+  border-color: var(--accent-warm);
+}
+
+@media (max-width: 1120px) {
+  .walk-hint-pill {
+    display: none;
   }
 }

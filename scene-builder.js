@@ -1,10 +1,10 @@
 /* ==========================================================================
-   Procedural PBR Materials & True-Cutout 3D Architectural Property Builder (v2)
-   Scale: 1.0 Three.js unit = 1.0 architectural foot (10.06.26 CD Set + Slides)
-   Coordinate Convention:
-     +X = East (Pool Courtyard)    -X = West (Driveway / Carport)
-     +Y = Elevation above 1st Fl   (0.0 = 1st Fl, -1.5 = ADU, +11.69 = 2nd Fl)
-     -Z = North (Street Front)     +Z = South (Rear ADU)
+   CAD-Exact Full-Floorplan 3D Architectural Builder (v3 — 10.06.26 CD Set)
+   Scale: 1.0 Three.js unit = 1.0 architectural foot (18.0 Master SVG units = 1'-0")
+   Coordinate Convention (Right-Handed, Zero Reflection):
+     wx =  (y_svg - 720.0) / 18.0   (+X = East Pool Courtyard, -X = West Driveway)
+     wz = -(x_svg - 1350.0) / 18.0  (-Z = North Street Front,  +Z = South Rear ADU)
+     wy =  Elevation above 1st Fl   (0.0 = 1st Fl, -1.5 = ADU, +11.69 = 2nd Fl)
    ========================================================================== */
 import * as THREE from "./vendor/three.module.min.js";
 
@@ -24,9 +24,19 @@ function makeCanvasTex(w, h, drawFn, repeatX = 1, repeatY = 1, isSRGB = true) {
 }
 
 export function createMaterialLibrary() {
-  // 1. Pacific Clay — Iron Ore Velour Vertical Stacked-Bond Brick (Slide 3)
+  const texLoader = new THREE.TextureLoader();
+
+  const planFirstTex = texLoader.load("assets/plan-first.png?v=3");
+  planFirstTex.colorSpace = THREE.SRGBColorSpace;
+  planFirstTex.anisotropy = 16;
+
+  const planSecondTex = texLoader.load("assets/plan-second.png?v=3");
+  planSecondTex.colorSpace = THREE.SRGBColorSpace;
+  planSecondTex.anisotropy = 16;
+
+  // 1. Iron Ore Velour Vertical Stacked-Bond Brick
   const brickColor = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#221918";
+    ctx.fillStyle = "#261d1b";
     ctx.fillRect(0, 0, w, h);
     const cols = 16, rows = 8;
     const cw = w / cols, rh = h / rows;
@@ -38,138 +48,49 @@ export function createMaterialLibrary() {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const v = rand();
-        const red = Math.round(70 + v * 24);
-        const grn = Math.round(50 + v * 17);
-        const blu = Math.round(48 + v * 18);
-        ctx.fillStyle = `rgb(${red},${grn},${blu})`;
-        ctx.fillRect(c * cw + 1.6, r * rh + 1.8, cw - 3.2, rh - 3.6);
+        ctx.fillStyle = `rgb(${Math.round(74 + v * 24)},${Math.round(54 + v * 17)},${Math.round(50 + v * 18)})`;
+        ctx.fillRect(c * cw + 1.5, r * rh + 1.8, cw - 3.0, rh - 3.6);
       }
     }
   }, 0.22, 0.14);
 
-  const brickBump = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#181818";
-    ctx.fillRect(0, 0, w, h);
-    const cols = 16, rows = 8;
-    const cw = w / cols, rh = h / rows;
-    ctx.fillStyle = "#e0e0e0";
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        ctx.fillRect(c * cw + 1.5, r * rh + 1.5, cw - 3, rh - 3);
-      }
-    }
-  }, 0.22, 0.14, false);
-
-  // 2. Smooth Warm Off-White / Ecru Stucco
+  // 2. Subtle Plaster / Stucco Bump
   const stuccoBump = makeCanvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "#808080";
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 4000; i++) {
-      const g = 116 + ((i * 37) % 26);
+    for (let i = 0; i < 3200; i++) {
+      const g = 118 + ((i * 37) % 22);
       ctx.fillStyle = `rgb(${g},${g},${g})`;
       ctx.fillRect((i * 73) % w, (i * 139) % h, 2, 2);
     }
   }, 0.35, 0.35, false);
 
-  // 3. Vertical Board & Batten Bump (both Ecru 2nd-story band & Black North channel)
+  // 3. Board & Batten Vertical Rib Bump
   const bnbBump = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#5a5a5a";
+    ctx.fillStyle = "#606060";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = "#f5f5f5";
-    const ribs = 8;
-    const step = w / ribs;
-    for (let i = 0; i < ribs; i++) {
-      ctx.fillRect(i * step, 0, 5, h);
-    }
+    ctx.fillStyle = "#f2f2f2";
+    const step = w / 8;
+    for (let i = 0; i < 8; i++) ctx.fillRect(i * step, 0, 5, h);
   }, 0.25, 0.25, false);
 
-  // 4. Warm Wood Soffit & Wide-Plank Oak Flooring
+  // 4. Warm Oak Plank Flooring & Wood Soffit
   const woodColor = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#9d7149";
+    ctx.fillStyle = "#a97e54";
     ctx.fillRect(0, 0, w, h);
     const planks = 8, ph = h / planks;
     for (let p = 0; p < planks; p++) {
       const shade = (p % 3) * 8 - 6;
-      ctx.fillStyle = `rgb(${158 + shade},${113 + shade},${71 + shade})`;
+      ctx.fillStyle = `rgb(${172 + shade},${130 + shade},${88 + shade})`;
       ctx.fillRect(0, p * ph, w, ph - 1.5);
-      ctx.fillStyle = "rgba(55,32,14,0.3)";
+      ctx.fillStyle = "rgba(65,40,18,0.25)";
       ctx.fillRect(0, (p + 1) * ph - 1.5, w, 1.5);
     }
-  }, 0.25, 0.25);
+  }, 0.22, 0.22);
 
-  // 5. Diagonal Black & White Checkerboard Foyer Tile (Slide 9)
-  const checkerTile = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#ede9e0";
-    ctx.fillRect(0, 0, w, h);
-    ctx.save();
-    ctx.translate(w / 2, h / 2);
-    ctx.rotate(Math.PI / 4);
-    const s = 48;
-    for (let x = -8; x <= 8; x++) {
-      for (let y = -8; y <= 8; y++) {
-        ctx.fillStyle = (x + y) % 2 === 0 ? "#1c1d20" : "#efece4";
-        ctx.fillRect(x * s, y * s, s - 1, s - 1);
-      }
-    }
-    ctx.restore();
-  }, 2.2, 2.2);
-
-  // 6. Primary Bath Graphic Black & White Star-and-Cross Mosaic Tile (Slide 41)
-  const bwStarTile = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#f3f1ec";
-    ctx.fillRect(0, 0, w, h);
-    const n = 4, s = w / n;
-    ctx.fillStyle = "#17181b";
-    for (let r = 0; r < n; r++) {
-      for (let c = 0; c < n; c++) {
-        const cx = (c + 0.5) * s, cy = (r + 0.5) * s, p = s * 0.36;
-        ctx.fillRect(cx - p * 0.72, cy - p * 0.72, p * 1.44, p * 1.44);
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.rotate(Math.PI / 4);
-        ctx.fillRect(-p * 0.72, -p * 0.72, p * 1.44, p * 1.44);
-        ctx.restore();
-      }
-    }
-  }, 2, 2);
-
-  // 7. Bijoux Black Terrazzo 24x48 Tile (Slide 48 — Game Room Bath 2)
-  const terrazzoTex = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#151619";
-    ctx.fillRect(0, 0, w, h);
-    const colors = ["#d88c56", "#e6dfd3", "#8c4a32", "#4c7c78", "#b99362"];
-    for (let i = 0; i < 240; i++) {
-      ctx.fillStyle = colors[i % colors.length];
-      const x = (i * 97) % w, y = (i * 151) % h;
-      ctx.fillRect(x, y, 3 + (i % 5), 2 + ((i * 3) % 4));
-    }
-  }, 2, 2);
-
-  // 8. Avocatus Forest-Green Quartzite ("Dragon-Head" Slab — Slide 19)
-  const avocatusTex = makeCanvasTex(512, 256, (ctx, w, h) => {
-    const g = ctx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#1c382a");
-    g.addColorStop(0.48, "#2c533f");
-    g.addColorStop(1, "#183024");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(218, 190, 132, 0.58)";
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(16, h * 0.8);
-    ctx.bezierCurveTo(w * 0.35, h * 0.14, w * 0.6, h * 0.84, w * 0.94, h * 0.26);
-    ctx.stroke();
-    ctx.strokeStyle = "rgba(242, 239, 228, 0.45)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.52);
-    ctx.bezierCurveTo(w * 0.32, h * 0.28, w * 0.66, h * 0.62, w, h * 0.18);
-    ctx.stroke();
-  }, 1, 1);
-
-  // 9. Q19 Doric Vertically-Fluted Glass Block (Slide 6)
+  // 5. Q19 Doric Vertically-Fluted Glass Block
   const glassBlockTex = makeCanvasTex(256, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#d9e9f2";
+    ctx.fillStyle = "#d9ebf4";
     ctx.fillRect(0, 0, w, h);
     const cols = 2, rows = 12;
     const cw = w / cols, rh = h / rows;
@@ -177,17 +98,17 @@ export function createMaterialLibrary() {
       for (let c = 0; c < cols; c++) {
         const x0 = c * cw, y0 = r * rh;
         for (let f = 0; f < 6; f++) {
-          ctx.fillStyle = f % 2 === 0 ? "rgba(255,255,255,0.58)" : "rgba(130,164,184,0.35)";
+          ctx.fillStyle = f % 2 === 0 ? "rgba(255,255,255,0.62)" : "rgba(120,160,184,0.36)";
           ctx.fillRect(x0 + 4 + f * ((cw - 8) / 6), y0 + 3, (cw - 8) / 6, rh - 6);
         }
-        ctx.strokeStyle = "rgba(96,114,126,0.72)";
+        ctx.strokeStyle = "rgba(88,108,122,0.75)";
         ctx.lineWidth = 3;
         ctx.strokeRect(x0 + 1.5, y0 + 1.5, cw - 3, rh - 3);
       }
     }
   }, 1, 1);
 
-  // 10. Open Rectangular Posa Breeze-Block Alpha (Slide 4)
+  // 6. Posa Breeze-Block Alpha
   const breezeAlpha = makeCanvasTex(256, 256, (ctx, w, h) => {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, w, h);
@@ -201,16 +122,16 @@ export function createMaterialLibrary() {
     }
   }, 4.5, 1.2, false);
 
-  // 11. Dragon-Scale Pool Waterline Tile (Slide 5)
+  // 7. Dragon-Scale Pool Waterline Tile
   const dragonTile = makeCanvasTex(256, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#0f5e59";
+    ctx.fillStyle = "#116862";
     ctx.fillRect(0, 0, w, h);
     const r = 20;
     for (let row = 0; row < 15; row++) {
       for (let col = -1; col < 9; col++) {
         const cx = col * r * 1.65 + (row % 2 ? r * 0.82 : 0);
         const cy = row * r * 0.95;
-        ctx.fillStyle = (row + col) % 2 === 0 ? "#18857c" : "#126d65";
+        ctx.fillStyle = (row + col) % 2 === 0 ? "#198b82" : "#137169";
         ctx.beginPath();
         ctx.moveTo(cx, cy - r);
         ctx.lineTo(cx + r * 0.78, cy);
@@ -218,20 +139,60 @@ export function createMaterialLibrary() {
         ctx.lineTo(cx - r * 0.78, cy);
         ctx.closePath();
         ctx.fill();
-        ctx.strokeStyle = "rgba(205,248,242,0.42)";
-        ctx.lineWidth = 1.6;
-        ctx.stroke();
       }
     }
   }, 3, 1.5);
 
+  const waterRippleBump = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 4) {
+      for (let x = 0; x < w; x += 4) {
+        const v = Math.round(128 + 52 * Math.sin(x * 0.09) * Math.cos(y * 0.09));
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(x, y, 4, 4);
+      }
+    }
+  }, 3, 3, false);
+
+  // 8. Avocatus Quartzite Countertop
+  const avocatusTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#1e3c2d");
+    g.addColorStop(0.5, "#2f5944");
+    g.addColorStop(1, "#1a3326");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(224, 198, 142, 0.55)";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(14, h * 0.8);
+    ctx.bezierCurveTo(w * 0.35, h * 0.16, w * 0.62, h * 0.84, w * 0.95, h * 0.24);
+    ctx.stroke();
+  }, 1, 1);
+
   return {
-    brick: new THREE.MeshStandardMaterial({
-      map: brickColor,
-      bumpMap: brickBump,
-      bumpScale: 0.05,
-      roughness: 0.8,
-      metalness: 0.04,
+    planFirst: new THREE.MeshStandardMaterial({
+      map: planFirstTex,
+      roughness: 0.88,
+      metalness: 0.0,
+    }),
+    planSecond: new THREE.MeshStandardMaterial({
+      map: planSecondTex,
+      roughness: 0.88,
+      metalness: 0.0,
+    }),
+    wallArch: new THREE.MeshStandardMaterial({
+      color: 0xf4f0e7,
+      bumpMap: stuccoBump,
+      bumpScale: 0.01,
+      roughness: 0.86,
+      metalness: 0.0,
+    }),
+    wallCap: new THREE.MeshStandardMaterial({
+      color: 0xded8cb,
+      roughness: 0.9,
+      metalness: 0.0,
     }),
     stucco: new THREE.MeshStandardMaterial({
       color: 0xf3efe6,
@@ -240,224 +201,201 @@ export function createMaterialLibrary() {
       roughness: 0.86,
       metalness: 0.0,
     }),
+    brick: new THREE.MeshStandardMaterial({
+      map: brickColor,
+      roughness: 0.82,
+      metalness: 0.04,
+    }),
     bnbEcru: new THREE.MeshStandardMaterial({
-      color: 0xeee9df,
+      color: 0xede8dd,
       bumpMap: bnbBump,
-      bumpScale: 0.07,
+      bumpScale: 0.06,
       roughness: 0.78,
       metalness: 0.02,
     }),
     bnbBlack: new THREE.MeshStandardMaterial({
-      color: 0x1f2226,
+      color: 0x22252a,
       bumpMap: bnbBump,
       bumpScale: 0.06,
-      roughness: 0.58,
-      metalness: 0.14,
-    }),
-    stuccoInterior: new THREE.MeshStandardMaterial({
-      color: 0xf5f1e9,
-      roughness: 0.9,
-    }),
-    damaskDark: new THREE.MeshStandardMaterial({
-      color: 0x232629,
-      bumpMap: stuccoBump,
-      bumpScale: 0.02,
-      roughness: 0.82,
-    }),
-    charcoalWall: new THREE.MeshStandardMaterial({
-      color: 0x2a2d30,
-      roughness: 0.86,
-    }),
-    emeraldTile: new THREE.MeshStandardMaterial({
-      color: 0x2d5e4a,
-      roughness: 0.28,
-      metalness: 0.1,
-    }),
-    marigoldTile: new THREE.MeshStandardMaterial({
-      color: 0x7c5b38,
-      roughness: 0.32,
-      metalness: 0.42,
-    }),
-    plumTile: new THREE.MeshStandardMaterial({
-      color: 0x2d1e2b,
-      roughness: 0.2,
-      metalness: 0.12,
-    }),
-    bwMosaic: new THREE.MeshStandardMaterial({
-      map: bwStarTile,
-      roughness: 0.28,
-    }),
-    terrazzo: new THREE.MeshStandardMaterial({
-      map: terrazzoTex,
-      roughness: 0.26,
+      roughness: 0.72,
+      metalness: 0.08,
     }),
     fascia: new THREE.MeshStandardMaterial({
-      color: 0x23262b,
-      roughness: 0.46,
+      color: 0x25282d,
+      roughness: 0.52,
+      metalness: 0.22,
+    }),
+    windowFrame: new THREE.MeshStandardMaterial({
+      color: 0x202328,
+      roughness: 0.45,
       metalness: 0.28,
     }),
-    champagneGold: new THREE.MeshStandardMaterial({
-      color: 0xc9a769,
-      roughness: 0.28,
-      metalness: 0.78,
+    doorWood: new THREE.MeshStandardMaterial({
+      color: 0x8b623f,
+      roughness: 0.62,
+      metalness: 0.04,
+    }),
+    doorPocket: new THREE.MeshStandardMaterial({
+      color: 0x734f32,
+      roughness: 0.58,
+      metalness: 0.05,
+    }),
+    doorFrame: new THREE.MeshStandardMaterial({
+      color: 0x3b3835,
+      roughness: 0.65,
+      metalness: 0.1,
     }),
     roofMetal: new THREE.MeshStandardMaterial({
-      color: 0x2b2f35,
-      bumpMap: bnbBump,
-      bumpScale: 0.03,
-      roughness: 0.44,
-      metalness: 0.36,
+      color: 0x30343b,
+      roughness: 0.48,
+      metalness: 0.32,
     }),
     soffitWood: new THREE.MeshStandardMaterial({
       map: woodColor,
-      roughness: 0.62,
-      metalness: 0.05,
+      roughness: 0.68,
+      metalness: 0.02,
     }),
     floorWood: new THREE.MeshStandardMaterial({
       map: woodColor,
-      roughness: 0.5,
-      metalness: 0.04,
-    }),
-    checkerFloor: new THREE.MeshStandardMaterial({
-      map: checkerTile,
-      roughness: 0.3,
-      metalness: 0.06,
-    }),
-    darkWalnut: new THREE.MeshStandardMaterial({
-      color: 0x2c231f,
-      roughness: 0.52,
-      metalness: 0.06,
-    }),
-    warmWalnut: new THREE.MeshStandardMaterial({
-      color: 0x69462d,
-      roughness: 0.55,
-    }),
-    avocatus: new THREE.MeshStandardMaterial({
-      map: avocatusTex,
-      roughness: 0.2,
-      metalness: 0.08,
-    }),
-    basaltSlate: new THREE.MeshStandardMaterial({
-      color: 0x2d2f33,
-      roughness: 0.48,
-      metalness: 0.1,
-    }),
-    infinitiBlack: new THREE.MeshStandardMaterial({
-      color: 0x17191c,
-      roughness: 0.36,
-      metalness: 0.14,
-    }),
-    upholsteryCream: new THREE.MeshStandardMaterial({
-      color: 0xdad3c6,
-      roughness: 0.9,
-    }),
-    cryptonTeal: new THREE.MeshStandardMaterial({
-      color: 0x213136,
-      roughness: 0.82,
-    }),
-    amberVelvet: new THREE.MeshStandardMaterial({
-      color: 0xa44d22,
-      roughness: 0.76,
-    }),
-    cognacLeather: new THREE.MeshStandardMaterial({
-      color: 0x8b4c28,
-      roughness: 0.48,
+      roughness: 0.64,
+      metalness: 0.03,
     }),
     glassClear: new THREE.MeshPhysicalMaterial({
-      color: 0xbde0f5,
+      color: 0xdff0fa,
       transparent: true,
-      opacity: 0.28,
+      opacity: 0.3,
       roughness: 0.06,
-      metalness: 0.08,
-      reflectivity: 0.92,
+      metalness: 0.05,
       side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+    glassTransom: new THREE.MeshPhysicalMaterial({
+      color: 0xe6f4fc,
+      transparent: true,
+      opacity: 0.26,
+      roughness: 0.08,
+      side: THREE.DoubleSide,
+      depthWrite: false,
     }),
     glassBlock: new THREE.MeshStandardMaterial({
       map: glassBlockTex,
-      bumpMap: glassBlockTex,
-      bumpScale: 0.04,
       transparent: true,
-      opacity: 0.9,
-      roughness: 0.2,
-      emissive: new THREE.Color(0xfff0d6),
+      opacity: 0.84,
+      roughness: 0.22,
+      metalness: 0.05,
+      emissive: new THREE.Color(0xdbeeff),
       emissiveIntensity: 0.22,
-    }),
-    screenMesh: new THREE.MeshStandardMaterial({
-      color: 0x262422,
-      transparent: true,
-      opacity: 0.42,
-      roughness: 0.8,
       side: THREE.DoubleSide,
     }),
     breezeBlock: new THREE.MeshStandardMaterial({
-      color: 0xdfd9cc,
+      color: 0xe0dad0,
       alphaMap: breezeAlpha,
-      transparent: true,
       alphaTest: 0.45,
-      roughness: 0.85,
       side: THREE.DoubleSide,
-    }),
-    poolTile: new THREE.MeshStandardMaterial({
-      map: dragonTile,
-      roughness: 0.22,
-      metalness: 0.1,
-      side: THREE.DoubleSide,
-    }),
-    poolWater: new THREE.MeshStandardMaterial({
-      color: 0x18b6ad,
-      bumpMap: stuccoBump,
-      bumpScale: 0.035,
-      transparent: true,
-      opacity: 0.84,
-      roughness: 0.08,
-      metalness: 0.12,
-      emissive: new THREE.Color(0x0d5c58),
-      emissiveIntensity: 0.32,
-    }),
-    paverDark: new THREE.MeshStandardMaterial({
-      color: 0x2b2e33,
-      roughness: 0.85,
-    }),
-    pebbleBed: new THREE.MeshStandardMaterial({
-      color: 0x1e2024,
-      roughness: 0.95,
-    }),
-    concrete: new THREE.MeshStandardMaterial({
-      color: 0xdedad0,
       roughness: 0.88,
     }),
-    copingStone: new THREE.MeshStandardMaterial({
-      color: 0xeae5da,
-      roughness: 0.72,
-    }),
-    graniteWalk: new THREE.MeshStandardMaterial({
-      color: 0xc5b8a2,
-      roughness: 0.94,
-    }),
-    turfGround: new THREE.MeshStandardMaterial({
-      color: 0xd0ccc2,
-      roughness: 0.96,
-    }),
-    ledGlow: new THREE.MeshStandardMaterial({
-      color: 0xffe2b3,
-      emissive: new THREE.Color(0xffc875),
-      emissiveIntensity: 1.8,
-    }),
-    flameGlow: new THREE.MeshStandardMaterial({
-      color: 0xd975ff,
-      emissive: new THREE.Color(0xb84dff),
-      emissiveIntensity: 2.0,
-    }),
-    foliageTrunk: new THREE.MeshStandardMaterial({
-      color: 0x4f3d30,
-      roughness: 0.92,
-    }),
-    foliageCanopy: new THREE.MeshStandardMaterial({
-      color: 0x4d6346,
-      roughness: 0.86,
+    poolWater: new THREE.MeshStandardMaterial({
+      color: 0x1fc5bc,
+      emissive: new THREE.Color(0x0b5854),
+      emissiveIntensity: 0.34,
+      bumpMap: waterRippleBump,
+      bumpScale: 0.035,
+      roughness: 0.12,
+      metalness: 0.08,
       transparent: true,
       opacity: 0.88,
     }),
+    dragonScale: new THREE.MeshStandardMaterial({
+      map: dragonTile,
+      roughness: 0.25,
+      metalness: 0.08,
+    }),
+    applianceWhite: new THREE.MeshStandardMaterial({
+      color: 0xf4f5f7,
+      roughness: 0.32,
+      metalness: 0.16,
+    }),
+    applianceDark: new THREE.MeshStandardMaterial({
+      color: 0x2c3036,
+      roughness: 0.35,
+      metalness: 0.35,
+    }),
+    porcelain: new THREE.MeshStandardMaterial({
+      color: 0xf8f7f4,
+      roughness: 0.22,
+      metalness: 0.04,
+    }),
+    chromeRod: new THREE.MeshStandardMaterial({
+      color: 0xcfd5dc,
+      roughness: 0.24,
+      metalness: 0.78,
+    }),
+    closetShelf: new THREE.MeshStandardMaterial({
+      color: 0xe6dfd3,
+      roughness: 0.72,
+      metalness: 0.02,
+    }),
+    garmentMuted: new THREE.MeshStandardMaterial({
+      color: 0xb7b2a8,
+      roughness: 0.88,
+      metalness: 0.0,
+    }),
+    avocatus: new THREE.MeshStandardMaterial({
+      map: avocatusTex,
+      roughness: 0.35,
+      metalness: 0.06,
+    }),
+    darkWalnut: new THREE.MeshStandardMaterial({
+      color: 0x3b2d26,
+      roughness: 0.68,
+      metalness: 0.04,
+    }),
+    warmWalnut: new THREE.MeshStandardMaterial({
+      color: 0x7a5436,
+      roughness: 0.64,
+      metalness: 0.04,
+    }),
+    upholsteryCream: new THREE.MeshStandardMaterial({
+      color: 0xe3ddd1,
+      roughness: 0.9,
+    }),
+    cryptonTeal: new THREE.MeshStandardMaterial({
+      color: 0x273b41,
+      roughness: 0.85,
+    }),
+    infinitiBlack: new THREE.MeshStandardMaterial({
+      color: 0x1c1e22,
+      roughness: 0.34,
+      metalness: 0.12,
+    }),
+    concrete: new THREE.MeshStandardMaterial({
+      color: 0xd9d5cc,
+      roughness: 0.9,
+    }),
+    gravel: new THREE.MeshStandardMaterial({
+      color: 0x89857d,
+      roughness: 0.95,
+    }),
+    lawn: new THREE.MeshStandardMaterial({
+      color: 0xbec5b2,
+      roughness: 0.96,
+    }),
+    screenMesh: new THREE.MeshStandardMaterial({
+      color: 0x26292e,
+      transparent: true,
+      opacity: 0.22,
+      roughness: 0.8,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }),
+    ledGlow: new THREE.MeshStandardMaterial({
+      color: 0xfff5e0,
+      emissive: new THREE.Color(0xffdfad),
+      emissiveIntensity: 1.3,
+      roughness: 0.25,
+    }),
+    foliageTrunk: new THREE.MeshStandardMaterial({ color: 0x524134, roughness: 0.94 }),
+    foliageCanopy: new THREE.MeshStandardMaterial({ color: 0x5c7352, roughness: 0.88 }),
   };
 }
 
@@ -470,145 +408,162 @@ function box(w, h, d, mat, x, y, z, cast = true, receive = true) {
 }
 
 /**
- * Extrude a true 3D wall with REAL punched rectangular or arched window/door cutouts
- * and mount slim black frames + transparent/fluted glass inside each opening!
- *
- * axis = "z" -> wall runs along X from u1..u2 at fixed z = fixedCoord
- * axis = "x" -> wall runs along Z from u1..u2 at fixed x = fixedCoord
+ * Extrudes a 2D polygon { outer: [[wx, wz], ...], holes: [[[wx, wz], ...]] }
+ * cleanly along +Y with ZERO mirror flip:
+ *   Shape uses (u = wx, v = -wz), then rotateX(-PI/2) maps (u, v, z_ext) -> (wx, +z_ext, wz)!
  */
-function buildPunchedWall(parent, {
-  axis = "z",
-  u1,
-  u2,
-  yBot,
-  yTop1,
-  yTop2 = yTop1,
-  fixedCoord,
-  thickness = 0.85,
-  mat,
-  mats,
-  openings = [], // [{ u, y, w, h, arched, glassBlock, openOnly, mullions }]
-}) {
-  const group = new THREE.Group();
-  const uMin = Math.min(u1, u2);
-  const uMax = Math.max(u1, u2);
-  const yAtU = (u) => yTop1 + ((u - u1) / (u2 - u1 || 1)) * (yTop2 - yTop1);
+function buildHorizontalPolygonExtrusion(polyDict, depth, yBot, mat, topHeightFn = null) {
+  const toVec2 = (ring) => ring.map(([wx, wz]) => new THREE.Vector2(wx, -wz));
+  const outerPts = toVec2(polyDict.outer);
+  if (THREE.ShapeUtils.isClockWise(outerPts)) outerPts.reverse();
 
-  const shape = new THREE.Shape();
-  shape.moveTo(uMin, yBot);
-  shape.lineTo(uMax, yBot);
-  shape.lineTo(uMax, yAtU(uMax));
-  shape.lineTo(uMin, yAtU(uMin));
-  shape.closePath();
+  const shape = new THREE.Shape(outerPts);
+  for (const hRing of polyDict.holes || []) {
+    const hPts = toVec2(hRing);
+    if (!THREE.ShapeUtils.isClockWise(hPts)) hPts.reverse();
+    shape.holes.push(new THREE.Path(hPts));
+  }
 
-  for (const op of openings) {
-    const hw = op.w * 0.5;
-    const hh = op.h * 0.5;
-    const xL = op.u - hw;
-    const xR = op.u + hw;
-    const yB = Math.max(yBot + 0.04, op.y - hh);
-    const yT = op.y + hh;
-    const hole = new THREE.Path();
-    if (op.arched) {
-      const r = Math.min(hw, op.h * 0.28);
-      const springY = yT - r;
-      hole.moveTo(xL, yB);
-      hole.lineTo(xR, yB);
-      hole.lineTo(xR, springY);
-      hole.absarc(op.u, springY, hw, 0, Math.PI, false);
-      hole.lineTo(xL, yB);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: 1.0, bevelEnabled: false, curveSegments: 8 });
+  geo.rotateX(-Math.PI / 2);
+
+  const pos = geo.attributes.position;
+  const baseY = new Float32Array(pos.count);
+  const fullTopY = new Float32Array(pos.count);
+  const isTop = new Uint8Array(pos.count);
+
+  for (let i = 0; i < pos.count; i++) {
+    const wx = pos.getX(i);
+    const wy = pos.getY(i); // 0.0 at bottom, 1.0 at top
+    const wz = pos.getZ(i);
+    const fullH = topHeightFn ? topHeightFn(wx, wz) : depth;
+    baseY[i] = yBot;
+    fullTopY[i] = yBot + fullH;
+    if (wy > 0.5) {
+      isTop[i] = 1;
+      pos.setY(i, yBot + fullH);
     } else {
-      hole.moveTo(xL, yB);
-      hole.lineTo(xR, yB);
-      hole.lineTo(xR, yT);
-      hole.lineTo(xL, yT);
-      hole.closePath();
+      isTop[i] = 0;
+      pos.setY(i, yBot);
     }
-    shape.holes.push(hole);
   }
+  geo.computeVertexNormals();
 
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
-  if (axis === "z") {
-    geo.translate(0, 0, fixedCoord - thickness * 0.5);
-  } else {
-    geo.rotateY(-Math.PI / 2); // maps (x=u, y=y, z=0..t) -> (x=-t..0, y=y, z=+u)
-    geo.translate(fixedCoord + thickness * 0.5, 0, 0);
-  }
-
-  const wallMesh = new THREE.Mesh(geo, mat);
-  wallMesh.castShadow = true;
-  wallMesh.receiveShadow = true;
-  group.add(wallMesh);
-
-  // Add crisp window/door frames & transparent glass panes inside each punched opening
-  for (const op of openings) {
-    if (op.openOnly) continue;
-    const fg = new THREE.Group();
-    if (axis === "z") {
-      fg.position.set(op.u, op.y, fixedCoord);
-    } else {
-      fg.position.set(fixedCoord, op.y, op.u);
-      fg.rotation.y = Math.PI / 2;
-    }
-    const fd = thickness + 0.14;
-    const ft = 0.13;
-    fg.add(box(op.w, ft, fd, mats.fascia, 0, op.h * 0.5 - ft * 0.5, 0));
-    fg.add(box(op.w, ft, fd, mats.fascia, 0, -op.h * 0.5 + ft * 0.5, 0));
-    fg.add(box(ft, op.h, fd, mats.fascia, -op.w * 0.5 + ft * 0.5, 0, 0));
-    fg.add(box(ft, op.h, fd, mats.fascia, op.w * 0.5 - ft * 0.5, 0, 0));
-
-    const paneMat = op.glassBlock ? mats.glassBlock : mats.glassClear;
-    fg.add(new THREE.Mesh(new THREE.BoxGeometry(op.w - ft * 2, op.h - ft * 2, op.glassBlock ? 0.35 : 0.06), paneMat));
-
-    const muls = op.mullions || 0;
-    for (let i = 1; i <= muls; i++) {
-      const mx = -op.w * 0.5 + (op.w / (muls + 1)) * i;
-      fg.add(box(0.08, op.h - ft * 2, fd * 0.9, mats.fascia, mx, 0, 0));
-    }
-    if (op.arched) {
-      fg.add(box(op.w - ft * 2, 0.1, fd * 0.92, mats.fascia, 0, op.h * 0.28, 0));
-    }
-    group.add(fg);
-  }
-
-  parent.add(group);
-  return wallMesh;
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData.wallMorph = { baseY, fullTopY, isTop };
+  return mesh;
 }
 
-function createSlopedRoof({ xMin, xMax, zMin, zMax, yAtXMin, yAtXMax, thickness = 0.85, fasciaMat, roofMat, soffitMat }) {
+/**
+ * Builds a flat 2D ShapeGeometry cap on the floor slab with exact Master SVG planar UVs
+ * so assets/plan-first.png and assets/plan-second.png map 1:1 to sub-millimeter precision!
+ */
+function buildAlignedBlueprintSlabOverlay(polyDict, yLevel, uvCfg, mat, xOrigin = 1350.0, yOrigin = 720.0, scale = 18.0) {
+  const toVec2 = (ring) => ring.map(([wx, wz]) => new THREE.Vector2(wx, -wz));
+  const outerPts = toVec2(polyDict.outer);
+  if (THREE.ShapeUtils.isClockWise(outerPts)) outerPts.reverse();
+
+  const shape = new THREE.Shape(outerPts);
+  for (const hRing of polyDict.holes || []) {
+    const hPts = toVec2(hRing);
+    if (!THREE.ShapeUtils.isClockWise(hPts)) hPts.reverse();
+    shape.holes.push(new THREE.Path(hPts));
+  }
+
+  const geo = new THREE.ShapeGeometry(shape, 8);
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, yLevel, 0);
+
+  const pos = geo.attributes.position;
+  const uvs = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const wx = pos.getX(i);
+    const wz = pos.getZ(i);
+    const sx = xOrigin - wz * scale;
+    const sy = yOrigin + wx * scale;
+    uvs[i * 2] = (sx - uvCfg.vx) / uvCfg.vw;
+    uvs[i * 2 + 1] = 1.0 - (sy - uvCfg.vy) / uvCfg.vh;
+  }
+  geo.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+  geo.computeVertexNormals();
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/**
+ * Helper to create a scalable vertical wall segment between (x1, z1) and (x2, z2)
+ * from yBot to yTop, registered with wallMorph / headerMorph so cutaway height slider works cleanly!
+ */
+function createSegmentWall(x1, z1, x2, z2, thick, yBot, yTop, mat, floorBaseY, isHeader = false) {
+  const dx = x2 - x1;
+  const dz = z2 - z1;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.05 || yTop - yBot < 0.05) return null;
+
+  const geo = new THREE.BoxGeometry(len, 1.0, thick);
+  const pos = geo.attributes.position;
+  const baseY = new Float32Array(pos.count);
+  const fullTopY = new Float32Array(pos.count);
+  const isTop = new Uint8Array(pos.count);
+
+  for (let i = 0; i < pos.count; i++) {
+    const py = pos.getY(i);
+    baseY[i] = yBot;
+    fullTopY[i] = yTop;
+    if (py > 0) {
+      isTop[i] = 1;
+      pos.setY(i, yTop);
+    } else {
+      isTop[i] = 0;
+      pos.setY(i, yBot);
+    }
+  }
+  geo.computeVertexNormals();
+
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set((x1 + x2) * 0.5, 0, (z1 + z2) * 0.5);
+  mesh.rotation.y = -Math.atan2(dz, dx);
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  mesh.userData.segmentMorph = { floorBaseY, yBot, yTop, baseY, fullTopY, isTop, isHeader };
+  return mesh;
+}
+
+function createSlopedRoof({ xMin, xMax, zMin, zMax, yAtXMin, yAtXMax, thickness, fasciaMat, roofMat, soffitMat }) {
   const g = new THREE.Group();
-  const w = xMax - xMin;
-  const d = zMax - zMin;
+  const dx = xMax - xMin;
   const dy = yAtXMax - yAtXMin;
-  const len = Math.hypot(w, dy);
-  const angle = Math.atan2(dy, w);
+  const slopeLen = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
   const cx = (xMin + xMax) * 0.5;
   const cy = (yAtXMin + yAtXMax) * 0.5;
   const cz = (zMin + zMax) * 0.5;
+  const zLen = zMax - zMin;
 
-  const core = new THREE.Mesh(new THREE.BoxGeometry(len, thickness, d), fasciaMat);
-  core.position.set(cx, cy, cz);
-  core.rotation.z = angle;
-  core.castShadow = true;
-  core.receiveShadow = true;
-  g.add(core);
+  const fascia = new THREE.Mesh(new THREE.BoxGeometry(slopeLen, thickness, zLen), fasciaMat);
+  fascia.position.set(cx, cy, cz);
+  fascia.rotation.z = angle;
+  fascia.castShadow = true;
+  g.add(fascia);
 
-  const cap = new THREE.Mesh(new THREE.BoxGeometry(len + 0.14, 0.14, d + 0.14), roofMat);
-  cap.position.set(cx - Math.sin(angle) * (thickness * 0.5), cy + Math.cos(angle) * (thickness * 0.5), cz);
+  const cap = new THREE.Mesh(new THREE.BoxGeometry(slopeLen + 0.08, 0.08, zLen + 0.08), roofMat);
+  cap.position.set(cx, cy + (thickness * 0.5 + 0.04) * Math.cos(angle), cz);
   cap.rotation.z = angle;
-  cap.castShadow = true;
   g.add(cap);
 
-  const sof = new THREE.Mesh(new THREE.BoxGeometry(len - 0.1, 0.08, d - 0.1), soffitMat);
-  sof.position.set(cx + Math.sin(angle) * (thickness * 0.5), cy - Math.cos(angle) * (thickness * 0.5), cz);
-  sof.rotation.z = angle;
-  sof.receiveShadow = true;
-  g.add(sof);
-
+  const soffit = new THREE.Mesh(new THREE.BoxGeometry(slopeLen - 0.1, 0.06, zLen - 0.1), soffitMat);
+  soffit.position.set(cx, cy - (thickness * 0.5 + 0.02) * Math.cos(angle), cz);
+  soffit.rotation.z = angle;
+  g.add(soffit);
   return g;
 }
 
 export function buildPropertyScene(scene) {
+  const plan = window.PLAN_3D_DATA;
   const mats = createMaterialLibrary();
 
   const root = new THREE.Group();
@@ -619,686 +574,695 @@ export function buildPropertyScene(scene) {
   const secondInteriorGroup = new THREE.Group();
   const roofGroup = new THREE.Group();
   const foliageGroup = new THREE.Group();
-  const upstairsBandMeshes = [];
-  const nightLights = [];
 
   root.add(siteGroup, firstFloorGroup, firstInteriorGroup, secondFloorGroup, secondInteriorGroup, roofGroup, foliageGroup);
   scene.add(root);
 
+  const morphWalls = [];
+  const morphSegments = [];
+  const morphOpenings = []; // Window/door frames & leaves that hide or trim if walls are lowered to plan curb
+  const blueprintMeshes = [];
+  const finishFloorMeshes = [];
+  const floorTargetMeshes = [];
+  const upstairsBandMeshes = [];
+  const nightLights = [];
+
+  const y2 = 11.69;
+  const yRoof2nd = (wx) => 20.8 + (wx + 10.6) * (4.0 / 12.0);
+  const yRoofOffice = (wx) => 9.0 + (wx + 18.8) * (4.0 / 12.0);
+  const yRoofADU = (wz) => -1.5 + 10.2 + (65.3 - wz) * 0.09;
+
   // ==========================================================================
-  // 1. SITE PAD, D-SHAPED COURTYARD PLUNGE POOL, PAVERS & BREEZE-BLOCK WALL
+  // 1. SITE GROUNDS, DRIVEWAY, COURTYARD PERGOLA & RAISED D-SHAPED POOL
   // ==========================================================================
-  const studioPlane = new THREE.Mesh(new THREE.CircleGeometry(320, 48), new THREE.MeshStandardMaterial({ color: 0xcbc6bc, roughness: 0.98 }));
-  studioPlane.rotation.x = -Math.PI / 2;
-  studioPlane.position.y = -1.65;
-  studioPlane.receiveShadow = true;
-  siteGroup.add(studioPlane);
+  const lotLawn = box(180, 0.6, 230, mats.lawn, 4, -2.35, 6, false, true);
+  siteGroup.add(lotLawn);
 
-  siteGroup.add(box(68, 1.5, 148, mats.turfGround, 5, -0.8, 6, false, true));
+  // West Driveway, Carport Pad & Crushed Granite Paths
+  siteGroup.add(box(17.5, 0.14, 128, mats.concrete, -19.5, -1.98, 6.0, false, true));
+  siteGroup.add(box(24.0, 0.5, 13.5, mats.concrete, 0.2, -1.75, 40.5, false, true)); // Carport pad
+  siteGroup.add(box(7.0, 0.08, 15.0, mats.gravel, 2.2, -0.02, -57.5, false, true));  // North entry walk
 
-  // Street sidewalks (North & East)
-  siteGroup.add(box(80, 0.24, 5.0, mats.concrete, 6, -0.62, -67, false, true));
-  siteGroup.add(box(5.0, 0.24, 152, mats.concrete, 37.5, -0.62, 6, false, true));
+  // East Pool Courtyard Gravel Bed + Raised D-Shaped Plunge Pool (Directly outside Living 12' Doors 108!)
+  siteGroup.add(box(24.5, 0.14, 34.0, mats.gravel, 23.0, -0.44, -22.5, false, true));
 
-  // Crushed granite walkway with steel edging to North front door
-  siteGroup.add(box(6.2, 0.18, 16.5, mats.graniteWalk, 5.2, -0.42, -58.2, false, true));
-  siteGroup.add(box(8.4, 0.52, 4.2, mats.concrete, 5.2, -0.26, -51.5, true, true));
+  const poolShape = new THREE.Shape();
+  poolShape.moveTo(4.5, -5.5);
+  poolShape.lineTo(7.5, -5.5);
+  poolShape.lineTo(7.5, 5.5);
+  poolShape.lineTo(4.5, 5.5);
+  poolShape.absarc(-2.0, 0, 5.5, Math.PI * 0.5, Math.PI * 1.5, false);
+  poolShape.closePath();
 
-  // Concrete ribbon driveway strips into Garage & Carport
-  for (const dz of [17.5, 24.5, 38.0, 43.5]) {
-    siteGroup.add(box(25, 0.16, 3.0, mats.concrete, 22.5, -0.6, dz, false, true));
-  }
+  const poolOuter = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(poolShape, { depth: 2.2, bevelEnabled: false, curveSegments: 28 }),
+    mats.concrete
+  );
+  poolOuter.rotation.x = -Math.PI / 2;
+  poolOuter.position.set(22.5, -0.5, -24.2);
+  poolOuter.castShadow = true;
+  poolOuter.receiveShadow = true;
+  siteGroup.add(poolOuter);
 
-  // East Courtyard Pebble Terrace & Geometric Dark Triangular Stepping Pavers (Slide 4)
-  siteGroup.add(box(21.5, 0.36, 40.0, mats.pebbleBed, 21.8, -0.24, -17.0, false, true));
-  siteGroup.add(box(5.0, 0.44, 16.0, mats.concrete, 13.4, -0.2, -25.4, false, true)); // Porch apron outside Living doors
+  const waterShape = new THREE.Shape();
+  waterShape.moveTo(3.8, -4.5);
+  waterShape.lineTo(6.4, -4.5);
+  waterShape.lineTo(6.4, 4.5);
+  waterShape.lineTo(3.8, 4.5);
+  waterShape.absarc(-1.8, 0, 4.5, Math.PI * 0.5, Math.PI * 1.5, false);
+  waterShape.closePath();
 
-  const triShape = new THREE.Shape();
-  triShape.moveTo(0, 0);
-  triShape.lineTo(4.2, 1.4);
-  triShape.lineTo(1.6, 3.8);
-  triShape.closePath();
-  const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: 0.18, bevelEnabled: false });
-  triGeo.rotateX(Math.PI / 2);
-  const paverPositions = [
-    [16.5, -35.5, 0.2], [21.5, -36.2, 2.1], [26.5, -35.0, 0.8],
-    [16.8, -15.5, 1.1], [22.0, -14.5, 2.8], [27.2, -15.8, 0.5],
-  ];
-  for (const [px, pz, rot] of paverPositions) {
-    const pm = new THREE.Mesh(triGeo, mats.paverDark);
-    pm.position.set(px, 0.08, pz);
-    pm.rotation.y = rot;
-    pm.receiveShadow = true;
-    siteGroup.add(pm);
-  }
+  const tileBand = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(waterShape, { depth: 0.65, bevelEnabled: false, curveSegments: 28 }),
+    mats.dragonScale
+  );
+  tileBand.rotation.x = -Math.PI / 2;
+  tileBand.position.set(22.5, 1.12, -24.2);
+  siteGroup.add(tileBand);
 
-  // TRUE D-SHAPED / ROMAN-ARCH RAISED COURTYARD PLUNGE POOL (Sheet A1.0 & Slide 4/5)
-  // Centered on axis with the 12'x10' Living Room arched doors (wz = -25.4, wx = +14.8..+30.2, width = 11.2')
-  const poolZ = -25.4;
-  const poolR = 5.6; // half-width = 5.6' -> 11.2' wide
-  const makeStadiumPath = (xLeft, xRight, r, isPath = false) => {
-    const p = isPath ? new THREE.Path() : new THREE.Shape();
-    p.moveTo(xLeft + r, -r);
-    p.lineTo(xRight - r, -r);
-    p.absarc(xRight - r, 0, r, -Math.PI / 2, Math.PI / 2, false);
-    p.lineTo(xLeft + r, r);
-    p.absarc(xLeft + r, 0, r, Math.PI / 2, Math.PI * 1.5, false);
-    return p;
-  };
-
-  // Outer raised pool shell (y = -0.2 to +1.42')
-  const poolOuter = makeStadiumPath(14.6, 30.6, poolR + 0.95, false);
-  const poolInnerHole = makeStadiumPath(15.55, 29.65, poolR, true);
-  poolOuter.holes.push(poolInnerHole);
-  const poolWallGeo = new THREE.ExtrudeGeometry(poolOuter, { depth: 1.62, bevelEnabled: false, curveSegments: 28 });
-  poolWallGeo.rotateX(-Math.PI / 2);
-  const poolWallMesh = new THREE.Mesh(poolWallGeo, mats.copingStone);
-  poolWallMesh.position.set(0, -0.2, poolZ);
-  poolWallMesh.castShadow = true;
-  poolWallMesh.receiveShadow = true;
-  siteGroup.add(poolWallMesh);
-
-  // Inner Dragon-Scale glazed waterline tile liner
-  const linerOuter = makeStadiumPath(15.55, 29.65, poolR, false);
-  const linerHole = makeStadiumPath(15.72, 29.48, poolR - 0.16, true);
-  linerOuter.holes.push(linerHole);
-  const linerGeo = new THREE.ExtrudeGeometry(linerOuter, { depth: 1.48, bevelEnabled: false, curveSegments: 28 });
-  linerGeo.rotateX(-Math.PI / 2);
-  const linerMesh = new THREE.Mesh(linerGeo, mats.poolTile);
-  linerMesh.position.set(0, -0.15, poolZ);
-  siteGroup.add(linerMesh);
-
-  // Deep emerald-teal pool floor + crystal-clear glowing turquoise water surface at y = +1.18'
-  const waterShape = makeStadiumPath(15.65, 29.55, poolR - 0.08, false);
-  const poolBottomGeo = new THREE.ShapeGeometry(waterShape, 28);
-  poolBottomGeo.rotateX(-Math.PI / 2);
-  const poolBottom = new THREE.Mesh(poolBottomGeo, mats.poolTile);
-  poolBottom.position.set(0, 0.05, poolZ);
-  siteGroup.add(poolBottom);
-
-  const waterGeo = new THREE.ShapeGeometry(waterShape, 28);
-  waterGeo.rotateX(-Math.PI / 2);
-  const waterMesh = new THREE.Mesh(waterGeo, mats.poolWater);
-  waterMesh.position.set(0, 1.18, poolZ);
+  const waterMesh = new THREE.Mesh(new THREE.ShapeGeometry(waterShape, 28), mats.poolWater);
+  waterMesh.rotation.x = -Math.PI / 2;
+  waterMesh.position.set(22.5, 1.48, -24.2);
   siteGroup.add(waterMesh);
 
-  const poolLight = new THREE.PointLight(0x3af0e0, 0.6, 30);
-  poolLight.position.set(22.5, 2.2, poolZ);
-  siteGroup.add(poolLight);
-  nightLights.push({ light: poolLight, nightIntensity: 3.0, dayIntensity: 0.5 });
+  const poolGlow = new THREE.PointLight(0x28f0e4, 0.35, 26);
+  poolGlow.position.set(22.0, 2.5, -24.2);
+  siteGroup.add(poolGlow);
+  nightLights.push({ light: poolGlow, nightIntensity: 2.2, dayIntensity: 0.25 });
 
-  // TRUE GARDEN WALL LOCATION (Sheet A1.0: separates Garage Driveway from Pool Courtyard along wz = +7.8', NEVER blocking the pool!)
-  siteGroup.add(box(17.5, 4.4, 0.65, mats.breezeBlock, 20.2, 2.0, 7.8, true, true));
-  siteGroup.add(box(17.7, 0.2, 0.85, mats.copingStone, 20.2, 4.3, 7.8, true, true));
+  // Open Breeze-Block Garden Wall on South side of Pool Terrace (never blocking East view!)
+  siteGroup.add(box(14.5, 4.8, 0.55, mats.breezeBlock, 26.5, 1.9, -6.2));
 
   // ==========================================================================
-  // 2. FIRST FLOOR ARCHITECTURE WITH TRUE PUNCHED WINDOW & DOOR CUTOUTS
+  // 2. EXACT FLOOR SLABS + 1:1 ALIGNED CAD BLUEPRINT OVERLAYS
   // ==========================================================================
-  firstFloorGroup.add(box(29.0, 0.6, 44.5, mats.concrete, -3.5, -0.3, -24.0, true, true));
-  firstFloorGroup.add(box(21.2, 0.08, 34.5, mats.floorWood, 0.2, 0.04, -19.5, false, true));
+  // A. First Floor Main + Screened Patio + Garage Slab (wy = 0.0)
+  const slabF1 = buildHorizontalPolygonExtrusion(plan.slabs.firstMain, 0.55, -0.55, mats.concrete);
+  slabF1.userData.floorLevel = 0.0;
+  slabF1.userData.floorKey = "first";
+  firstFloorGroup.add(slabF1);
+  floorTargetMeshes.push(slabF1);
 
-  // Entry Foyer diagonal B&W checkerboard tile floor
-  firstFloorGroup.add(box(8.8, 0.09, 14.2, mats.checkerFloor, 6.0, 0.045, -42.6, false, true));
-  firstFloorGroup.add(box(8.6, 0.09, 11.2, mats.checkerFloor, -2.6, 0.045, -41.0, false, true));
+  const finishF1 = buildHorizontalPolygonExtrusion(plan.slabs.firstMain, 0.02, -0.01, mats.floorWood);
+  finishF1.visible = false;
+  firstFloorGroup.add(finishF1);
+  finishFloorMeshes.push(finishF1);
 
-  // A. North Curved Iron Ore Brick Entry Wall (wx = +1.8..+16.8, wz = -50.1) with real punched Entry Door 100 & 2 V Glass Blocks
-  const brickH = 10.1;
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: 1.8, u2: 16.8, yBot: 0, yTop1: brickH, fixedCoord: -50.1, thickness: 0.95,
-    mat: mats.brick, mats,
-    openings: [
-      { u: 5.2, y: 5.0, w: 5.0, h: 9.8, arched: false, mullions: 1 },
-      { u: 11.5, y: 5.0, w: 1.35, h: 9.8, glassBlock: true },
-      { u: 14.2, y: 5.0, w: 1.35, h: 9.8, glassBlock: true },
-    ],
-  });
+  const bpF1 = buildAlignedBlueprintSlabOverlay(plan.slabs.firstMain, 0.025, plan.blueprintUV.first, mats.planFirst);
+  firstFloorGroup.add(bpF1);
+  blueprintMeshes.push(bpF1);
 
-  // Vertical linear LED wall sconce beside front door
-  firstFloorGroup.add(box(0.18, 7.2, 0.22, mats.fascia, 8.9, 5.2, -50.65));
-  firstFloorGroup.add(box(0.08, 6.8, 0.08, mats.ledGlow, 8.9, 5.2, -50.78));
-  const entrySconceLight = new THREE.PointLight(0xffcb85, 0.8, 16);
-  entrySconceLight.position.set(8.9, 5.5, -51.6);
-  firstFloorGroup.add(entrySconceLight);
-  nightLights.push({ light: entrySconceLight, nightIntensity: 2.2, dayIntensity: 0.35 });
+  // B. Detached Rear ADU Slab (wy = -1.50)
+  const slabADU = buildHorizontalPolygonExtrusion(plan.slabs.adu, 0.55, -2.05, mats.concrete);
+  slabADU.userData.floorLevel = -1.5;
+  slabADU.userData.floorKey = "adu";
+  firstFloorGroup.add(slabADU);
+  floorTargetMeshes.push(slabADU);
 
-  // Smooth Curved NE Brick Corner (R = 2.4') + East Reading Nook & Pool Bath Brick Wall with 10' V Glass Block
-  const curveCorner = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.4, 2.4, brickH, 24, 1, false, 0, Math.PI * 0.5),
-    mats.brick
-  );
-  curveCorner.position.set(16.8, brickH * 0.5, -47.7);
-  curveCorner.rotation.y = Math.PI * 0.5;
-  curveCorner.castShadow = true;
-  firstFloorGroup.add(curveCorner);
+  const finishADU = buildHorizontalPolygonExtrusion(plan.slabs.adu, 0.02, -1.51, mats.floorWood);
+  finishADU.visible = false;
+  firstFloorGroup.add(finishADU);
+  finishFloorMeshes.push(finishADU);
 
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: -47.7, u2: -34.6, yBot: 0, yTop1: brickH, fixedCoord: 18.8, thickness: 0.95,
-    mat: mats.brick, mats,
-    openings: [
-      { u: -39.2, y: 5.0, w: 1.35, h: 9.8, glassBlock: true },
-    ],
-  });
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: 11.0, u2: 19.2, yBot: 0, yTop1: brickH, fixedCoord: -34.6, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [{ u: 13.5, y: 4.5, w: 2.5, h: 8.4 }], // Pool Bath exterior door 105
-  });
+  const bpADU = buildAlignedBlueprintSlabOverlay(plan.slabs.adu, -1.475, plan.blueprintUV.first, mats.planFirst);
+  firstFloorGroup.add(bpADU);
+  blueprintMeshes.push(bpADU);
 
-  // Curved Dark-Charcoal Hardie Entry Canopy / Eyebrow
-  firstFloorGroup.add(box(20.0, 0.95, 18.0, mats.fascia, 11.2, 10.55, -43.2));
-  firstFloorGroup.add(box(19.6, 0.08, 17.6, mats.soffitWood, 11.2, 10.05, -43.2, false, true));
-  firstFloorGroup.add(box(0.95, 10.8, 1.4, mats.fascia, 1.3, 5.4, -50.2));
+  // C. Second Floor Slab WITH REAL STAIRWELL CUTOUT HOLE (wy = +11.69)
+  const slabF2 = buildHorizontalPolygonExtrusion(plan.slabs.second, 0.74, y2 - 0.74, mats.stucco);
+  slabF2.userData.floorLevel = y2;
+  slabF2.userData.floorKey = "second";
+  secondFloorGroup.add(slabF2);
+  floorTargetMeshes.push(slabF2);
 
-  // B. Central North Stucco Wall + Matte-Black Recessed B&B Window Channel (I/A) + 2-Story Brick Pier
-  firstFloorGroup.add(box(7.9, 11.8, 0.95, mats.stucco, -3.15, 5.9, -47.0));
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: -8.6, u2: -7.1, yBot: 0, yTop1: 11.8, fixedCoord: -46.7, thickness: 0.85,
-    mat: mats.bnbBlack, mats,
-    openings: [{ u: -7.85, y: 5.5, w: 1.35, h: 5.0 }],
-  });
-  firstFloorGroup.add(box(2.6, 11.8, 1.25, mats.brick, -9.9, 5.9, -47.0));
+  const finishF2 = buildHorizontalPolygonExtrusion(plan.slabs.second, 0.02, y2 - 0.01, mats.floorWood);
+  finishF2.visible = false;
+  secondFloorGroup.add(finishF2);
+  finishFloorMeshes.push(finishF2);
 
-  // C. North-West 1-Story Sloped Office & Office Bath (Bath 1) Wing
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: -18.8, u2: -11.2, yBot: 0, yTop1: 8.95, yTop2: 11.5, fixedCoord: -45.0, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [{ u: -15.6, y: 5.5, w: 1.5, h: 5.0 }],
-  });
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: -45.0, u2: -25.5, yBot: 0, yTop1: 9.0, fixedCoord: -18.8, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -38.0, y: 5.5, w: 3.0, h: 5.0, mullions: 1 }, // Office G casement
-      { u: -29.2, y: 7.4, w: 5.0, h: 2.6 },              // Bath 1 F clerestory
-    ],
-  });
-  firstFloorGroup.add(box(8.3, 9.5, 0.85, mats.stucco, -14.6, 4.75, -25.5));
-  firstFloorGroup.add(createSlopedRoof({
-    xMin: -20.8, xMax: -10.6, zMin: -47.0, zMax: -24.5,
-    yAtXMin: 8.4, yAtXMax: 11.8, thickness: 0.78,
-    fasciaMat: mats.fascia, roofMat: mats.roofMetal, soffitMat: mats.soffitWood,
-  }));
+  const bpF2 = buildAlignedBlueprintSlabOverlay(plan.slabs.second, y2 + 0.025, plan.blueprintUV.second, mats.planSecond);
+  secondFloorGroup.add(bpF2);
+  blueprintMeshes.push(bpF2);
 
-  // D. East Courtyard Living Wall with REAL Punched 12'x10' Triple-Arched Steel Doors + Curved-Post Pergola (Slide 4)
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: -34.6, u2: -16.5, yBot: 0, yTop1: 11.6, fixedCoord: 11.0, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [{ u: -25.4, y: 5.0, w: 12.0, h: 9.8, arched: true, mullions: 2 }],
-  });
+  // ==========================================================================
+  // 3. 100% EXACT EXTRUDED CAD WALL POLYGONS (First Floor, ADU, Second Floor)
+  // ==========================================================================
+  const wallMats = [mats.wallArch, mats.wallCap]; //ExtrudeGeometry group 0 = top/bottom caps, group 1 = side walls -> wait: ExtrudeGeometry group 0 is caps, group 1 is sides!
+  // Note: in Three.js ExtrudeGeometry, material array [capMat, sideMat]: index 0 = top/bottom bevel/lid, index 1 = extruded side walls!
+  const cadWallMaterials = [mats.wallCap, mats.wallArch];
 
-  // Curved-Post Matte-Black Metal Pergola Trellis over Living Courtyard Porch (Slide 4 & ext_courtyard_v2)
-  firstFloorGroup.add(box(4.6, 0.24, 13.6, mats.fascia, 13.4, 10.35, -25.4));
+  // First Floor Main + Office + Dining + Mud + Garage CAD Walls
+  const topFnFirst = (wx, wz) => {
+    if (wx < -10.8) return Math.max(8.8, yRoofOffice(wx)); // Sloped 4:12 NW Office & Bath 1 wing
+    if (wz > 1.5) return 9.8;                              // Garage & Screened Patio
+    return 10.95;                                          // Main 1st-floor 10'+ walls meeting 2nd floor
+  };
+  for (const poly of plan.walls.firstMain) {
+    const m = buildHorizontalPolygonExtrusion(poly, 10.5, 0.0, cadWallMaterials, topFnFirst);
+    firstFloorGroup.add(m);
+    morphWalls.push(m);
+  }
+
+  // Detached ADU CAD Walls (FFE = -1.5 ft)
+  const topFnADU = (_wx, wz) => Math.max(8.8, yRoofADU(wz) + 1.5); // relative height above -1.5
+  for (const poly of plan.walls.adu) {
+    const m = buildHorizontalPolygonExtrusion(poly, 10.2, -1.5, cadWallMaterials, topFnADU);
+    firstFloorGroup.add(m);
+    morphWalls.push(m);
+  }
+
+  // Second Floor CAD Walls (FFE = +11.69 ft — includes Laundry, Primary Closet, WC, Bath 2 & Clst, Bath 3, Game, Hall!)
+  const topFnSecond = (wx, wz) => {
+    const roofRel = yRoof2nd(wx) - y2;
+    const isPerimeter = wx < -9.9 || wx > 10.2 || wz < -46.2 || wz > 10.0;
+    if (isPerimeter) return roofRel;
+    if (wz > -7.9 && wx > -3.5) return Math.min(roofRel, 12.2); // Vaulted Primary Bedroom walls
+    return Math.min(roofRel, 9.25);                             // 9'-0" flat ceiling rooms (Laundry, Closet, Baths, Game)
+  };
+  for (const poly of plan.walls.second) {
+    const m = buildHorizontalPolygonExtrusion(poly, 9.25, y2, cadWallMaterials, topFnSecond);
+    secondFloorGroup.add(m);
+    morphWalls.push(m);
+  }
+
+  // Subtle Exterior Architectural Cladding Accents (North Brick Entry Eyebrow, Upstairs 6' Ecru B&B Belly Band, Pergola)
+  const northEyebrow = box(7.2, 0.26, 3.4, mats.fascia, 1.2, 10.35, -51.8);
+  firstFloorGroup.add(northEyebrow);
+  morphOpenings.push({ obj: northEyebrow, floor: "first", minFactor: 0.85 });
+
+  // Open-Air Courtyard Pergola Trellis outside Living Room 12' Doors (108)
+  const pergolaGroup = new THREE.Group();
+  pergolaGroup.add(box(0.24, 0.26, 13.4, mats.fascia, 15.3, 10.35, -24.2));
+  pergolaGroup.add(box(4.4, 0.24, 0.24, mats.fascia, 13.3, 10.35, -30.6));
+  pergolaGroup.add(box(4.4, 0.24, 0.24, mats.fascia, 13.3, 10.35, -17.8));
   for (let i = 0; i < 9; i++) {
-    firstFloorGroup.add(box(4.4, 0.14, 0.18, mats.fascia, 13.4, 10.35, -31.0 + i * 1.4));
+    pergolaGroup.add(box(4.3, 0.14, 0.14, mats.fascia, 13.3, 10.45, -29.8 + i * 1.4));
   }
-  // Outer arched pergola support posts
-  firstFloorGroup.add(box(0.28, 10.3, 0.28, mats.fascia, 15.4, 5.15, -31.8));
-  firstFloorGroup.add(box(0.28, 10.3, 0.28, mats.fascia, 15.4, 5.15, -19.0));
+  pergolaGroup.add(box(0.24, 10.3, 0.24, mats.fascia, 15.3, 5.15, -30.6));
+  pergolaGroup.add(box(0.24, 10.3, 0.24, mats.fascia, 15.3, 5.15, -17.8));
+  firstFloorGroup.add(pergolaGroup);
 
-  // E. SMOOTH CONTINUOUS CURVED DINING BAY (Zero gaps — continuous cylindrical stucco + curved glass + wood-soffit roof!)
-  const bayCenter = [11.0, -10.4];
-  const bayR = 8.4;
-  const bayTheta = Math.PI * 0.56;
-  // Curved stucco knee wall (y = 0..2.9')
-  const kneeGeo = new THREE.CylinderGeometry(bayR, bayR, 2.9, 32, 1, true, 0, bayTheta);
-  const kneeMesh = new THREE.Mesh(kneeGeo, mats.stucco);
-  kneeMesh.position.set(bayCenter[0], 1.45, bayCenter[1]);
-  kneeMesh.castShadow = true;
-  firstFloorGroup.add(kneeMesh);
-  // Curved transparent glass band (y = 2.9..9.9')
-  const bayGlassGeo = new THREE.CylinderGeometry(bayR - 0.05, bayR - 0.05, 7.0, 32, 1, true, 0, bayTheta);
-  const bayGlass = new THREE.Mesh(bayGlassGeo, mats.glassClear);
-  bayGlass.position.set(bayCenter[0], 6.4, bayCenter[1]);
-  firstFloorGroup.add(bayGlass);
-  // Slim vertical black mullions along the smooth curved bay
-  for (let m = 0; m <= 5; m++) {
-    const a = (m / 5) * bayTheta;
-    const mx = bayCenter[0] + Math.sin(a) * bayR;
-    const mz = bayCenter[1] + Math.cos(a) * bayR;
-    const mul = box(0.16, 7.2, 0.22, mats.fascia, mx, 6.4, mz);
-    mul.rotation.y = a;
-    firstFloorGroup.add(mul);
-  }
-  // Curved stucco fascia + overhanging curved roof (R = 10.4') with warm T&G wood soffit + North return wall w/ Window C
-  const bayHeader = new THREE.Mesh(new THREE.CylinderGeometry(bayR, bayR, 1.3, 32, 1, false, 0, bayTheta), mats.stucco);
-  bayHeader.position.set(bayCenter[0], 10.55, bayCenter[1]);
-  firstFloorGroup.add(bayHeader);
-  const bayRoof = new THREE.Mesh(new THREE.CylinderGeometry(bayR + 2.0, bayR + 2.0, 0.72, 32, 1, false, 0, bayTheta + 0.06), mats.fascia);
-  bayRoof.position.set(bayCenter[0], 11.25, bayCenter[1]);
-  bayRoof.castShadow = true;
-  firstFloorGroup.add(bayRoof);
-  firstFloorGroup.add(box(10.4, 0.72, 6.4, mats.fascia, 16.2, 11.25, -13.5));
-  const baySoffit = new THREE.Mesh(new THREE.CylinderGeometry(bayR + 1.9, bayR + 1.9, 0.08, 32, 1, false, 0, bayTheta + 0.05), mats.soffitWood);
-  baySoffit.position.set(bayCenter[0], 10.86, bayCenter[1]);
-  firstFloorGroup.add(baySoffit);
-  // North-facing Dining wall (z = -16.5..bay tip, with 3'x10' Pool Window C!)
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: 11.0, u2: 19.3, yBot: 0, yTop1: 11.2, fixedCoord: -11.9, thickness: 0.75,
-    mat: mats.stucco, mats,
-    openings: [{ u: 15.2, y: 5.0, w: 3.2, h: 9.6 }],
-  });
+  // Screened Patio Mesh Panels (between piers along East wx=11.0 & West wx=-10.6)
+  const scrEast = box(0.08, 9.6, 8.8, mats.screenMesh, 11.0, 4.8, -1.8, false, false);
+  const scrWest = box(0.08, 9.6, 10.2, mats.screenMesh, -10.55, 4.8, 3.2, false, false);
+  firstFloorGroup.add(scrEast, scrWest);
+  morphOpenings.push({ obj: scrEast, floor: "first", minFactor: 0.5 }, { obj: scrWest, floor: "first", minFactor: 0.5 });
 
-  // West Living & Mud Wall + South Mud Glass-Block Transom U
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: -25.5, u2: -2.0, yBot: 0, yTop1: 11.6, fixedCoord: -10.6, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -21.2, y: 5.0, w: 3.0, h: 9.8 },
-      { u: -4.2, y: 4.5, w: 2.6, h: 8.6 },
-    ],
-  });
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: -10.6, u2: 11.0, yBot: 0, yTop1: 10.2, fixedCoord: -2.0, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -2.5, y: 8.9, w: 11.6, h: 2.0, glassBlock: true }, // Transom U
-      { u: 8.5, y: 4.5, w: 3.0, h: 8.6 },                     // Patio door 109
-    ],
-  });
-
-  // F. Screened Patio, 2-Car Garage, Open Carport & Detached Rear ADU
-  firstFloorGroup.add(box(22.0, 0.5, 10.5, mats.concrete, 0.2, -0.25, 3.25));
-  firstFloorGroup.add(box(0.12, 9.5, 10.2, mats.screenMesh, 10.9, 4.75, 3.25, false, false));
-  firstFloorGroup.add(box(0.12, 9.5, 10.2, mats.screenMesh, -10.5, 4.75, 3.25, false, false));
-
-  firstFloorGroup.add(box(21.6, 9.8, 24.5, mats.stucco, 0.2, 4.9, 20.75));
-  firstFloorGroup.add(box(0.35, 8.0, 16.0, mats.darkWalnut, 11.05, 4.0, 20.75)); // Flush dark garage door
-
-  firstFloorGroup.add(box(25.6, 0.88, 50.0, mats.fascia, 0.2, 10.25, 22.8));
-  firstFloorGroup.add(box(25.2, 0.08, 49.6, mats.soffitWood, 0.2, 9.78, 22.8, false, true));
-
+  // Carport Steel Posts
   for (const px of [-9.8, 10.2]) {
     for (const pz of [39.5, 46.2]) {
-      firstFloorGroup.add(box(0.55, 9.8, 0.55, mats.fascia, px, 4.9, pz));
+      firstFloorGroup.add(box(0.5, 9.8, 0.5, mats.fascia, px, 4.9, pz));
     }
   }
 
-  // Detached Rear ADU (wy = -1.5..+10.5')
-  firstFloorGroup.add(box(32.5, 0.6, 18.4, mats.concrete, -2.95, -1.8, 56.2));
-  firstFloorGroup.add(box(31.8, 0.08, 17.8, mats.floorWood, -2.95, -1.46, 56.2, false, true));
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: 47.4, u2: 65.0, yBot: -1.5, yTop1: 10.2, fixedCoord: 12.8, thickness: 0.95,
-    mat: mats.brick, mats,
-    openings: [
-      { u: 50.2, y: 3.2, w: 3.0, h: 8.8 },
-      { u: 58.6, y: 3.5, w: 1.35, h: 9.8, glassBlock: true },
-      { u: 61.5, y: 3.5, w: 1.35, h: 9.8, glassBlock: true },
-    ],
-  });
-  firstFloorGroup.add(box(31.5, 11.6, 0.85, mats.stucco, -3.4, 4.3, 47.4));
-  buildPunchedWall(firstFloorGroup, {
-    axis: "x", u1: 47.4, u2: 65.0, yBot: -1.5, yTop1: 9.4, fixedCoord: -18.8, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: 50.5, y: 5.2, w: 5.5, h: 2.0 },
-      { u: 56.5, y: 3.8, w: 3.0, h: 5.0 },
-      { u: 61.8, y: 3.8, w: 3.0, h: 5.0 },
-    ],
-  });
-  buildPunchedWall(firstFloorGroup, {
-    axis: "z", u1: -18.8, u2: 12.8, yBot: -1.5, yTop1: 8.6, fixedCoord: 65.0, thickness: 0.85,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -15.5, y: 3.5, w: 1.5, h: 9.6 },
-      { u: -8.5, y: 3.5, w: 1.5, h: 9.6 },
-      { u: 3.5, y: 3.2, w: 8.5, h: 8.8, mullions: 2 },
-    ],
-  });
-  const aduSlab = box(36.5, 0.82, 22.4, mats.fascia, -2.95, 9.4, 56.4);
-  aduSlab.rotation.x = Math.atan2(3.6, 22.4);
-  firstFloorGroup.add(aduSlab);
-
   // ==========================================================================
-  // 3. FIRST FLOOR INTERIORS (Entry, Reading Nook, Pool Bath, Office, Bath 1, Living, Kitchen, Dining)
+  // 4. ALL 45 WINDOWS (A–V) WITH EXACT SILL WALLS, HEADER WALLS, FRAMES & GLASS
   // ==========================================================================
-  // Entry Curved Stair + Fluted Walnut Twin Deep Archways
-  buildPunchedWall(firstInteriorGroup, {
-    axis: "x", u1: -50.0, u2: -35.0, yBot: 0, yTop1: 10.0, fixedCoord: 8.2, thickness: 1.5,
-    mat: mats.darkWalnut, mats,
-    openings: [{ u: -44.2, y: 4.0, w: 3.4, h: 8.0, arched: true, openOnly: true }],
-  });
-  firstInteriorGroup.add(box(1.4, 0.08, 3.0, mats.ledGlow, 8.2, 7.95, -44.2, false, false));
-
-  for (let st = 0; st < 13; st++) {
-    firstInteriorGroup.add(box(3.4, 0.22, 0.95, mats.soffitWood, 5.8, 0.45 + st * 0.88, -37.2 - st * 0.86));
+  function localWallTopAbs(floorKey, wx, wz) {
+    if (floorKey === "second") return y2 + topFnSecond(wx, wz);
+    if (floorKey === "adu") return -1.5 + topFnADU(wx, wz);
+    return topFnFirst(wx, wz);
   }
-  firstInteriorGroup.add(box(0.5, 4.8, 9.2, mats.stuccoInterior, 4.0, 2.4, -41.5));
-  firstInteriorGroup.add(box(1.5, 1.85, 6.4, mats.darkWalnut, 3.0, 0.92, -41.5));
-  const chandelier = new THREE.Mesh(new THREE.SphereGeometry(0.88, 16, 12), mats.ledGlow);
-  chandelier.position.set(2.2, 8.9, -44.5);
-  firstInteriorGroup.add(chandelier);
-  const entryIntLight = new THREE.PointLight(0xffe4bc, 1.2, 22);
-  entryIntLight.position.set(2.2, 8.3, -44.5);
-  firstInteriorGroup.add(entryIntLight);
 
-  // Reading Nook (Slide 35): Damask dark wall, collectible shelves, curved window bench, violet-amber linear hearth, burnt-amber swivel chair
-  firstInteriorGroup.add(box(9.8, 9.8, 0.5, mats.damaskDark, 13.8, 4.9, -40.8)); // Partition between Nook & Pool Bath
-  firstInteriorGroup.add(box(1.1, 9.4, 7.2, mats.darkWalnut, 9.6, 4.7, -45.5));   // Collectible bookshelves
-  firstInteriorGroup.add(box(5.6, 0.38, 1.7, mats.warmWalnut, 14.2, 1.55, -48.6)); // Floating glass-block bench
-  firstInteriorGroup.add(box(0.25, 1.3, 4.2, mats.flameGlow, 9.05, 2.4, -45.8));   // TV-size violet-amber linear fireplace
-  const amberChair = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.2, 2.5, 20), mats.amberVelvet);
-  amberChair.position.set(13.5, 1.25, -44.8);
-  firstInteriorGroup.add(amberChair);
-  const nookLight = new THREE.PointLight(0xffdba8, 1.4, 18);
-  nookLight.position.set(14.0, 8.2, -45.0);
-  firstInteriorGroup.add(nookLight);
+  for (const op of plan.windows) {
+    if (op.isSkylight) continue; // Handled on roofGroup
+    if (op.isDoor) continue;     // Handled in unified Door loop below
 
-  // Pool / Powder Bath (Slide 36): Marigold metallic tile walls, Basalt Concrete floating vanity, matte-black smart toilet
-  firstInteriorGroup.add(box(8.8, 9.6, 0.35, mats.marigoldTile, 14.2, 4.8, -40.4));
-  firstInteriorGroup.add(box(3.2, 0.85, 1.8, mats.basaltSlate, 14.8, 2.5, -35.6));
-  firstInteriorGroup.add(box(1.3, 1.6, 1.9, mats.infinitiBlack, 16.8, 0.8, -38.2));
-  const poolBathLight = new THREE.PointLight(0xffdfb0, 1.35, 15);
-  poolBathLight.position.set(15.0, 8.0, -37.5);
-  firstInteriorGroup.add(poolBathLight);
+    const floorY = op.floor === "second" ? y2 : op.floor === "adu" ? -1.5 : 0.0;
+    const targetGrp = op.floor === "second" ? secondFloorGroup : firstFloorGroup;
+    const ySill = floorY + op.sillFt;
+    const yHead = floorY + op.headFt;
+    const yCeil = Math.max(yHead + 0.35, localWallTopAbs(op.floor, op.cx, op.cz));
+    const wallThick = 0.56;
 
-  // Study / Office (Slide 33): Arched Door 101, charcoal walls, corner Basalt Concrete floating desk + dual monitors, 59" live-edge walnut shelves, cognac chair, West sofa
-  buildPunchedWall(firstInteriorGroup, {
-    axis: "x", u1: -46.8, u2: -34.6, yBot: 0, yTop1: 10.0, fixedCoord: -7.2, thickness: 1.6,
-    mat: mats.stuccoInterior, mats,
-    openings: [{ u: -40.8, y: 4.0, w: 3.2, h: 8.0, arched: true, openOnly: true }],
-  });
-  firstInteriorGroup.add(box(11.2, 9.0, 0.45, mats.charcoalWall, -13.0, 4.5, -33.8)); // Partition between Office & Bath 1
-  // Corner floating Basalt Concrete desk + dual monitors + live-edge shelves
-  firstInteriorGroup.add(box(2.3, 0.2, 7.6, mats.basaltSlate, -9.2, 2.5, -39.5));
-  firstInteriorGroup.add(box(0.14, 1.4, 3.6, mats.infinitiBlack, -8.5, 3.6, -39.5)); // Dual monitors
-  firstInteriorGroup.add(box(0.95, 0.14, 4.9, mats.warmWalnut, -8.5, 5.2, -39.5));   // 59" live-edge shelf 1
-  firstInteriorGroup.add(box(0.95, 0.14, 4.9, mats.warmWalnut, -8.5, 6.5, -39.5));   // 59" live-edge shelf 2
-  firstInteriorGroup.add(box(1.9, 2.4, 1.9, mats.cognacLeather, -11.4, 1.2, -39.5)); // Cognac leather chair
-  firstInteriorGroup.add(box(2.6, 1.6, 6.2, mats.charcoalWall, -16.8, 0.8, -39.0));  // West wall sofa
-  const officeLight = new THREE.PointLight(0xffe2b8, 1.55, 20);
-  officeLight.position.set(-12.5, 8.2, -39.5);
-  firstInteriorGroup.add(officeLight);
+    // 1. Sill wall below window (if sillFt > 0.05)
+    if (op.sillFt > 0.05) {
+      const sillWall = createSegmentWall(op.x1, op.z1, op.x2, op.z2, wallThick, floorY, ySill, mats.wallArch, floorY, false);
+      if (sillWall) {
+        targetGrp.add(sillWall);
+        morphSegments.push(sillWall);
+      }
+    }
 
-  // Office Bath / Bath 1 (Slide 34): Black 3D chevron shower wall, emerald herringbone floor, Champagne Bronze trim, black smart toilet, floating walnut/Avocatus vanity + gold bamboo mirror
-  firstInteriorGroup.add(box(3.4, 0.08, 7.6, mats.emeraldTile, -16.8, 0.06, -29.6)); // Emerald herringbone shower floor
-  firstInteriorGroup.add(box(0.12, 8.4, 5.4, mats.glassClear, -15.1, 4.2, -30.5));   // Crystal-clear frameless shower glass!
-  firstInteriorGroup.add(box(3.4, 8.8, 0.35, mats.bnbBlack, -16.8, 4.4, -33.4));     // Black 3D chevron shower wall
-  firstInteriorGroup.add(box(0.8, 0.12, 0.8, mats.champagneGold, -16.8, 7.4, -32.2));// Champagne Bronze rain head
-  firstInteriorGroup.add(box(1.3, 1.6, 1.8, mats.infinitiBlack, -13.2, 0.8, -27.2)); // Matte black smart toilet
-  firstInteriorGroup.add(box(1.9, 1.8, 3.8, mats.warmWalnut, -10.2, 1.5, -29.8));    // Floating walnut vanity
-  firstInteriorGroup.add(box(2.0, 0.16, 3.9, mats.avocatus, -10.2, 2.48, -29.8));    // Avocatus remnant top
-  const octMirror = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.32, 8), mats.champagneGold);
-  octMirror.rotation.y = -Math.PI / 2;
-  octMirror.position.set(-9.2, 5.2, -29.8);
-  firstInteriorGroup.add(octMirror);
-  const bath1Light = new THREE.PointLight(0xffe4bc, 1.65, 18);
-  bath1Light.position.set(-13.2, 8.2, -29.5);
-  firstInteriorGroup.add(bath1Light);
+    // 2. Header wall above window (from headFt up to ceiling/roof)
+    if (yCeil - yHead > 0.08) {
+      const headWall = createSegmentWall(op.x1, op.z1, op.x2, op.z2, wallThick, yHead, yCeil, mats.wallArch, floorY, true);
+      if (headWall) {
+        targetGrp.add(headWall);
+        morphSegments.push(headWall);
+      }
+    }
 
-  // Living Room (Slide 28): 10' Arched Steel Entry Partition + Plaster Hearth + Walnut Bookcase + Pit Sofa + 2 Eames Chairs
-  buildPunchedWall(firstInteriorGroup, {
-    axis: "z", u1: -7.2, u2: 11.0, yBot: 0, yTop1: 10.2, fixedCoord: -34.6, thickness: 0.55,
-    mat: mats.stuccoInterior, mats,
-    openings: [{ u: 2.2, y: 5.0, w: 7.6, h: 9.8, arched: true, mullions: 2 }],
-  });
-  firstInteriorGroup.add(box(1.5, 10.0, 5.8, mats.stuccoInterior, -9.4, 5.0, -28.0));
-  firstInteriorGroup.add(box(1.3, 9.2, 4.8, mats.warmWalnut, -9.5, 4.6, -32.2));
-  firstInteriorGroup.add(box(7.8, 1.4, 6.8, mats.upholsteryCream, 0.6, 0.7, -25.5));
-  firstInteriorGroup.add(box(7.8, 2.5, 1.2, mats.upholsteryCream, 0.6, 1.25, -28.5));
-  firstInteriorGroup.add(box(2.5, 2.3, 2.5, mats.cognacLeather, 6.6, 1.15, -21.8));
-  firstInteriorGroup.add(box(2.5, 2.3, 2.5, mats.cognacLeather, 6.6, 1.15, -29.0));
+    // 3. 3D Window Frame, Mullions & Clear / Glass-Block Glazing
+    const dx = op.x2 - op.x1;
+    const dz = op.z2 - op.z1;
+    const len = Math.max(0.5, Math.hypot(dx, dz));
+    const winH = Math.max(0.5, op.hFt);
+    const angle = -Math.atan2(dz, dx);
 
-  // Kitchen & Avocatus Waterfall Island + Black-Stained Walnut Cabinets + Dark-Teal Crypton Banquette (Slides 17, 19, 26, 27)
-  firstInteriorGroup.add(box(2.3, 9.6, 11.5, mats.darkWalnut, -9.2, 4.8, -11.8));
-  firstInteriorGroup.add(box(4.0, 2.95, 9.8, mats.bnbBlack, -1.2, 1.48, -11.5));
-  firstInteriorGroup.add(box(4.4, 0.24, 10.4, mats.avocatus, -1.0, 3.05, -11.5));
-  firstInteriorGroup.add(box(4.4, 3.05, 0.24, mats.avocatus, -1.0, 1.52, -16.6));
-  firstInteriorGroup.add(box(0.24, 0.18, 7.0, mats.darkWalnut, -1.0, 7.45, -11.5)); // 84" Walnut LED bar pendant
-  firstInteriorGroup.add(box(0.16, 0.06, 6.8, mats.ledGlow, -1.0, 7.33, -11.5));
-  const kitLight = new THREE.PointLight(0xffe2b5, 1.4, 26);
-  kitLight.position.set(-0.5, 7.1, -11.5);
-  firstInteriorGroup.add(kitLight);
+    const winGrp = new THREE.Group();
+    winGrp.position.set(op.cx, (ySill + yHead) * 0.5, op.cz);
+    winGrp.rotation.y = angle;
 
-  // Dark Charcoal-Teal Crypton Curved Banquette + Contoured Wenge Table + 3 Faceted Pendants (Slide 27)
-  const banq = new THREE.Mesh(new THREE.CylinderGeometry(6.9, 6.9, 1.75, 24, 1, false, 0, bayTheta), mats.cryptonTeal);
-  banq.position.set(bayCenter[0], 0.88, bayCenter[1]);
+    const frameT = 0.14;
+    const frameD = wallThick + 0.08;
+    // Top, Bottom, Left, Right frame bars
+    winGrp.add(box(len, frameT, frameD, mats.windowFrame, 0, winH * 0.5 - frameT * 0.5, 0, false, false));
+    winGrp.add(box(len, frameT, frameD + 0.06, mats.windowFrame, 0, -winH * 0.5 + frameT * 0.5, 0, false, false));
+    winGrp.add(box(frameT, winH, frameD, mats.windowFrame, -len * 0.5 + frameT * 0.5, 0, 0, false, false));
+    winGrp.add(box(frameT, winH, frameD, mats.windowFrame, len * 0.5 - frameT * 0.5, 0, 0, false, false));
+
+    // Mullions for multi-lite sliders / wide awnings / panoramic windows
+    const nMullions = op.mark === "N" || op.mark === "O" ? 2 : len >= 6.5 && op.family !== "GLASS BLOCK" ? 1 : 0;
+    for (let m = 1; m <= nMullions; m++) {
+      const mx = -len * 0.5 + (len * m) / (nMullions + 1);
+      winGrp.add(box(0.1, winH - frameT * 2, frameD * 0.75, mats.windowFrame, mx, 0, 0, false, false));
+    }
+
+    const isBlock = op.family === "GLASS BLOCK";
+    const pane = box(
+      Math.max(0.2, len - frameT * 2),
+      Math.max(0.2, winH - frameT * 2),
+      isBlock ? 0.34 : 0.06,
+      isBlock ? mats.glassBlock : mats.glassClear,
+      0, 0, 0, false, false
+    );
+    winGrp.add(pane);
+
+    targetGrp.add(winGrp);
+    morphOpenings.push({ obj: winGrp, floor: op.floor, minFactor: 0.28 });
+  }
+
+  // ==========================================================================
+  // 5. ALL 33 DOORS (100–306) WITH JAMBS, TRANSOMS, HEADERS & WALKABLE OPEN LEAVES
+  // ==========================================================================
+  for (const d of plan.doors) {
+    const floorY = d.floor === "second" ? y2 : d.floor === "adu" ? -1.5 : 0.0;
+    const targetGrp = d.floor === "second" ? secondFloorGroup : firstFloorGroup;
+    const yDoorTop = floorY + d.hFt;
+    const yTransomTop = floorY + d.transomFt;
+    const yCeil = Math.max(yTransomTop + 0.25, localWallTopAbs(d.floor, d.cx, d.cz));
+    const thick = Math.min(0.95, d.thickFt);
+
+    // 1. Solid Header Wall above Door / Transom
+    if (yCeil - yTransomTop > 0.08) {
+      const hdr = createSegmentWall(d.x1, d.z1, d.x2, d.z2, d.thickFt, yTransomTop, yCeil, mats.wallArch, floorY, true);
+      if (hdr) {
+        targetGrp.add(hdr);
+        morphSegments.push(hdr);
+      }
+    }
+
+    const dx = d.x2 - d.x1;
+    const dz = d.z2 - d.z1;
+    const span = Math.max(1.5, Math.hypot(dx, dz));
+    const angle = -Math.atan2(dz, dx);
+
+    const doorGrp = new THREE.Group();
+    doorGrp.position.set(d.cx, floorY, d.cz);
+    doorGrp.rotation.y = angle;
+
+    const jambW = 0.12;
+    const jambD = thick + 0.06;
+    const frameH = Math.max(d.hFt, d.transomFt);
+
+    // Left & right jamb posts + door head bar
+    doorGrp.add(box(jambW, frameH, jambD, mats.doorFrame, -span * 0.5 + jambW * 0.5, frameH * 0.5, 0, false, false));
+    doorGrp.add(box(jambW, frameH, jambD, mats.doorFrame, span * 0.5 - jambW * 0.5, frameH * 0.5, 0, false, false));
+    doorGrp.add(box(span, 0.12, jambD, mats.doorFrame, 0, d.hFt, 0, false, false));
+
+    // Transom Glass Lite above door (per A2.3 Door Schedule: 200, 201, 203, 204, 205, 206, 208, 209, 100, 104, 105, 109, 110, 111, 300, 301!)
+    if (d.transomFt - d.hFt > 0.25) {
+      const trH = d.transomFt - d.hFt;
+      doorGrp.add(box(span, 0.1, jambD, mats.doorFrame, 0, d.transomFt - 0.05, 0, false, false));
+      doorGrp.add(box(span - jambW * 2, trH - 0.14, 0.06, mats.glassTransom, 0, d.hFt + trH * 0.5, 0, false, false));
+    }
+
+    // Walk-throughable Door Leaf by Schedule Style
+    const leafH = d.hFt - 0.08;
+    const leafT = 0.12;
+
+    if (d.style === "pocket") {
+      // Half-recessed pocket door slab protruding 0.72 ft out of pocket jamb with edge pull!
+      const visW = Math.min(0.78, span * 0.3);
+      const sideSign = d.swing >= 0 ? 1 : -1;
+      const px = sideSign * (span * 0.5 - visW * 0.5 - jambW * 0.5);
+      doorGrp.add(box(visW, leafH, leafT, mats.doorPocket, px, leafH * 0.5 + 0.02, 0, true, false));
+      doorGrp.add(box(0.04, 0.45, leafT + 0.04, mats.windowFrame, px - sideSign * (visW * 0.44), 3.1, 0, false, false));
+    } else if (d.style === "double") {
+      // Twin closet / double doors swung open ~65° so interior is visible & walkable
+      const halfW = (span - jambW * 2) * 0.48;
+      const openAng = (d.swing || 1) * 1.12;
+      for (const side of [-1, 1]) {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * (span * 0.5 - jambW), 0, 0);
+        pivot.rotation.y = -side * openAng;
+        pivot.add(box(halfW, leafH, leafT, mats.doorWood, -side * halfW * 0.5, leafH * 0.5 + 0.02, 0, true, false));
+        doorGrp.add(pivot);
+      }
+    } else if (d.style === "garage") {
+      // Flush architectural dark-walnut sectional overhead door raised to 6.8' clearance so you can see inside Garage too!
+      doorGrp.add(box(span - 0.2, 1.3, 0.18, mats.darkWalnut, 0, d.hFt - 0.65, 0, true, false));
+      doorGrp.add(box(span - 0.3, 5.5, 0.14, mats.darkWalnut, 0, d.hFt - 0.1, -2.8, false, false));
+    } else if (d.style === "arched_triple") {
+      // 12'×10' Living Room Courtyard Triple-Arched Steel Glass Doors (center pair swung open!)
+      const panelW = (span - jambW * 2) / 3;
+      // Outer fixed lites
+      for (const s of [-1, 1]) {
+        const fx = s * panelW;
+        doorGrp.add(box(0.1, leafH, 0.16, mats.windowFrame, fx - s * panelW * 0.5, leafH * 0.5, 0));
+        doorGrp.add(box(panelW - 0.12, leafH - 0.2, 0.06, mats.glassClear, fx, leafH * 0.5, 0, false, false));
+      }
+      // Center active arched glass door swung open toward courtyard
+      const piv = new THREE.Group();
+      piv.position.set(-panelW * 0.5, 0, 0);
+      piv.rotation.y = -1.05;
+      piv.add(box(panelW, leafH - 0.2, 0.1, mats.windowFrame, panelW * 0.5, leafH * 0.5, 0, false, false));
+      doorGrp.add(piv);
+    } else if (d.style === "ext_sidelites") {
+      // ADU 301: 2'-9" center door + twin 3' sidelites
+      doorGrp.add(box(2.7, leafH, 0.08, mats.glassClear, -2.8, leafH * 0.5, 0, false, false));
+      doorGrp.add(box(2.7, leafH, 0.08, mats.glassClear, 2.8, leafH * 0.5, 0, false, false));
+      doorGrp.add(box(0.1, leafH, jambD, mats.windowFrame, -1.4, leafH * 0.5, 0));
+      doorGrp.add(box(0.1, leafH, jambD, mats.windowFrame, 1.4, leafH * 0.5, 0));
+      const piv = new THREE.Group();
+      piv.position.set(-1.35, 0, 0);
+      piv.rotation.y = 1.05;
+      piv.add(box(2.7, leafH - 0.1, leafT, mats.windowFrame, 1.35, leafH * 0.5 + 0.02, 0));
+      doorGrp.add(piv);
+    } else if (d.style !== "open_arch") {
+      // Standard single swing door (interior wood or exterior full-lite) swung ajar ~68° for clear walkthrough!
+      const leafW = Math.min(3.1, span - jambW * 2);
+      const pivot = new THREE.Group();
+      pivot.position.set(-span * 0.5 + jambW, 0, 0);
+      pivot.rotation.y = (d.swing || 1) * 1.15;
+      const isExtLite = d.style === "ext_swing" || d.style === "screen";
+      const leafMesh = box(leafW, leafH, leafT, isExtLite ? mats.windowFrame : mats.doorWood, leafW * 0.5, leafH * 0.5 + 0.02, 0, true, false);
+      pivot.add(leafMesh);
+      if (isExtLite) {
+        pivot.add(box(leafW - 0.5, leafH - 0.7, 0.05, mats.glassClear, leafW * 0.5, leafH * 0.5 + 0.05, 0, false, false));
+      }
+      // Lever handle
+      pivot.add(box(0.32, 0.07, 0.34, mats.chromeRod, leafW - 0.28, 3.05, 0, false, false));
+      doorGrp.add(pivot);
+
+      // Entry 100 2' sidelite beside 3' door
+      if (d.mark === "100") {
+        doorGrp.add(box(1.85, d.transomFt, 0.08, mats.glassClear, -span * 0.5 - 1.0, d.transomFt * 0.5, 0, false, false));
+      }
+    }
+
+    targetGrp.add(doorGrp);
+    morphOpenings.push({ obj: doorGrp, floor: d.floor, minFactor: 0.22 });
+  }
+
+  // ==========================================================================
+  // 6. TRUE CAD STAIRCASE + 3D ROOM/CLOSET FIXTURES & APPLIANCES
+  // ==========================================================================
+  // A. Exact Staircase (Entry bottom landing at North-East -> 13 risers climbing SOUTHWARD to 2nd Fl stairwell opening!)
+  // Bottom 3 risers going East into corner landing (wx = 4.5 -> 7.4, wz = -47.6)
+  for (let r = 0; r < 3; r++) {
+    firstInteriorGroup.add(box(0.95, 0.2, 3.1, mats.soffitWood, 4.8 + r * 0.95, (r + 1) * 0.73, -47.6));
+  }
+  // Corner quarter-landing at (wx = 9.0, wz = -48.2, wy = 2.92)
+  firstInteriorGroup.add(box(3.3, 0.28, 3.2, mats.soffitWood, 9.05, 2.92, -48.2));
+  // Main 12 risers climbing SOUTHWARD along East wall (wx = 7.4..10.65, wz = -46.4 -> -34.2, wy = 3.65 -> 11.69!)
+  const sw = plan.slabs.stairwell; // xMin=7.37, xMax=10.68, zNorth=-46.71, zSouth=-33.71
+  const nMainSteps = 12;
+  for (let s = 0; s < nMainSteps; s++) {
+    const t = (s + 0.5) / nMainSteps;
+    const sz = sw.zNorth + t * (sw.zSouth - sw.zNorth);
+    const sy = 3.45 + ((s + 1) / nMainSteps) * (y2 - 3.45);
+    firstInteriorGroup.add(box(3.2, 0.22, 1.04, mats.soffitWood, (sw.xMin + sw.xMax) * 0.5, sy, sz));
+  }
+  // Sloped stair stringer & walnut handrail
+  const stairRun = Math.abs(sw.zSouth - sw.zNorth);
+  const stairRise = y2 - 2.92;
+  const stringerLen = Math.hypot(stairRun, stairRise);
+  const stringer = box(0.22, 0.75, stringerLen, mats.wallArch, sw.xMin + 0.15, (2.92 + y2) * 0.5 - 0.35, (sw.zNorth + sw.zSouth) * 0.5);
+  stringer.rotation.x = Math.atan2(stairRise, stairRun);
+  firstInteriorGroup.add(stringer);
+
+  // Entry Bench / Shoe Storage along North side of stair
+  firstInteriorGroup.add(box(1.5, 1.65, 5.8, mats.darkWalnut, 6.4, 0.82, -43.5));
+
+  // B. 1st-Floor Kitchen (Avocatus 10'-4" Waterfall Island, Sink, Cooktop, Fridges)
+  firstInteriorGroup.add(box(3.9, 2.95, 10.2, mats.bnbBlack, -0.85, 1.48, -10.3));
+  firstInteriorGroup.add(box(4.2, 0.2, 10.4, mats.avocatus, -0.85, 3.05, -10.3));
+  firstInteriorGroup.add(box(4.2, 3.05, 0.2, mats.avocatus, -0.85, 1.52, -15.4));
+  firstInteriorGroup.add(box(1.6, 0.08, 2.5, mats.infinitiBlack, -1.2, 3.16, -10.3)); // Island sink
+  // West kitchen appliance bank (36" Ref, Oven/Micro, Beverage Bar)
+  firstInteriorGroup.add(box(2.3, 7.6, 6.2, mats.darkWalnut, -9.2, 3.8, -8.2));
+  firstInteriorGroup.add(box(2.2, 2.95, 7.4, mats.darkWalnut, -9.2, 1.48, -15.2));
+  firstInteriorGroup.add(box(2.3, 0.16, 7.5, mats.infinitiBlack, -9.2, 3.02, -15.2));
+  // South cooktop counter
+  firstInteriorGroup.add(box(7.2, 2.95, 2.1, mats.darkWalnut, 2.2, 1.48, -3.2));
+  firstInteriorGroup.add(box(7.3, 0.16, 2.2, mats.infinitiBlack, 2.2, 3.02, -3.2));
+
+  // C. Curved Dining Bay Banquette & Contoured Table (centered on CAD arc (12.69, -8.59))
+  const banq = new THREE.Mesh(
+    new THREE.CylinderGeometry(5.8, 5.8, 1.65, 24, 1, false, 0, Math.PI * 0.52),
+    mats.cryptonTeal
+  );
+  banq.position.set(12.69, 0.82, -8.59);
   firstInteriorGroup.add(banq);
-  const wengeTable = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 0.18, 24), mats.darkWalnut);
-  wengeTable.scale.set(1.0, 1.0, 1.48);
-  wengeTable.position.set(13.6, 2.55, -8.2);
-  firstInteriorGroup.add(wengeTable);
-  firstInteriorGroup.add(box(1.1, 2.5, 1.6, mats.warmWalnut, 13.6, 1.25, -8.2));
-  for (const [px, py, pz] of [[13.2, 7.2, -7.4], [14.1, 6.8, -8.8], [12.9, 6.5, -9.1]]) {
-    const pend = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), mats.fascia);
-    pend.position.set(px, py, pz);
-    firstInteriorGroup.add(pend);
+  const dinTable = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.16, 24), mats.darkWalnut);
+  dinTable.scale.set(1.0, 1.0, 1.45);
+  dinTable.position.set(14.5, 2.5, -7.2);
+  firstInteriorGroup.add(dinTable);
+  firstInteriorGroup.add(box(0.9, 2.45, 1.3, mats.warmWalnut, 14.5, 1.22, -7.2));
+
+  // D. Living Room Pit Sofa, Twin Lounge Chairs & Hearth
+  firstInteriorGroup.add(box(7.2, 1.35, 6.4, mats.upholsteryCream, 0.8, 0.68, -24.2));
+  firstInteriorGroup.add(box(7.2, 2.4, 1.1, mats.upholsteryCream, 0.8, 1.2, -27.0));
+  firstInteriorGroup.add(box(2.3, 2.1, 2.3, mats.warmWalnut, 6.4, 1.05, -20.8));
+  firstInteriorGroup.add(box(2.3, 2.1, 2.3, mats.warmWalnut, 6.4, 1.05, -27.5));
+  firstInteriorGroup.add(box(1.4, 3.2, 5.6, mats.wallArch, -9.6, 1.6, -24.2)); // Fireplace surround
+
+  // E. Study / Office, Bath 1 + Closet 103, Reading Nook, Powder Bath, Mud Room Dog Kennel
+  firstInteriorGroup.add(box(2.2, 0.18, 7.2, mats.infinitiBlack, -9.8, 2.48, -39.5)); // Office corner desk
+  firstInteriorGroup.add(box(2.4, 1.5, 5.8, mats.garmentMuted, -17.0, 0.75, -40.2));  // Office sofa
+  // Bath 1 vanity, toilet, shower glass, Closet 103 shelf
+  firstInteriorGroup.add(box(1.8, 1.9, 3.4, mats.warmWalnut, -10.8, 1.4, -30.5));
+  firstInteriorGroup.add(box(1.3, 1.5, 1.8, mats.infinitiBlack, -13.5, 0.75, -28.2));
+  firstInteriorGroup.add(box(3.0, 0.1, 1.3, mats.closetShelf, -17.2, 5.4, -32.2));    // Closet 103 shelf
+  // Reading Nook bench & shelves + Powder Bath vanity & toilet
+  firstInteriorGroup.add(box(1.0, 7.8, 6.2, mats.darkWalnut, 11.8, 3.9, -45.5));
+  firstInteriorGroup.add(box(4.8, 0.32, 1.5, mats.warmWalnut, 15.2, 1.5, -49.2));
+  firstInteriorGroup.add(box(2.6, 1.8, 1.6, mats.infinitiBlack, 15.6, 1.5, -35.8));   // Powder vanity
+  firstInteriorGroup.add(box(1.3, 1.5, 1.8, mats.infinitiBlack, 17.8, 0.75, -38.0));  // Powder toilet
+  // Mud Room Built-Ins: Coats/Shoes, Mops/Brooms & Undercounter Dog Kennel!
+  firstInteriorGroup.add(box(2.1, 7.8, 7.6, mats.closetShelf, -9.2, 3.9, 5.6));
+  firstInteriorGroup.add(box(2.1, 3.0, 3.6, mats.warmWalnut, -9.2, 1.5, 0.2));        // U.C. Dog Kennel counter
+
+  // F. Detached ADU Fixtures (FFE = -1.5 ft): Bed, Closet 304 Rod, 2-1 W/D (302), Kitchenette, Bath 306
+  firstInteriorGroup.add(box(5.4, 1.6, 6.4, mats.upholsteryCream, -13.2, -1.5 + 0.8, 58.8)); // ADU Bed
+  firstInteriorGroup.add(box(3.2, 0.1, 1.4, mats.closetShelf, -7.4, -1.5 + 5.6, 59.2));      // ADU Closet 304 shelf
+  // ADU 2-1 Washer/Dryer inside Closet 302!
+  firstInteriorGroup.add(box(2.3, 2.9, 2.3, mats.applianceWhite, -5.6, -1.5 + 1.45, 63.4));
+  // ADU Kitchenette + Living Sofa + Bath Vanity/Toilet
+  firstInteriorGroup.add(box(11.2, 2.9, 2.0, mats.closetShelf, 3.5, -1.5 + 1.45, 50.2));
+  firstInteriorGroup.add(box(6.4, 1.4, 2.8, mats.upholsteryCream, 3.5, -1.5 + 0.7, 57.5));
+  firstInteriorGroup.add(box(1.8, 2.6, 3.2, mats.warmWalnut, -14.2, -1.5 + 1.3, 50.2));
+  firstInteriorGroup.add(box(1.3, 1.5, 1.8, mats.porcelain, -16.8, -1.5 + 0.75, 50.2));
+
+  // ==========================================================================
+  // 7. SECOND FLOOR FIXTURES — LAUNDRY ROOM, PRIMARY CLOSET, WC, BATHS & SUITES!
+  // ==========================================================================
+  // A. 2nd-Floor Stairwell Safety Railing / Half-Wall Cap
+  secondInteriorGroup.add(box(0.18, 3.2, stairRun, mats.doorFrame, sw.xMin, y2 + 1.6, (sw.zNorth + sw.zSouth) * 0.5));
+
+  // B. 2ND-FLOOR LAUNDRY ROOM (Door 203 — WASH, DRY, UC Laundry Hamper, Ironing Board, W.H.!)
+  // Side-by-side Front-Load Washer (wx=0.72, wz=-25.4) & Dryer (wx=0.72, wz=-27.8) facing East (+X)
+  for (const [wzMachine, drumMat] of [[-25.35, mats.applianceDark], [-27.85, mats.applianceDark]]) {
+    secondInteriorGroup.add(box(2.35, 2.95, 2.25, mats.applianceWhite, 0.72, y2 + 1.48, wzMachine));
+    const doorRing = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.1, 20), drumMat);
+    doorRing.rotation.z = Math.PI / 2;
+    doorRing.position.set(1.92, y2 + 1.55, wzMachine);
+    secondInteriorGroup.add(doorRing);
   }
+  // Laundry folding counter over WASH/DRY + Upper Wall Cabinets
+  secondInteriorGroup.add(box(2.5, 0.14, 5.2, mats.avocatus, 0.75, y2 + 3.03, -26.6));
+  secondInteriorGroup.add(box(1.25, 2.2, 5.2, mats.closetShelf, 0.15, y2 + 6.7, -26.6));
 
-  // ==========================================================================
-  // 4. SECOND FLOOR ARCHITECTURE — WARM OFF-WHITE / ECRU STUCCO + 6' BELLY BAND!
-  //    (Fixes "Why is the upstairs exterior black in the web render?" 100%!)
-  // ==========================================================================
-  const y2 = 11.69;
-  const yBandBot = 14.69; // +3'-0" sill datum
-  const yBandTop = 20.78; // +9'-1" T.O.P. datum (6'-0" tall Board & Batten belly band)
-  const yRoofAt = (wx) => 20.8 + (wx + 10.6) * (4.0 / 12.0); // 20.8' at West (-10.6) -> 28.0' at East (+11.0)
-  const yEastTop = yRoofAt(11.0); // 28.0'
-  const seR = 3.5; // Smoothly curved South-East 2nd-story corner radius (wx = 7.5..11.0, wz = 7.3..10.8)
+  // South-side Laundry Counter + UC Pull-Out Laundry Hamper (wx=2.6, wz=-19.85)
+  secondInteriorGroup.add(box(5.0, 2.9, 2.0, mats.closetShelf, 2.6, y2 + 1.45, -19.85));
+  secondInteriorGroup.add(box(5.1, 0.14, 2.1, mats.infinitiBlack, 2.6, y2 + 2.98, -19.85));
 
-  // 2nd Floor Slab
-  secondFloorGroup.add(box(21.6, 0.82, 57.8, mats.stucco, 0.2, y2 - 0.41, -18.1));
-  secondFloorGroup.add(box(21.0, 0.08, 57.0, mats.floorWood, 0.2, y2 + 0.04, -18.1, false, true));
+  // Wall-Mounted Ironing Board Cabinet on North-East wall + Cylindrical Water Heater (W.H.) in corner chase!
+  secondInteriorGroup.add(box(1.8, 3.8, 0.28, mats.applianceWhite, 4.3, y2 + 4.4, -29.3));
+  const whTank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 5.2, 18), mats.applianceWhite);
+  whTank.position.set(5.9, y2 + 2.6, -28.6);
+  secondInteriorGroup.add(whTank);
 
-  // A. North 2nd-Floor Sloped Stucco Wall + Black Recessed B&B Channel (ONLY North channel is black!) + Brick Pier
-  buildPunchedWall(secondFloorGroup, {
-    axis: "z", u1: -7.1, u2: 11.0, yBot: y2, yTop1: yRoofAt(-7.1), yTop2: yEastTop, fixedCoord: -47.0, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: 5.9, y: y2 + 5.5, w: 1.5, h: 6.0 },
-      { u: 8.0, y: y2 + 5.5, w: 1.5, h: 6.0 },
-    ],
-  });
-  buildPunchedWall(secondFloorGroup, {
-    axis: "z", u1: -8.6, u2: -7.1, yBot: y2, yTop1: yRoofAt(-8.6), yTop2: yRoofAt(-7.1), fixedCoord: -46.7, thickness: 0.85,
-    mat: mats.bnbBlack, mats,
-    openings: [{ u: -7.85, y: y2 + 5.0, w: 1.35, h: 6.0 }],
-  });
-  buildPunchedWall(secondFloorGroup, {
-    axis: "z", u1: -11.2, u2: -8.6, yBot: y2, yTop1: yRoofAt(-11.2), yTop2: yRoofAt(-8.6), fixedCoord: -47.0, thickness: 1.25,
-    mat: mats.brick, mats, openings: [],
-  });
-
-  // B. EAST 2ND-STORY FACADE (3-Band Architecture per Sheet A3.0-2 & Sheet A1.0!):
-  //   1) Lower 3'-0" band (y = 11.69..14.69): OFF-WHITE STUCCO
-  //   2) Middle 6'-0" belly band (y = 14.69..20.78): WARM OFF-WHITE / ECRU VERTICAL BOARD & BATTEN
-  //   3) Upper 7'-3" wall (y = 20.78..28.0): OFF-WHITE STUCCO (tall M, M, J windows extend 3' up into this stucco!)
-  secondFloorGroup.add(box(0.9, 3.0, 54.3, mats.stucco, 11.0, y2 + 1.5, -19.85));
-
-  // Middle 6'-0" Board & Batten belly band (u = -43.5..+7.3; North pier -47..-43.5 is Stucco per A3.0-2!)
-  secondFloorGroup.add(box(0.9, 6.09, 3.5, mats.stucco, 11.0, (yBandBot + yBandTop) * 0.5, -45.25));
-  const eastBandMesh = buildPunchedWall(secondFloorGroup, {
-    axis: "x", u1: -43.5, u2: 7.3, yBot: yBandBot, yTop1: yBandTop, fixedCoord: 11.04, thickness: 0.94,
-    mat: mats.bnbEcru, mats,
-    openings: [
-      { u: -41.5, y: y2 + 6.0, w: 3.0, h: 9.0, openOnly: true },
-      { u: -33.5, y: y2 + 7.5, w: 4.0, h: 3.0 },
-      { u: -24.0, y: y2 + 7.5, w: 10.0, h: 3.0 },
-      { u: -14.2, y: y2 + 7.5, w: 4.0, h: 3.0 },
-      { u: -3.0, y: y2 + 6.0, w: 3.0, h: 9.0, openOnly: true },
-      { u: 4.8, y: y2 + 6.0, w: 3.0, h: 9.0, openOnly: true },
-    ],
-  });
-  upstairsBandMeshes.push(eastBandMesh);
-
-  // Upper 7.22' Stucco wall above T.O.P. (y = 20.78..28.0) with full 9'-0" tall J, M, M window frames mounted cleanly!
-  buildPunchedWall(secondFloorGroup, {
-    axis: "x", u1: -47.0, u2: 7.3, yBot: yBandTop, yTop1: yEastTop, fixedCoord: 11.0, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -41.5, y: y2 + 6.0, w: 3.0, h: 9.0 },
-      { u: -3.0, y: y2 + 6.0, w: 3.0, h: 9.0 },
-      { u: 4.8, y: y2 + 6.0, w: 3.0, h: 9.0 },
-    ],
-  });
-
-  // Smoothly Curved South-East 2nd-Story Corner (R = 3.5' from East wx=11.0 around to South wz=10.8!)
-  const seBot = new THREE.Mesh(new THREE.CylinderGeometry(seR, seR, 3.0, 20, 1, false, 0, Math.PI * 0.5), mats.stucco);
-  seBot.position.set(7.5, y2 + 1.5, 7.3);
-  secondFloorGroup.add(seBot);
-
-  const seMid = new THREE.Mesh(new THREE.CylinderGeometry(seR + 0.04, seR + 0.04, 6.09, 20, 1, false, 0, Math.PI * 0.5), mats.bnbEcru);
-  seMid.position.set(7.5, (yBandBot + yBandTop) * 0.5, 7.3);
-  secondFloorGroup.add(seMid);
-  upstairsBandMeshes.push(seMid);
-
-  const seTop = new THREE.Mesh(new THREE.CylinderGeometry(seR, seR, yEastTop - yBandTop, 20, 1, false, 0, Math.PI * 0.5), mats.stucco);
-  seTop.position.set(7.5, (yBandTop + yEastTop) * 0.5, 7.3);
-  secondFloorGroup.add(seTop);
-
-  // C. SOUTH 2ND-STORY SLOPED WALL (Off-White Stucco + 9'x6' 3-Panel Slider N + right 2.5' Board & Batten return per A3.1-3)
-  buildPunchedWall(secondFloorGroup, {
-    axis: "z", u1: -10.6, u2: 7.5, yBot: y2, yTop1: yRoofAt(-10.6), yTop2: yRoofAt(7.5), fixedCoord: 10.8, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [{ u: 0.5, y: y2 + 6.0, w: 9.0, h: 6.0, mullions: 2 }],
-  });
-  const southBandStrip = box(2.5, 6.09, 0.96, mats.bnbEcru, 6.25, (yBandBot + yBandTop) * 0.5, 10.8);
-  secondFloorGroup.add(southBandStrip);
-  upstairsBandMeshes.push(southBandStrip);
-
-  // Physical 3D vertical batten strips every 1.4' along East 6'-0" belly band & curved SE corner so vertical relief reads crisply!
-  const windowSpansEast = [[-43.0, -40.0], [-35.5, -31.5], [-29.0, -19.0], [-16.2, -12.2], [-4.5, -1.5], [3.3, 6.3]];
-  for (let bz = -43.2; bz <= 7.2; bz += 1.4) {
-    const inWin = windowSpansEast.some(([a, b]) => bz >= a && bz <= b);
-    let bH = 6.09, bY = (yBandBot + yBandTop) * 0.5;
-    if (inWin) {
-      // Under K/L clerestory windows (sill at y2 + 6.0 = 17.69), battens still run from 14.69..17.69!
-      const isClerestory = (bz >= -35.5 && bz <= -12.2);
-      if (!isClerestory) continue;
-      bH = 2.95;
-      bY = yBandBot + bH * 0.5;
-    }
-    const rib = box(0.14, bH, 0.12, mats.bnbEcru, 11.55, bY, bz);
-    secondFloorGroup.add(rib);
-    upstairsBandMeshes.push(rib);
+  // C. 2ND-FLOOR PRIMARY WALK-IN CLOSET (Doors 206, 207, 208 + 9'×2' Clerestory Window O at 7' Sill!)
+  // West wall continuous closet shelving + chrome hanging rods (wx=-9.55, wz=-6.8..+9.8, cleanly below 7' sill of Window O!)
+  secondInteriorGroup.add(box(1.35, 0.1, 16.8, mats.closetShelf, -9.55, y2 + 6.45, 1.5));
+  secondInteriorGroup.add(box(1.35, 0.1, 16.8, mats.closetShelf, -9.55, y2 + 3.35, 1.5));
+  const westRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 16.6, 10), mats.chromeRod);
+  westRod.rotation.x = Math.PI / 2;
+  westRod.position.set(-9.35, y2 + 6.2, 1.5);
+  secondInteriorGroup.add(westRod);
+  for (let gz = -6.0; gz <= 9.0; gz += 1.25) {
+    secondInteriorGroup.add(box(1.05, 1.85, 0.16, mats.garmentMuted, -9.4, y2 + 5.1, gz));
   }
-  for (let a = 0.15; a < Math.PI * 0.48; a += 0.28) {
-    const rx = 7.5 + Math.sin(a) * (seR + 0.08);
-    const rz = 7.3 + Math.cos(a) * (seR + 0.08);
-    const rib = box(0.12, 6.09, 0.14, mats.bnbEcru, rx, (yBandBot + yBandTop) * 0.5, rz);
-    rib.rotation.y = a;
-    secondFloorGroup.add(rib);
-    upstairsBandMeshes.push(rib);
+  // East closet wall shelving & chrome rod (backed against Primary Bedroom headboard between Pocket Doors 207 & 208!)
+  secondInteriorGroup.add(box(1.25, 0.1, 10.6, mats.closetShelf, -4.15, y2 + 6.45, 1.5));
+  secondInteriorGroup.add(box(1.25, 0.1, 10.6, mats.closetShelf, -4.15, y2 + 3.35, 1.5));
+  const eastRod = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 10.4, 10), mats.chromeRod);
+  eastRod.rotation.x = Math.PI / 2;
+  eastRod.position.set(-4.35, y2 + 6.2, 1.5);
+  secondInteriorGroup.add(eastRod);
+  for (let gz = -3.2; gz <= 6.2; gz += 1.35) {
+    secondInteriorGroup.add(box(1.0, 1.85, 0.16, mats.garmentMuted, -4.3, y2 + 5.1, gz));
   }
+  // South closet return shelving
+  secondInteriorGroup.add(box(4.2, 0.1, 1.3, mats.closetShelf, -6.8, y2 + 6.45, 9.8));
+  secondInteriorGroup.add(box(4.2, 0.1, 1.3, mats.closetShelf, -6.8, y2 + 3.35, 9.8));
 
-  // D. WEST 2ND-STORY STUCCO WALL (with real punched cutouts for I, S, R, Q, P, O)
-  buildPunchedWall(secondFloorGroup, {
-    axis: "x", u1: -47.0, u2: 10.8, yBot: y2, yTop1: yRoofAt(-10.6), fixedCoord: -10.6, thickness: 0.9,
-    mat: mats.stucco, mats,
-    openings: [
-      { u: -44.2, y: y2 + 5.2, w: 1.5, h: 6.0 },
-      { u: -32.0, y: y2 + 5.0, w: 3.0, h: 6.0 },
-      { u: -24.5, y: y2 + 6.2, w: 5.0, h: 3.0 },
-      { u: -19.2, y: y2 + 6.2, w: 3.0, h: 3.0 },
-      { u: -12.5, y: y2 + 6.2, w: 7.2, h: 3.0 },
-      { u: 1.8, y: y2 + 7.4, w: 9.0, h: 2.0 },
-    ],
-  });
+  // D. PRIMARY BATH (Bath 3 — Clawfoot Tub, Double Shower + Bench, Double Vanity) & PRIVATE WC (Door 205)!
+  const tubOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.22, 2.1, 24), mats.infinitiBlack);
+  tubOuter.scale.set(1.0, 1.0, 1.9);
+  tubOuter.position.set(2.45, y2 + 1.08, -13.3);
+  secondInteriorGroup.add(tubOuter);
+  const tubInner = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.1, 0.35, 24), mats.porcelain);
+  tubInner.scale.set(1.0, 1.0, 1.82);
+  tubInner.position.set(2.45, y2 + 1.98, -13.3);
+  secondInteriorGroup.add(tubInner);
 
-  // ==========================================================================
-  // 5. SECOND FLOOR INTERIORS (Game Room, Bath 2, Poster Gallery, Master/Primary Bath 3, Primary Bdrm)
-  // ==========================================================================
-  // Gallery Hallway Partition Wall (wx = 5.8, wz = -8..-33) with Framed Concert Posters (Slide 60)
-  secondInteriorGroup.add(box(0.45, 9.0, 25.0, mats.charcoalWall, 5.8, y2 + 4.5, -20.5));
-  for (let p = 0; p < 6; p++) {
-    secondInteriorGroup.add(box(0.12, 2.7, 1.9, mats.upholsteryCream, 6.1, y2 + 5.2, -30.0 + p * 3.8));
-    secondInteriorGroup.add(box(0.16, 2.9, 2.1, mats.fascia, 6.06, y2 + 5.2, -30.0 + p * 3.8));
-  }
+  // Double Shower Bench under 7'-2" Window P + Clear Arched Shower Glass
+  secondInteriorGroup.add(box(1.4, 1.55, 6.8, mats.porcelain, -9.5, y2 + 0.78, -13.3));
+  secondInteriorGroup.add(box(0.1, 8.2, 6.8, mats.glassClear, -7.25, y2 + 4.1, -13.3, false, false));
 
-  // Game Room (Slide 47 — North 2nd Fl wz = -33..-46.5):
-  // Flat 9' perimeter LED cove + black micro-reeded tambour wainscot + upward LED ledge + 3D wavy dark walls + dual-monitor Basalt Concrete desk + L-sectional + wall OLED
-  secondInteriorGroup.add(box(20.6, 3.2, 0.35, mats.bnbBlack, 0.2, y2 + 1.6, -33.0));
-  secondInteriorGroup.add(box(20.2, 0.08, 0.14, mats.ledGlow, 0.2, y2 + 3.25, -33.1));
-  // Perimeter ceiling LED cove frame at 9'-0" height
-  secondInteriorGroup.add(box(19.6, 0.1, 0.14, mats.ledGlow, 0.2, y2 + 8.95, -46.2));
-  secondInteriorGroup.add(box(19.6, 0.1, 0.14, mats.ledGlow, 0.2, y2 + 8.95, -33.4));
-  // Long Dual-Workstation Built-in Basalt Concrete Gaming Desk along East stair wall + 2 Ultrawide Monitors
-  secondInteriorGroup.add(box(2.3, 0.2, 11.2, mats.basaltSlate, 8.8, y2 + 2.5, -40.0));
-  secondInteriorGroup.add(box(0.14, 1.4, 3.8, mats.infinitiBlack, 9.5, y2 + 3.6, -42.6));
-  secondInteriorGroup.add(box(0.14, 1.4, 3.8, mats.infinitiBlack, 9.5, y2 + 3.6, -37.4));
-  secondInteriorGroup.add(box(1.8, 2.6, 1.8, mats.fascia, 6.9, y2 + 1.3, -42.6));
-  secondInteriorGroup.add(box(1.8, 2.6, 1.8, mats.fascia, 6.9, y2 + 1.3, -37.4));
-  // Deep L-Shaped Lounge Sectional + North Wall OLED Screen
-  secondInteriorGroup.add(box(6.8, 1.45, 6.4, mats.darkWalnut, -1.2, y2 + 0.72, -39.5));
-  secondInteriorGroup.add(box(5.8, 3.2, 0.16, mats.infinitiBlack, -1.2, y2 + 5.2, -46.3));
-  const gameLight = new THREE.PointLight(0xffdca8, 1.45, 24);
-  gameLight.position.set(0.5, y2 + 8.4, -40.0);
-  secondInteriorGroup.add(gameLight);
+  // South-Wall Double Vanity (two sinks)
+  secondInteriorGroup.add(box(2.0, 2.55, 8.2, mats.warmWalnut, -2.1, y2 + 1.35, -8.55)); // rotated along South wall!
+  // Wait: Bath 3 vanity is along x_svg = 1495 (East-West wall at wz = -8.55, spanning wx = -2.2..+4.2)!
+  secondInteriorGroup.children.pop();
+  secondInteriorGroup.add(box(6.8, 2.4, 1.9, mats.warmWalnut, 1.1, y2 + 1.35, -9.15));
+  secondInteriorGroup.add(box(6.9, 0.14, 2.0, mats.infinitiBlack, 1.1, y2 + 2.62, -9.15));
 
-  // Game Room Bath / Bath 2 (Slide 48 — wx = -10.2..-2.5, wz = -22..-31):
-  // Bijoux Black Terrazzo floor + Fluted Glass-Brick walk-in shower wall + deep plum-black tile + floating dark vanity
-  secondInteriorGroup.add(box(7.6, 0.08, 8.6, mats.terrazzo, -6.4, y2 + 0.06, -26.5));
-  secondInteriorGroup.add(box(4.4, 8.2, 0.42, mats.glassBlock, -8.0, y2 + 4.1, -25.2)); // Glass-brick shower divider!
-  secondInteriorGroup.add(box(0.3, 8.8, 3.6, mats.plumTile, -10.0, y2 + 4.4, -23.5));
-  secondInteriorGroup.add(box(3.8, 1.8, 1.8, mats.darkWalnut, -5.2, y2 + 1.5, -30.0));
-  const bath2Light = new THREE.PointLight(0xffe2b8, 1.45, 18);
-  bath2Light.position.set(-5.8, y2 + 8.2, -27.0);
-  secondInteriorGroup.add(bath2Light);
+  // Private WC (Door 205) Toilet under Window Q!
+  secondInteriorGroup.add(box(1.8, 1.55, 1.35, mats.porcelain, -9.15, y2 + 0.78, -20.39));
 
-  // Master / Primary Bath (Bath 3 — Slides 39, 41, 42 — wx = -10.2..+5.4, wz = -8.0..-21.5):
-  // Full-height partition wall separating Primary Bath from Laundry / Bath 2
-  secondInteriorGroup.add(box(16.2, 9.2, 0.45, mats.stuccoInterior, -2.1, y2 + 4.6, -21.5));
-  // 1) Graphic Black & White Star-and-Cross Mosaic Floor Rug Inset
-  secondInteriorGroup.add(box(15.2, 0.07, 13.0, mats.stuccoInterior, -2.4, y2 + 0.05, -14.5));
-  secondInteriorGroup.add(box(5.2, 0.09, 7.6, mats.bwMosaic, -1.8, y2 + 0.065, -14.5));
-  // 2) 72" Matte-Black Cast-Iron Clawfoot Tub + Black Floor Tub Filler + Infiniti Black Shelf Walls + Arched B&W Mosaic Inset!
-  const blackTubOuter = new THREE.Mesh(new THREE.CylinderGeometry(1.55, 1.28, 2.15, 24), mats.infinitiBlack);
-  blackTubOuter.scale.set(1.0, 1.0, 1.9);
-  blackTubOuter.position.set(1.8, y2 + 1.15, -18.6);
-  secondInteriorGroup.add(blackTubOuter);
-  const whiteTubInner = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.15, 0.4, 24), mats.stuccoInterior);
-  whiteTubInner.scale.set(1.0, 1.0, 1.82);
-  whiteTubInner.position.set(1.8, y2 + 2.08, -18.6);
-  secondInteriorGroup.add(whiteTubInner);
-  secondInteriorGroup.add(box(0.16, 3.1, 0.16, mats.infinitiBlack, -0.8, y2 + 1.55, -17.2)); // Black floor tub filler
-  // Tub shelf wing walls + Infiniti Black tops + Arched B&W mosaic wall inlay
-  secondInteriorGroup.add(box(7.2, 3.4, 0.9, mats.stuccoInterior, 1.8, y2 + 1.7, -20.6));
-  secondInteriorGroup.add(box(7.3, 0.14, 1.0, mats.infinitiBlack, 1.8, y2 + 3.45, -20.6));
-  secondInteriorGroup.add(box(3.2, 4.4, 0.14, mats.bwMosaic, 1.8, y2 + 5.8, -20.1));
-  // 3) Arched Walk-In Double Shower along West wall (wx = -10.2..-6.4) with B&W Mosaic Arch & Twin Black Rain Heads
-  secondInteriorGroup.add(box(0.18, 8.6, 8.8, mats.glassClear, -6.4, y2 + 4.3, -14.5));
-  secondInteriorGroup.add(box(0.16, 6.8, 3.6, mats.bwMosaic, -9.9, y2 + 3.8, -14.5));
-  // 4) Floating Walnut Double Vanity + Infiniti Black Top + 2 Black Sinks + Backlit Rounded Mirror + Warm LED Toe-Kick
-  secondInteriorGroup.add(box(7.8, 2.0, 2.0, mats.warmWalnut, -0.5, y2 + 1.45, -8.8));
-  secondInteriorGroup.add(box(8.0, 0.16, 2.15, mats.infinitiBlack, -0.5, y2 + 2.52, -8.8));
-  secondInteriorGroup.add(box(7.4, 0.1, 0.15, mats.ledGlow, -0.5, y2 + 0.25, -9.75));
-  secondInteriorGroup.add(box(6.4, 3.2, 0.12, mats.ledGlow, -0.5, y2 + 5.2, -8.0));
-  const primLight = new THREE.PointLight(0xfff0d6, 1.35, 24);
-  primLight.position.set(-1.5, y2 + 8.5, -14.5);
-  secondInteriorGroup.add(primLight);
+  // E. BATH 2 (Game Bath — Door 201) & BATH 2 CLOSET (Door 202)!
+  secondInteriorGroup.add(box(0.1, 8.0, 3.8, mats.glassBlock, -7.3, y2 + 4.0, -26.2, false, false)); // Shower screen
+  secondInteriorGroup.add(box(1.8, 1.55, 1.35, mats.porcelain, -9.15, y2 + 0.78, -23.6));           // Toilet
+  secondInteriorGroup.add(box(1.8, 2.4, 3.0, mats.darkWalnut, -9.1, y2 + 1.3, -21.2));               // Vanity
+  secondInteriorGroup.add(box(1.2, 0.12, 2.8, mats.closetShelf, -8.9, y2 + 5.6, -29.2));             // Bath 2 Closet 202 shelf
 
-  // Primary Bedroom South Suite (wz = -7.5..+10.2): King Bed + Curved SE Wall
-  secondInteriorGroup.add(box(21.2, 9.0, 0.45, mats.stuccoInterior, 0.2, y2 + 4.5, -7.8));
-  secondInteriorGroup.add(box(6.8, 1.8, 7.2, mats.upholsteryCream, -1.5, y2 + 0.9, 2.5));
+  // F. GAME ROOM (Sectional + Dual-Workstation Desk) & PRIMARY BEDROOM (King Bed between Pocket Doors 207 & 208!)
+  secondInteriorGroup.add(box(6.4, 1.4, 6.2, mats.darkWalnut, -1.2, y2 + 0.7, -39.5));
+  secondInteriorGroup.add(box(2.1, 0.18, 10.6, mats.infinitiBlack, 9.1, y2 + 2.5, -40.0));
+  // Primary Bedroom King Bed + Nightstands centered on headboard wall (wx = -3.1 -> +2.8, wz = +1.4)
+  secondInteriorGroup.add(box(6.6, 1.75, 6.2, mats.upholsteryCream, 0.1, y2 + 0.88, 1.4));
+  secondInteriorGroup.add(box(0.5, 3.8, 6.4, mats.darkWalnut, -3.0, y2 + 1.9, 1.4));
 
   // ==========================================================================
-  // 6. MAIN 4:12 SHED ROOF WITH 2'-0" T&G WOOD OVERHANGS & SKYLIGHT T
+  // 8. ROOFS (Main 4:12 Shed w/ Skylight T, Office 4:12 Shed, Curved Dining Roof, Garage/Carport, ADU)
   // ==========================================================================
+  // 1-Story NW Office/Bath 1 Sloped Roof + Garage/Carport Flat Roof + ADU Sloped Roof (attached to roofGroup so Cutaway peels ALL roofs cleanly!)
   roofGroup.add(createSlopedRoof({
-    xMin: -12.6, xMax: 13.0, zMin: -49.0, zMax: 12.8,
-    yAtXMin: yRoofAt(-12.6) + 0.4, yAtXMax: yRoofAt(13.0) + 0.4,
-    thickness: 0.92, fasciaMat: mats.fascia, roofMat: mats.roofMetal, soffitMat: mats.soffitWood,
+    xMin: -20.8, xMax: -10.6, zMin: -47.2, zMax: -24.8,
+    yAtXMin: yRoofOffice(-20.8) + 0.35, yAtXMax: yRoofOffice(-10.6) + 0.35,
+    thickness: 0.72, fasciaMat: mats.fascia, roofMat: mats.roofMetal, soffitMat: mats.soffitWood,
   }));
 
-  // Skylight T centered directly above Primary Bath! (wx = -2.2, wz = -14.5)
-  const skyFrame = box(5.9, 0.36, 2.2, mats.glassClear, -2.2, yRoofAt(-2.2) + 0.95, -14.5);
-  skyFrame.rotation.z = Math.atan2(4, 12);
-  roofGroup.add(skyFrame);
+  // 1-Story North Entry + Reading Nook + Powder Roof
+  roofGroup.add(box(10.5, 0.72, 16.5, mats.fascia, 15.6, 10.95, -42.5));
+  roofGroup.add(box(12.2, 0.72, 5.2, mats.fascia, 5.0, 10.95, -49.5));
 
-  // ==========================================================================
-  // 7. OPTIONAL HERITAGE PECAN CANOPY (Toggleable)
-  // ==========================================================================
+  // 1-Story Curved Dining Bay Roof
+  const bayRoof = new THREE.Mesh(
+    new THREE.CylinderGeometry(9.1, 9.1, 0.68, 28, 1, false, 0, Math.PI * 0.55),
+    mats.fascia
+  );
+  bayRoof.position.set(12.69, 10.95, -8.59);
+  roofGroup.add(bayRoof);
+
+  // Garage + Screened Patio + Carport Roof
+  roofGroup.add(box(25.4, 0.82, 50.0, mats.fascia, 0.2, 10.25, 22.8));
+  roofGroup.add(box(25.0, 0.08, 49.6, mats.soffitWood, 0.2, 9.8, 22.8, false, true));
+
+  // Detached ADU Sloped Roof
+  const aduRoof = box(35.8, 0.78, 22.2, mats.fascia, -2.9, 9.35, 56.3);
+  aduRoof.rotation.x = Math.atan2(1.9, 22.2);
+  roofGroup.add(aduRoof);
+
+  // Main 2nd-Story 4:12 Shed Roof with 2'-0" Wood-Soffit Overhangs + Overhead Skylight T!
+  roofGroup.add(createSlopedRoof({
+    xMin: -12.6, xMax: 13.0, zMin: -49.0, zMax: 12.8,
+    yAtXMin: yRoof2nd(-12.6) + 0.42, yAtXMax: yRoof2nd(13.0) + 0.42,
+    thickness: 0.88, fasciaMat: mats.fascia, roofMat: mats.roofMetal, soffitMat: mats.soffitWood,
+  }));
+
+  const skyOp = plan.windows.find((w) => w.isSkylight);
+  if (skyOp) {
+    const skyFrame = box(skyOp.hFt, 0.38, skyOp.wFt, mats.glassClear, skyOp.cx, yRoof2nd(skyOp.cx) + 0.92, skyOp.cz);
+    skyFrame.rotation.z = Math.atan2(4, 12);
+    roofGroup.add(skyFrame);
+  }
+
+  // Optional Heritage Pecan Canopy (Toggleable)
   for (const [px, pz, ph] of [[-23.0, -9.4, 30], [-23.0, -17.3, 31], [-23.0, -56.7, 26], [-13.9, -58.7, 28]]) {
     const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.95, 11, 10), mats.foliageTrunk);
     trunk.position.set(px, 4.8, pz);
-    trunk.castShadow = true;
     foliageGroup.add(trunk);
-    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(9.2, 2), mats.foliageCanopy);
+    const crown = new THREE.Mesh(new THREE.IcosahedronGeometry(9.0, 2), mats.foliageCanopy);
     crown.scale.set(1.15, 0.72, 1.15);
     crown.position.set(px, ph * 0.62, pz);
-    crown.castShadow = true;
     foliageGroup.add(crown);
   }
   foliageGroup.visible = false;
+
+  // ==========================================================================
+  // 9. DYNAMIC WALL-HEIGHT CUTAWAY ENGINE & BLUEPRINT TOGGLE
+  // ==========================================================================
+  function setWallHeightFactor(factor) {
+    const f = Math.max(0.08, Math.min(1.0, factor));
+
+    // Scale extruded CAD wall polygons
+    for (const m of morphWalls) {
+      const { baseY, fullTopY, isTop } = m.userData.wallMorph;
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        if (isTop[i]) {
+          pos.setY(i, baseY[i] + (fullTopY[i] - baseY[i]) * f);
+        }
+      }
+      pos.needsUpdate = true;
+    }
+
+    // Scale window sill walls & window/door header walls (hide headers when wall height drops below header bottom!)
+    for (const m of morphSegments) {
+      const { floorBaseY, yBot, yTop, isTop, isHeader } = m.userData.segmentMorph;
+      const maxAllowedY = floorBaseY + (yTop - floorBaseY) * f;
+      if (isHeader && f < 0.84) {
+        m.visible = false;
+        continue;
+      }
+      if (maxAllowedY <= yBot + 0.06) {
+        m.visible = false;
+        continue;
+      }
+      m.visible = true;
+      const clampedTop = Math.min(yTop, maxAllowedY);
+      const pos = m.geometry.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        pos.setY(i, isTop[i] ? clampedTop : yBot);
+      }
+      pos.needsUpdate = true;
+    }
+
+    // Hide tall door/window frames only when dropped all the way down to ultra-low Plan Curb (< 25%)
+    for (const item of morphOpenings) {
+      item.obj.visible = f >= item.minFactor;
+    }
+  }
+
+  function setBlueprintFloorVisible(showBlueprint) {
+    for (const m of blueprintMeshes) m.visible = showBlueprint;
+    for (const m of finishFloorMeshes) m.visible = !showBlueprint;
+  }
 
   return {
     root,
@@ -1310,8 +1274,11 @@ export function buildPropertyScene(scene) {
     roofGroup,
     foliageGroup,
     waterMesh,
+    floorTargetMeshes,
     upstairsBandMeshes,
     nightLights,
     mats,
+    setWallHeightFactor,
+    setBlueprintFloorVisible,
   };
 }

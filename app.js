@@ -1,87 +1,186 @@
 /* ==========================================================================
-   3D Property Render & Interior Walkthrough — Interactive Controller
+   3D CAD Floorplan & First-Person Room Walkthrough Controller (v3)
    ========================================================================== */
 import * as THREE from "./vendor/three.module.min.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { buildPropertyScene } from "./scene-builder.js";
+import { buildPropertyScene } from "./scene-builder.js?v=3";
 
-const stops = window.PROPERTY_TOUR || [];
+const plan = window.PLAN_3D_DATA;
+const designNotes = window.ROOM_DESIGN_NOTES || {};
+
+// Append exterior Pool Courtyard overview entry to the ADU & Pool tab
+const allRooms = [
+  ...(plan?.rooms || []),
+  {
+    id: "pool-courtyard",
+    floor: "adu",
+    name: "Pool Courtyard (Ext.)",
+    sub: "15'×11' Raised D-Pool · Pergola · Doors 108",
+    ceil: "Open Sky",
+    isCloset: false,
+    wx: 22.5,
+    wy: 0.0,
+    wz: -24.2,
+    eyePos: [35.0, 6.2, -16.0],
+    eyeLook: [14.0, 4.8, -24.2],
+  },
+];
 
 const stageEl = document.getElementById("canvas-stage");
 const hotspotLayer = document.getElementById("hotspot-layer");
+const tooltipEl = document.getElementById("opening-tooltip");
 
-// 1. WebGL Renderer, Camera & Orbit/Pan/Zoom Controls
+// 1. WebGL Renderer, Camera & Controls
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.06;
 stageEl.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xdbe3eb);
-scene.fog = new THREE.FogExp2(0xdbe3eb, 0.0022);
+scene.background = new THREE.Color(0xdce4ec);
+scene.fog = new THREE.FogExp2(0xdce4ec, 0.0018);
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.25, 650);
-camera.position.set(48, 28, -92);
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.2, 680);
+camera.position.set(28, 56, -18);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.065;
+controls.dampingFactor = 0.07;
 controls.enablePan = true;
 controls.screenSpacePanning = false;
-controls.minDistance = 0.6;
-controls.maxDistance = 240;
-controls.maxPolarAngle = Math.PI * 0.495;
-controls.target.set(2, 8, -16);
+controls.minDistance = 2.0;
+controls.maxDistance = 250;
+controls.maxPolarAngle = Math.PI * 0.492;
+controls.target.set(0.0, 12.0, -18.5);
 
-// 2. Sky Hemisphere, North-East Fill & Calibrated Sun Directional Shadow Caster
-const hemiLight = new THREE.HemisphereLight(0xf3f7ff, 0xcabfa8, 1.05);
+// 2. Balanced Architectural Daylight + Interior Walk Bounce Light
+const hemiLight = new THREE.HemisphereLight(0xf6f9ff, 0xd4cab8, 1.18);
 scene.add(hemiLight);
 
-const fillLight = new THREE.DirectionalLight(0xeaf2ff, 0.72);
-fillLight.position.set(65, 48, -85); // Soft North-East sky bounce so North & Courtyard details read crisply
+const fillLight = new THREE.DirectionalLight(0xeef4ff, 0.78);
+fillLight.position.set(65, 55, -80);
 scene.add(fillLight);
 
-const camBounceLight = new THREE.PointLight(0xfff4e4, 0.0, 26);
+const camBounceLight = new THREE.PointLight(0xfff6e8, 0.0, 32);
 scene.add(camBounceLight);
 
-const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.35);
+const sunLight = new THREE.DirectionalLight(0xfff7ea, 2.15);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.near = 5;
-sunLight.shadow.camera.far = 250;
-const d = 88;
-sunLight.shadow.camera.left = -d;
-sunLight.shadow.camera.right = d;
-sunLight.shadow.camera.top = d;
-sunLight.shadow.camera.bottom = -d;
-sunLight.shadow.bias = -0.0006;
+sunLight.shadow.camera.far = 260;
+const sd = 92;
+sunLight.shadow.camera.left = -sd;
+sunLight.shadow.camera.right = sd;
+sunLight.shadow.camera.top = sd;
+sunLight.shadow.camera.bottom = -sd;
+sunLight.shadow.bias = -0.0005;
 scene.add(sunLight);
 
-// 3. Build True-Scale 3D Property & Interiors
+// 3. Build 100% CAD-Extruded 3D Model
 const model = buildPropertyScene(scene);
 
-// Application State
+// Walk-mode 3D Floor Target Reticle
+const reticleGeo = new THREE.RingGeometry(0.45, 0.68, 28);
+reticleGeo.rotateX(-Math.PI / 2);
+const reticleMat = new THREE.MeshBasicMaterial({
+  color: 0xd4a373,
+  side: THREE.DoubleSide,
+  transparent: true,
+  opacity: 0.88,
+  depthTest: false,
+});
+const walkReticle = new THREE.Mesh(reticleGeo, reticleMat);
+walkReticle.visible = false;
+scene.add(walkReticle);
+
+// 4. Application State
 const state = {
-  viewMode: "exterior",   // "exterior" | "interior" | "dollhouse"
-  cutaway: "full",        // "full" | "second" | "first" | "exploded"
-  stopIndex: 0,
-  sunHour: 10.5,          // Crisp 10:30 AM North-East courtyard & facade sun
-  showPins: true,
-  showTrees: false,
-  autoTour: false,
-  aduSubView: false,
+  viewMode: "dollhouse", // "dollhouse" | "interior" | "exterior"
+  cutaway: "second",     // "second" | "first" | "exploded" | "full"
+  dirFloor: "second",    // "second" | "first" | "adu"
+  roomId: "laundry",
+  wallPercent: 100,
+  sunHour: 11.0,
+  showRooms: true,
+  showDoors: true,
+  showWindows: true,
+  showBlueprint: true,
 };
 
-// ==========================================================================
-// 4. Cutaway / Exploded Massing Animation Targets
-// ==========================================================================
 let roofTargetY = 0;
 let secondTargetY = 0;
+let camAnim = null;
 
+// ==========================================================================
+// 5. Camera Flight & First-Person Head-Pivot Ergonomics
+// ==========================================================================
+function makeWalkTargetFromLook(eyePos, lookAtPt) {
+  const e = new THREE.Vector3(...eyePos);
+  const l = new THREE.Vector3(...lookAtPt);
+  const dir = l.sub(e);
+  if (dir.lengthSq() < 1e-5) dir.set(0, 0, -1);
+  dir.normalize().multiplyScalar(0.55); // 6.6-inch pivot radius = pure 360° turn-on-the-spot!
+  return [e.x + dir.x, e.y + dir.y, e.z + dir.z];
+}
+
+function configureControlsForMode(mode) {
+  const walkBtn = document.getElementById("btn-walk-toggle");
+  const hintEl = document.getElementById("walk-hint-pill");
+  stageEl.classList.toggle("walk-mode", mode === "interior");
+  walkBtn?.classList.toggle("active", mode === "interior");
+  if (walkBtn) walkBtn.textContent = mode === "interior" ? "Exit Walk (Plan View)" : "Walk Inside";
+
+  if (mode === "interior") {
+    camera.fov = 68;
+    camera.updateProjectionMatrix();
+    controls.minDistance = 0.2;
+    controls.maxDistance = 0.9;
+    controls.maxPolarAngle = Math.PI * 0.86;
+    controls.minPolarAngle = Math.PI * 0.14;
+    controls.rotateSpeed = -0.55;
+    controls.enableZoom = false;
+    controls.enablePan = false;
+    if (hintEl) {
+      hintEl.textContent = "Drag: Look 360° · Click Any Floor Spot: Walk There · WASD / Arrows: Move · Scroll: Step Fwd/Back";
+    }
+  } else {
+    camera.fov = 45;
+    camera.updateProjectionMatrix();
+    controls.minDistance = 2.0;
+    controls.maxDistance = 250;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.minPolarAngle = 0.05;
+    controls.rotateSpeed = 0.85;
+    controls.enableZoom = true;
+    controls.enablePan = true;
+    walkReticle.visible = false;
+    if (hintEl) {
+      hintEl.textContent = "Drag: Orbit · Right-Drag: Pan · Scroll: Zoom · Click Any Room Twice or 'Step Inside →' to Walk";
+    }
+  }
+}
+
+function flyCamera(destPos, destTarget, duration = 850) {
+  camAnim = {
+    startPos: camera.position.clone(),
+    startTarget: controls.target.clone(),
+    endPos: new THREE.Vector3(...destPos),
+    endTarget: new THREE.Vector3(...destTarget),
+    t0: performance.now(),
+    duration,
+  };
+}
+
+// ==========================================================================
+// 6. Cutaway, Wall Height & Solar Engines
+// ==========================================================================
 function applyCutawayMode(cut) {
   state.cutaway = cut;
   document.querySelectorAll("[data-cutaway]").forEach((btn) => {
@@ -110,14 +209,27 @@ function applyCutawayMode(cut) {
     model.roofGroup.visible = true;
     model.secondFloorGroup.visible = true;
     model.secondInteriorGroup.visible = true;
-    secondTargetY = 14;
-    roofTargetY = 28;
+    secondTargetY = 16;
+    roofTargetY = 32;
   }
+  renderer.shadowMap.needsUpdate = true;
 }
 
-// ==========================================================================
-// 5. Real-Time Solar Path & Dusk/Night Lighting Engine
-// ==========================================================================
+function setWallPercent(pct) {
+  state.wallPercent = pct;
+  model.setWallHeightFactor(pct / 100);
+  renderer.shadowMap.needsUpdate = true;
+  const slider = document.getElementById("wall-slider");
+  if (slider) slider.value = String(pct);
+  const lbl = document.getElementById("wall-height-label");
+  if (lbl) {
+    lbl.textContent = pct >= 95 ? `${pct}% (Full)` : pct <= 20 ? `${pct}% (Curb)` : `${pct}% (Cutaway)`;
+  }
+  document.querySelectorAll("[data-wall]").forEach((b) => {
+    b.classList.toggle("active", parseInt(b.dataset.wall, 10) === pct);
+  });
+}
+
 function updateSunAndSky(hour) {
   state.sunHour = hour;
   const readout = document.getElementById("sun-time-label");
@@ -127,287 +239,415 @@ function updateSunAndSky(hour) {
   const hr12 = ((hrInt + 11) % 12) + 1;
   if (readout) readout.textContent = `${hr12}:${String(mins).padStart(2, "0")} ${ampm}`;
 
-  // Morning (8.5): East-NorthEast (+X, -Z); Noon (13.0): South-East (+X, +Z); Golden (16.5): West-SouthWest (-X, +Z)
   const t = Math.max(0, Math.min(1, (hour - 6.5) / 13.0));
-  const elevAngle = Math.sin(t * Math.PI) * 1.12;
+  const elevAngle = Math.sin(t * Math.PI) * 1.15;
   const azim = -0.65 + t * Math.PI * 1.15;
+  const radius = 130;
+  const sy = Math.max(8, Math.sin(Math.max(0.1, elevAngle)) * radius);
+  const horiz = Math.cos(Math.max(0.1, elevAngle)) * radius;
+  sunLight.position.set(Math.cos(azim) * horiz, sy, Math.sin(azim) * horiz);
 
-  const radius = 125;
-  const sy = Math.max(6, Math.sin(Math.max(0.08, elevAngle)) * radius);
-  const horiz = Math.cos(Math.max(0.08, elevAngle)) * radius;
-  const sx = Math.cos(azim) * horiz;
-  const sz = Math.sin(azim) * horiz;
-  sunLight.position.set(sx, sy, sz);
-
-  const isNight = hour >= 19.4 || hour <= 6.2;
-  const isGolden = !isNight && (hour >= 16.0 || hour <= 8.2);
-
-  if (isNight) {
-    scene.background.setHex(0x111622);
-    scene.fog.color.setHex(0x111622);
-    sunLight.intensity = 0.18;
-    sunLight.color.setHex(0x7ca2d6);
-    hemiLight.intensity = 0.35;
-    fillLight.intensity = 0.22;
-    hemiLight.color.setHex(0x5a739c);
-    renderer.toneMappingExposure = 1.18;
-    model.mats.glassBlock.emissiveIntensity = 0.9;
-  } else if (isGolden) {
-    scene.background.setHex(0xe5d7c6);
-    scene.fog.color.setHex(0xe5d7c6);
-    sunLight.intensity = 2.25;
-    sunLight.color.setHex(0xffd29c);
-    hemiLight.intensity = 0.95;
-    fillLight.intensity = 0.62;
-    hemiLight.color.setHex(0xfcebd7);
-    renderer.toneMappingExposure = 1.1;
-    model.mats.glassBlock.emissiveIntensity = 0.38;
+  const isDusk = hour >= 18.8 || hour <= 6.8;
+  if (isDusk) {
+    scene.background.setHex(0x182030);
+    scene.fog.color.setHex(0x182030);
+    sunLight.intensity = 0.35;
+    hemiLight.intensity = 0.55;
   } else {
-    scene.background.setHex(0xdfe7ef);
-    scene.fog.color.setHex(0xdfe7ef);
-    sunLight.intensity = 2.45;
-    sunLight.color.setHex(0xfff8ec);
-    hemiLight.intensity = 1.08;
-    fillLight.intensity = 0.72;
-    hemiLight.color.setHex(0xf2f7ff);
-    renderer.toneMappingExposure = 1.08;
-    model.mats.glassBlock.emissiveIntensity = 0.2;
+    scene.background.setHex(0xdce4ec);
+    scene.fog.color.setHex(0xdce4ec);
+    sunLight.intensity = 2.15;
+    hemiLight.intensity = 1.18;
   }
-
-  model.nightLights.forEach(({ light, nightIntensity, dayIntensity }) => {
-    light.intensity = isNight ? nightIntensity : isGolden ? nightIntensity * 0.55 : dayIntensity;
-  });
+  renderer.shadowMap.needsUpdate = true;
 }
 
 // ==========================================================================
-// 6. Smooth Camera Flight Engine
+// 7. Mode Switching & Room Navigation
 // ==========================================================================
-let camAnim = null;
-
-function flyCamera(destPos, destTarget, duration = 1050) {
-  camAnim = {
-    startPos: camera.position.clone(),
-    startTarget: controls.target.clone(),
-    endPos: new THREE.Vector3(...destPos),
-    endTarget: new THREE.Vector3(...destTarget),
-    t0: performance.now(),
-    duration,
-  };
-}
-
 function setViewMode(mode) {
+  const prevMode = state.viewMode;
   state.viewMode = mode;
   document.querySelectorAll("[data-mode]").forEach((b) => {
     b.classList.toggle("active", b.dataset.mode === mode);
   });
-  stageEl.classList.toggle("walk-mode", mode === "interior");
+  configureControlsForMode(mode);
+
+  const curRoom = allRooms.find((r) => r.id === state.roomId) || allRooms[0];
 
   if (mode === "exterior") {
-    controls.maxPolarAngle = Math.PI * 0.495;
-    camera.fov = 45;
-    camera.updateProjectionMatrix();
+    setWallPercent(100);
     applyCutawayMode("full");
-    flyCamera([46, 26, -90], [2, 8, -18], 950);
+    flyCamera([52, 28, -88], [2, 9, -18], 950);
   } else if (mode === "dollhouse") {
-    controls.maxPolarAngle = Math.PI * 0.48;
-    camera.fov = 44;
-    camera.updateProjectionMatrix();
-    applyCutawayMode("first");
-    flyCamera([44, 44, -46], [2, 4, -22], 950);
+    if (prevMode === "interior" || prevMode === "exterior") {
+      setWallPercent(50);
+    }
+    const targetCut = curRoom.floor === "second" ? "second" : "first";
+    applyCutawayMode(targetCut);
+    const baseY = curRoom.wy;
+    flyCamera([curRoom.wx + 18, baseY + 38, curRoom.wz - 16], [curRoom.wx, baseY + 2.0, curRoom.wz], prevMode === "interior" ? 900 : 800);
   } else if (mode === "interior") {
-    controls.maxPolarAngle = Math.PI * 0.82;
-    camera.fov = 58;
-    camera.updateProjectionMatrix();
+    setWallPercent(100);
     applyCutawayMode("full");
-    const targetIdx = stops[state.stopIndex]?.mode === "interior" ? state.stopIndex : 2;
-    selectStop(targetIdx, false);
+    stepInsideRoom(curRoom.id);
   }
 }
 
-// ==========================================================================
-// 7. Guided Tour Stops, Inspector Drawer & 3D Hotspot Pins
-// ==========================================================================
-const pinElements = [];
+function updateActiveRoomBanner(rm) {
+  const badge = document.getElementById("active-floor-badge");
+  const title = document.getElementById("active-room-title");
+  const sub = document.getElementById("active-room-sub");
+  if (badge) badge.textContent = rm.floor === "second" ? "2ND FL" : rm.floor === "adu" ? "ADU / SITE" : "1ST FL";
+  if (title) title.textContent = rm.name;
+  if (sub) sub.textContent = `${rm.sub} · Ceiling: ${rm.ceil}`;
 
-function initTourUI() {
-  const strip = document.getElementById("tour-stops-strip");
-  const minimapPins = document.getElementById("minimap-pins");
-
-  stops.forEach((st, idx) => {
-    // Bottom ribbon button
-    const btn = document.createElement("button");
-    btn.className = "stop-pill" + (idx === 0 ? " active" : "");
-    btn.id = `btn-stop-${st.id}`;
-    btn.innerHTML = `<span class="stop-num">${st.num}</span><span>${st.shortLabel}</span>`;
-    btn.addEventListener("click", () => {
-      state.autoTour = false;
-      document.getElementById("btn-autotour").classList.remove("active");
-      selectStop(idx);
-    });
-    strip.appendChild(btn);
-
-    // Floating 3D pin
-    const pin = document.createElement("button");
-    pin.className = "hotspot-pin" + (idx === 0 ? " active" : "");
-    pin.innerHTML = `<span class="hotspot-index">${st.num}</span><span>${st.shortLabel}</span>`;
-    pin.addEventListener("click", (e) => {
-      e.stopPropagation();
-      state.autoTour = false;
-      document.getElementById("btn-autotour").classList.remove("active");
-      selectStop(idx);
-    });
-    hotspotLayer.appendChild(pin);
-    pinElements.push({ el: pin, pos: new THREE.Vector3(...st.pinPos), stop: st });
-
-    // Minimap dot (map world wz [-65..+70] -> svg x [16..208], wx [+26..-22] -> svg y [14..114])
-    if (minimapPins) {
-      const mx = mapZtoMiniX(st.pinPos[2]);
-      const my = mapXtoMiniY(st.pinPos[0]);
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", mx.toFixed(1));
-      c.setAttribute("cy", my.toFixed(1));
-      c.setAttribute("r", "4.2");
-      c.setAttribute("fill", idx === 0 ? "#f4f1ea" : "#d4a373");
-      c.setAttribute("stroke", "#141619");
-      c.setAttribute("stroke-width", "1.4");
-      c.style.cursor = "pointer";
-      c.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        selectStop(idx);
-      });
-      minimapPins.appendChild(c);
-    }
-  });
+  renderInspector(rm);
 }
 
-function mapZtoMiniX(wz) {
-  return 18 + ((68 - wz) / 130) * 188;
-}
+function renderInspector(rm) {
+  const note = designNotes[rm.id] || {
+    kicker: `${rm.floor.toUpperCase()} FLOOR · CAD SPACE`,
+    title: rm.name,
+    dims: [{ val: rm.ceil, lbl: "Ceiling" }, { val: rm.floor === "second" ? "+11'-8¼\"" : rm.floor === "adu" ? "-1'-6\"" : "0'-0\"", lbl: "Floor Datum" }, { val: "1/4\"=1'", lbl: "CAD Scale" }],
+    summary: rm.sub,
+    details: ["Click 'Step Inside →' or any floor spot in Walk Inside mode to inspect doors, windows, and sightlines from 5'-3\" eye height."],
+  };
 
-function mapXtoMiniY(wx) {
-  // wx in [+26..-22] -> [108..18] (+X East at bottom like Sheet A2.0!)
-  return 18 + ((wx + 22) / 48) * 90;
-}
-
-function renderInspector(st) {
+  const heroWrap = document.getElementById("inspector-hero");
   const heroImg = document.getElementById("inspector-img");
   const heroTag = document.getElementById("inspector-img-tag");
-  const hasAlt = Boolean(st.altImage);
-  const showAlt = hasAlt && state.subView;
-
-  heroImg.src = showAlt ? st.altImage : st.image;
-  heroImg.alt = showAlt ? st.altTitle : st.title;
-  heroTag.textContent = showAlt ? st.altImageTag : st.imageTag;
-
-  const subSwitch = hasAlt
-    ? `<div class="segmented-group" style="margin-bottom:12px;width:100%">
-         <button class="seg-btn ${!showAlt ? "active" : ""}" style="flex:1;justify-content:center" id="sub-main">${st.mainSubLabel}</button>
-         <button class="seg-btn ${showAlt ? "active" : ""}" style="flex:1;justify-content:center" id="sub-alt">${st.altSubLabel}</button>
-       </div>`
-    : "";
+  if (note.image) {
+    heroWrap.style.display = "block";
+    heroImg.src = note.image;
+    heroImg.alt = note.title;
+    heroTag.textContent = note.imageTag || note.title;
+  } else {
+    heroWrap.style.display = "none";
+  }
 
   document.getElementById("inspector-content").innerHTML = `
-    <div class="stop-kicker">${st.kicker}</div>
-    <h2 class="stop-title">${showAlt ? st.altTitle : st.title}</h2>
-    ${subSwitch}
-    <p class="stop-summary">${st.summary}</p>
+    <div class="stop-kicker">${note.kicker}</div>
+    <h2 class="stop-title">${note.title}</h2>
+    <p class="stop-summary">${note.summary}</p>
     <div class="dim-strip">
-      ${st.dims.map((d) => `<div class="dim-cell"><div class="dim-val">${d.val}</div><div class="dim-lbl">${d.lbl}</div></div>`).join("")}
+      ${(note.dims || []).map((d) => `<div class="dim-cell"><div class="dim-val">${d.val}</div><div class="dim-lbl">${d.lbl}</div></div>`).join("")}
     </div>
-    <div class="spec-heading">Material &amp; Finish Selections</div>
-    <div class="swatch-list">
-      ${st.swatches.map((s) => `
-        <div class="swatch-item">
-          <span class="swatch-chip" style="background:${s.color}"></span>
-          <div>
-            <div class="swatch-name">${s.name}</div>
-            <div class="swatch-note">${s.note}</div>
-          </div>
-        </div>
-      `).join("")}
-    </div>
-    <div class="spec-heading">Architectural &amp; Interior Highlights</div>
+    <div class="spec-heading">Floorplan &amp; Schedule Notes</div>
     <ul class="detail-bullets">
-      ${st.details.map((li) => `<li>${li}</li>`).join("")}
+      ${(note.details || []).map((li) => `<li>${li}</li>`).join("")}
     </ul>
   `;
+}
 
-  if (hasAlt) {
-    document.getElementById("sub-main")?.addEventListener("click", () => {
-      state.subView = false;
-      renderInspector(st);
-      flyCamera(st.camPos, st.camTarget, 900);
-    });
-    document.getElementById("sub-alt")?.addEventListener("click", () => {
-      state.subView = true;
-      renderInspector(st);
-      if (st.altCamPos && st.altCamTarget) {
-        flyCamera(st.altCamPos, st.altCamTarget, 900);
+function renderDirectoryList() {
+  const listEl = document.getElementById("room-directory-list");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  const filtered = allRooms.filter((r) => r.floor === state.dirFloor);
+  filtered.forEach((rm) => {
+    const btn = document.createElement("button");
+    btn.className = "room-item-btn" + (rm.id === state.roomId ? " active" : "");
+    btn.dataset.roomId = rm.id;
+    btn.innerHTML = `
+      <div class="room-item-top">
+        <span class="room-item-name">${rm.name}</span>
+        <span class="room-item-ceil">${rm.ceil}</span>
+      </div>
+      <div class="room-item-sub">${rm.sub}</div>
+    `;
+    btn.addEventListener("click", () => {
+      if (state.viewMode === "interior" || state.roomId === rm.id) {
+        // Clicking in Walk mode OR clicking an already-focused room steps straight inside!
+        stepInsideRoom(rm.id);
+      } else {
+        focusRoomInFloorplan(rm.id);
       }
     });
-  }
-}
-
-function selectStop(idx, updateModeUI = true) {
-  if (idx < 0 || idx >= stops.length) return;
-  state.stopIndex = idx;
-  state.subView = false;
-  const st = stops[idx];
-
-  document.querySelectorAll(".stop-pill").forEach((el, i) => el.classList.toggle("active", i === idx));
-  pinElements.forEach((p, i) => p.el.classList.toggle("active", i === idx));
-
-  const miniCircles = document.querySelectorAll("#minimap-pins circle");
-  miniCircles.forEach((c, i) => {
-    c.setAttribute("fill", i === idx ? "#f4f1ea" : "#d4a373");
-    c.setAttribute("r", i === idx ? "5.2" : "4.0");
+    listEl.appendChild(btn);
   });
+}
 
-  if (updateModeUI) {
-    state.viewMode = st.mode === "interior" ? "interior" : "exterior";
-    document.querySelectorAll("[data-mode]").forEach((b) => {
-      b.classList.toggle("active", b.dataset.mode === state.viewMode);
+function syncRoomSelectionUI(roomId) {
+  state.roomId = roomId;
+  const rm = allRooms.find((r) => r.id === roomId);
+  if (!rm) return;
+
+  if (state.dirFloor !== rm.floor) {
+    state.dirFloor = rm.floor;
+    document.querySelectorAll("[data-dir-floor]").forEach((t) => {
+      t.classList.toggle("active", t.dataset.dirFloor === state.dirFloor);
     });
-    stageEl.classList.toggle("walk-mode", state.viewMode === "interior");
-  }
-
-  if (st.mode === "interior") {
-    camera.fov = 66;
-    camera.updateProjectionMatrix();
-    controls.maxPolarAngle = Math.PI * 0.82;
-    applyCutawayMode("full");
+    renderDirectoryList();
   } else {
-    camera.fov = 45;
-    camera.updateProjectionMatrix();
-    controls.maxPolarAngle = Math.PI * 0.495;
-    applyCutawayMode("full");
+    document.querySelectorAll(".room-item-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.roomId === roomId);
+    });
   }
 
-  renderInspector(st);
-  document.getElementById("btn-stop-" + st.id)?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
-  flyCamera(st.camPos, st.camTarget, 1050);
+  roomTags.forEach((t) => t.el.classList.toggle("active", t.room.id === roomId));
+  updateActiveRoomBanner(rm);
+}
+
+function focusRoomInFloorplan(roomId) {
+  const rm = allRooms.find((r) => r.id === roomId);
+  if (!rm) return;
+  syncRoomSelectionUI(roomId);
+
+  if (rm.id === "pool-courtyard") {
+    state.viewMode = "exterior";
+    document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === "exterior"));
+    configureControlsForMode("exterior");
+    applyCutawayMode("full");
+    flyCamera([56, 22, -12], [14, 5, -24], 900);
+    return;
+  }
+
+  state.viewMode = "dollhouse";
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === "dollhouse"));
+  configureControlsForMode("dollhouse");
+
+  const cut = rm.floor === "second" ? "second" : "first";
+  applyCutawayMode(cut);
+  const baseY = rm.wy;
+  flyCamera([rm.wx + 20, baseY + 26, rm.wz - 18], [rm.wx, baseY + 3.2, rm.wz], 820);
+}
+
+function stepInsideRoom(roomId) {
+  const rm = allRooms.find((r) => r.id === roomId);
+  if (!rm) return;
+  syncRoomSelectionUI(roomId);
+
+  state.viewMode = "interior";
+  document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === "interior"));
+  configureControlsForMode("interior");
+  setWallPercent(100);
+  applyCutawayMode("full");
+
+  const target = makeWalkTargetFromLook(rm.eyePos, rm.eyeLook);
+  flyCamera(rm.eyePos, target, 800);
 }
 
 // ==========================================================================
-// 8. WASD / Arrow First-Person Walk & Keyboard Shortcuts
+// 8. Build 3D Callout Tags: 26 Rooms, 33 Doors (D100–306), 44 Windows (W-A..V)
 // ==========================================================================
-const keysDown = new Set();
+const roomTags = [];
+const doorTags = [];
+const winTags = [];
 
+function showTooltip(ev, title, meta) {
+  tooltipEl.innerHTML = `<strong>${title}</strong><span>${meta}</span>`;
+  tooltipEl.style.display = "block";
+  tooltipEl.style.left = `${Math.min(window.innerWidth - 290, ev.clientX + 12)}px`;
+  tooltipEl.style.top = `${Math.max(70, ev.clientY - 46)}px`;
+}
+function hideTooltip() {
+  tooltipEl.style.display = "none";
+}
+
+function init3DCalloutTags() {
+  // 1. Room & Closet Tags
+  for (const rm of allRooms) {
+    const btn = document.createElement("button");
+    btn.className = `hotspot-pin tag-room${rm.isCloset ? " is-closet" : ""}${rm.id === state.roomId ? " active" : ""}`;
+    btn.textContent = rm.name;
+    btn.title = `${rm.name} — Click to inspect, click again to walk inside`;
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.viewMode === "interior" || state.roomId === rm.id) {
+        stepInsideRoom(rm.id);
+      } else {
+        focusRoomInFloorplan(rm.id);
+      }
+    });
+    hotspotLayer.appendChild(btn);
+    roomTags.push({
+      el: btn,
+      room: rm,
+      floor: rm.floor,
+      pos: new THREE.Vector3(rm.wx, rm.wy + 3.4, rm.wz),
+    });
+  }
+
+  // 2. Door Tags (D100–D306)
+  for (const d of plan?.doors || []) {
+    const baseY = d.floor === "second" ? 11.69 : d.floor === "adu" ? -1.5 : 0.0;
+    const tag = document.createElement("button");
+    tag.className = "tag-door";
+    const shortType = d.style === "pocket" ? "PKT" : d.style === "double" ? "DBL" : "";
+    tag.textContent = d.mark === "ARCH" ? "ARCH" : `D${d.mark}${shortType ? "·" + shortType : ""}`;
+    tag.addEventListener("mouseenter", (ev) => showTooltip(ev, `Door ${d.mark} — ${d.label}`, `${d.size} · Ceiling ${d.ceilFt}'`));
+    tag.addEventListener("mousemove", (ev) => showTooltip(ev, `Door ${d.mark} — ${d.label}`, `${d.size} · Ceiling ${d.ceilFt}'`));
+    tag.addEventListener("mouseleave", hideTooltip);
+    tag.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hideTooltip();
+      // Step slightly back from doorway in walk mode or zoom onto doorway in floorplan mode
+      if (state.viewMode === "interior") {
+        const curDir = new THREE.Vector3(d.cx - camera.position.x, 0, d.cz - camera.position.z);
+        if (curDir.lengthSq() < 0.1) curDir.set(0, 0, -1);
+        curDir.normalize();
+        const standPos = [d.cx - curDir.x * 3.8, baseY + 5.25, d.cz - curDir.z * 3.8];
+        flyCamera(standPos, makeWalkTargetFromLook(standPos, [d.cx, baseY + 4.8, d.cz]), 650);
+      } else {
+        applyCutawayMode(d.floor === "second" ? "second" : "first");
+        flyCamera([d.cx + 13, baseY + 17, d.cz - 13], [d.cx, baseY + 3.5, d.cz], 700);
+      }
+    });
+    hotspotLayer.appendChild(tag);
+    doorTags.push({
+      el: tag,
+      door: d,
+      floor: d.floor,
+      pos: new THREE.Vector3(d.cx, baseY + Math.min(6.3, d.hFt - 0.3), d.cz),
+    });
+  }
+
+  // 3. Window & Skylight Tags (W-A .. W-V)
+  for (const w of plan?.windows || []) {
+    if (w.isDoor) continue;
+    const baseY = w.floor === "second" ? 11.69 : w.floor === "adu" ? -1.5 : 0.0;
+    const tag = document.createElement("button");
+    tag.className = "tag-window";
+    const sillNote = w.isSkylight ? "SKY" : w.sillFt > 0 ? `Sill ${w.sillFt}'` : "0' Sill";
+    tag.textContent = `W-${w.mark} · ${sillNote}`;
+    tag.addEventListener("mouseenter", (ev) =>
+      showTooltip(ev, `Window ${w.mark} — ${w.label}`, `${w.size} (${w.family}) · Sill ${w.sillFt}' → Head ${w.headFt}' · ${w.facingLabel}`)
+    );
+    tag.addEventListener("mousemove", (ev) =>
+      showTooltip(ev, `Window ${w.mark} — ${w.label}`, `${w.size} (${w.family}) · Sill ${w.sillFt}' → Head ${w.headFt}' · ${w.facingLabel}`)
+    );
+    tag.addEventListener("mouseleave", hideTooltip);
+    tag.addEventListener("click", (e) => {
+      e.stopPropagation();
+      hideTooltip();
+      const midY = baseY + (w.sillFt + w.headFt) * 0.5;
+      if (state.viewMode === "interior") {
+        const standX = w.cx - (w.nx || 0) * 5.2;
+        const standZ = w.cz - (w.nz || 0) * 5.2;
+        const standPos = [standX, baseY + 5.25, standZ];
+        flyCamera(standPos, makeWalkTargetFromLook(standPos, [w.cx, midY, w.cz]), 650);
+      } else {
+        applyCutawayMode(w.floor === "second" ? "second" : "first");
+        flyCamera([w.cx + 14, baseY + 17, w.cz - 14], [w.cx, midY, w.cz], 700);
+      }
+    });
+    hotspotLayer.appendChild(tag);
+    winTags.push({
+      el: tag,
+      win: w,
+      floor: w.floor,
+      pos: new THREE.Vector3(w.cx, baseY + (w.sillFt + w.headFt) * 0.5, w.cz),
+    });
+  }
+}
+
+// ==========================================================================
+// 9. Click-on-Floor to Walk + WASD / Arrow Walk + Scroll Step
+// ==========================================================================
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+let downXY = null;
+
+function raycastFloor(clientX, clientY) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+  pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+  const hits = raycaster.intersectObjects(model.floorTargetMeshes, false);
+  for (const h of hits) {
+    if (h.face && h.face.normal.y > 0.7) {
+      return h;
+    }
+  }
+  return null;
+}
+
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (state.viewMode !== "interior") {
+    walkReticle.visible = false;
+    return;
+  }
+  const hit = raycastFloor(e.clientX, e.clientY);
+  if (hit) {
+    walkReticle.visible = true;
+    walkReticle.position.set(hit.point.x, hit.object.userData.floorLevel + 0.06, hit.point.z);
+  } else {
+    walkReticle.visible = false;
+  }
+});
+
+renderer.domElement.addEventListener("pointerdown", (e) => {
+  downXY = { x: e.clientX, y: e.clientY, button: e.button };
+  camAnim = null;
+});
+
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (!downXY || downXY.button !== 0) return;
+  const moved = Math.hypot(e.clientX - downXY.x, e.clientY - downXY.y);
+  downXY = null;
+  if (moved > 5) return; // Was a drag-orbit/look, not a click
+
+  if (state.viewMode === "interior") {
+    const hit = raycastFloor(e.clientX, e.clientY);
+    if (!hit) return;
+    const floorY = hit.object.userData.floorLevel;
+    const destEye = [hit.point.x, floorY + 5.25, hit.point.z];
+
+    // Keep current horizontal gaze direction so walking forward feels completely natural
+    const gaze = new THREE.Vector3();
+    camera.getWorldDirection(gaze);
+    const lookPt = [destEye[0] + gaze.x * 4.0, destEye[1] + gaze.y * 2.0, destEye[2] + gaze.z * 4.0];
+    flyCamera(destEye, makeWalkTargetFromLook(destEye, lookPt), 520);
+
+    // Update active room banner to nearest room on that floor!
+    const floorKey = hit.object.userData.floorKey;
+    let bestRm = null;
+    let bestDist = Infinity;
+    for (const r of allRooms) {
+      if (r.floor !== floorKey || r.id === "pool-courtyard") continue;
+      const d = Math.hypot(r.wx - hit.point.x, r.wz - hit.point.z);
+      if (d < bestDist) {
+        bestDist = d;
+        bestRm = r;
+      }
+    }
+    if (bestRm) syncRoomSelectionUI(bestRm.id);
+  }
+});
+
+renderer.domElement.addEventListener(
+  "wheel",
+  (e) => {
+    if (state.viewMode !== "interior") return;
+    e.preventDefault();
+    camAnim = null;
+    const fwd = new THREE.Vector3();
+    camera.getWorldDirection(fwd);
+    fwd.y = 0;
+    if (fwd.lengthSq() < 1e-5) return;
+    fwd.normalize();
+    const step = (e.deltaY < 0 ? 1 : -1) * 1.65;
+    camera.position.addScaledVector(fwd, step);
+    controls.target.addScaledVector(fwd, step);
+  },
+  { passive: false }
+);
+
+const keysDown = new Set();
 window.addEventListener("keydown", (e) => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   const k = e.key.toLowerCase();
-  if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)) {
+  if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e"].includes(k)) {
     keysDown.add(k);
     camAnim = null;
   }
-  if (k === "escape") {
-    document.getElementById("lightbox").classList.remove("open");
-  }
-  if (k === "[") selectStop((state.stopIndex - 1 + stops.length) % stops.length);
-  if (k === "]") selectStop((state.stopIndex + 1) % stops.length);
-  if (k === "r") setViewMode("exterior");
-  if (e.key >= "1" && e.key <= "9") selectStop(parseInt(e.key, 10) - 1);
-  if (e.key === "0") selectStop(9);
+  if (k === "escape") document.getElementById("lightbox").classList.remove("open");
+  if (k === "[") stepRelativeRoom(-1);
+  if (k === "]") stepRelativeRoom(1);
+  if (k === "g") setViewMode(state.viewMode === "interior" ? "dollhouse" : "interior");
+  if (k === "r") setViewMode("dollhouse");
 });
 
 window.addEventListener("keyup", (e) => {
@@ -416,7 +656,7 @@ window.addEventListener("keyup", (e) => {
 
 function stepKeyboardWalk(dt) {
   if (keysDown.size === 0) return;
-  const speed = (state.viewMode === "interior" ? 14.0 : 28.0) * dt;
+  const speed = (state.viewMode === "interior" ? 13.5 : 28.0) * dt;
   const fwd = new THREE.Vector3();
   camera.getWorldDirection(fwd);
   fwd.y = 0;
@@ -429,6 +669,8 @@ function stepKeyboardWalk(dt) {
   if (keysDown.has("s") || keysDown.has("arrowdown")) move.sub(fwd);
   if (keysDown.has("d") || keysDown.has("arrowright")) move.add(right);
   if (keysDown.has("a") || keysDown.has("arrowleft")) move.sub(right);
+  if (keysDown.has("e")) move.y += 0.65;
+  if (keysDown.has("q")) move.y -= 0.65;
 
   if (move.lengthSq() > 0) {
     move.normalize().multiplyScalar(speed);
@@ -437,8 +679,18 @@ function stepKeyboardWalk(dt) {
   }
 }
 
+function stepRelativeRoom(delta) {
+  const idx = allRooms.findIndex((r) => r.id === state.roomId);
+  const next = allRooms[(idx + delta + allRooms.length) % allRooms.length];
+  if (state.viewMode === "interior") {
+    stepInsideRoom(next.id);
+  } else {
+    focusRoomInFloorplan(next.id);
+  }
+}
+
 // ==========================================================================
-// 9. Bind UI Controls & Lightbox
+// 10. Bind UI Controls
 // ==========================================================================
 function bindUI() {
   document.querySelectorAll("[data-mode]").forEach((btn) => {
@@ -447,50 +699,86 @@ function bindUI() {
 
   document.querySelectorAll("[data-cutaway]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      applyCutawayMode(btn.dataset.cutaway);
-      if (btn.dataset.cutaway === "exploded" && camera.position.y < 24) {
-        flyCamera([58, 42, -62], [2, 14, -14], 950);
-      } else if ((btn.dataset.cutaway === "first" || btn.dataset.cutaway === "second") && state.viewMode === "interior") {
-        // Pull camera up to aerial dollhouse angle so cutaway interior is clearly visible
+      const cut = btn.dataset.cutaway;
+      if (state.viewMode === "interior" && (cut === "first" || cut === "second" || cut === "exploded")) {
         state.viewMode = "dollhouse";
         document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b.dataset.mode === "dollhouse"));
-        camera.fov = 44;
-        camera.updateProjectionMatrix();
-        flyCamera([38, 42, -48], [2, btn.dataset.cutaway === "second" ? 14 : 4, -22], 950);
+        configureControlsForMode("dollhouse");
+      }
+      applyCutawayMode(cut);
+      if (cut === "second") {
+        state.dirFloor = "second";
+        document.querySelectorAll("[data-dir-floor]").forEach((t) => t.classList.toggle("active", t.dataset.dirFloor === "second"));
+        renderDirectoryList();
+        flyCamera([34, 44, -20], [0.5, 12.0, -18.5], 850);
+      } else if (cut === "first") {
+        state.dirFloor = "first";
+        document.querySelectorAll("[data-dir-floor]").forEach((t) => t.classList.toggle("active", t.dataset.dirFloor === "first"));
+        renderDirectoryList();
+        flyCamera([44, 46, -12], [1.0, 2.0, -14.0], 850);
+      } else if (cut === "exploded") {
+        flyCamera([62, 46, -54], [1.0, 14.0, -12.0], 900);
+      } else if (cut === "full" && state.viewMode !== "interior") {
+        flyCamera([52, 28, -88], [2, 9, -18], 900);
       }
     });
   });
 
-  const sunSlider = document.getElementById("sun-slider");
-  sunSlider.addEventListener("input", (e) => {
-    document.querySelectorAll("[data-sun]").forEach((b) => b.classList.remove("active"));
+  document.querySelectorAll("[data-dir-floor]").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      state.dirFloor = tab.dataset.dirFloor;
+      document.querySelectorAll("[data-dir-floor]").forEach((t) => t.classList.toggle("active", t === tab));
+      renderDirectoryList();
+      if (state.viewMode === "dollhouse") {
+        const wantCut = state.dirFloor === "second" ? "second" : "first";
+        if (state.cutaway !== wantCut) {
+          applyCutawayMode(wantCut);
+          if (state.dirFloor === "adu") {
+            flyCamera([36, 36, 34], [-2.5, 0, 56], 850);
+          } else if (wantCut === "second") {
+            flyCamera([34, 44, -20], [0.5, 12.0, -18.5], 850);
+          } else {
+            flyCamera([44, 46, -12], [1.0, 2.0, -14.0], 850);
+          }
+        } else if (state.dirFloor === "adu") {
+          flyCamera([36, 36, 34], [-2.5, 0, 56], 850);
+        }
+      }
+    });
+  });
+
+  document.getElementById("btn-step-inside").addEventListener("click", () => {
+    stepInsideRoom(state.roomId);
+  });
+
+  document.getElementById("btn-walk-toggle").addEventListener("click", () => {
+    setViewMode(state.viewMode === "interior" ? "dollhouse" : "interior");
+  });
+
+  const wallSlider = document.getElementById("wall-slider");
+  wallSlider.addEventListener("input", (e) => {
+    setWallPercent(parseInt(e.target.value, 10));
+  });
+  document.querySelectorAll("[data-wall]").forEach((btn) => {
+    btn.addEventListener("click", () => setWallPercent(parseInt(btn.dataset.wall, 10)));
+  });
+
+  document.getElementById("toggle-rooms").addEventListener("change", (e) => {
+    state.showRooms = e.target.checked;
+  });
+  document.getElementById("toggle-doors").addEventListener("change", (e) => {
+    state.showDoors = e.target.checked;
+  });
+  document.getElementById("toggle-windows").addEventListener("change", (e) => {
+    state.showWindows = e.target.checked;
+  });
+  document.getElementById("toggle-blueprint").addEventListener("change", (e) => {
+    state.showBlueprint = e.target.checked;
+    model.setBlueprintFloorVisible(state.showBlueprint);
+  });
+
+  document.getElementById("sun-slider").addEventListener("input", (e) => {
     updateSunAndSky(parseFloat(e.target.value));
-  });
-
-  document.querySelectorAll("[data-sun]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll("[data-sun]").forEach((b) => b.classList.toggle("active", b === btn));
-      const h = parseFloat(btn.dataset.sun);
-      sunSlider.value = String(h);
-      updateSunAndSky(h);
-    });
-  });
-
-  document.getElementById("toggle-trees").addEventListener("change", (e) => {
-    state.showTrees = e.target.checked;
-    model.foliageGroup.visible = state.showTrees;
-  });
-
-  document.getElementById("toggle-pins").addEventListener("change", (e) => {
-    state.showPins = e.target.checked;
-    hotspotLayer.style.display = state.showPins ? "block" : "none";
-  });
-
-  document.getElementById("toggle-dark-band")?.addEventListener("change", (e) => {
-    const useMat = e.target.checked ? model.mats.bnbBlack : model.mats.bnbEcru;
-    model.upstairsBandMeshes.forEach((m) => {
-      m.material = useMat;
-    });
   });
 
   document.getElementById("btn-toggle-inspector").addEventListener("click", (e) => {
@@ -499,40 +787,39 @@ function bindUI() {
     e.currentTarget.classList.toggle("active", !drawer.classList.contains("collapsed"));
   });
 
-  document.getElementById("btn-prev-stop").addEventListener("click", () => {
-    selectStop((state.stopIndex - 1 + stops.length) % stops.length);
-  });
-  document.getElementById("btn-next-stop").addEventListener("click", () => {
-    selectStop((state.stopIndex + 1) % stops.length);
-  });
+  document.getElementById("btn-prev-room").addEventListener("click", () => stepRelativeRoom(-1));
+  document.getElementById("btn-next-room").addEventListener("click", () => stepRelativeRoom(1));
 
   document.getElementById("btn-zoom-in").addEventListener("click", () => {
-    const dir = new THREE.Vector3().subVectors(controls.target, camera.position).multiplyScalar(0.22);
-    camera.position.add(dir);
+    if (state.viewMode === "interior") {
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0;
+      fwd.normalize();
+      camera.position.addScaledVector(fwd, 2.5);
+      controls.target.addScaledVector(fwd, 2.5);
+    } else {
+      const dir = new THREE.Vector3().subVectors(controls.target, camera.position).multiplyScalar(0.22);
+      camera.position.add(dir);
+    }
   });
+
   document.getElementById("btn-zoom-out").addEventListener("click", () => {
-    const dir = new THREE.Vector3().subVectors(camera.position, controls.target).multiplyScalar(0.26);
-    camera.position.add(dir);
-  });
-  document.getElementById("btn-reset-cam").addEventListener("click", () => setViewMode("exterior"));
-
-  const autoBtn = document.getElementById("btn-autotour");
-  autoBtn.addEventListener("click", () => {
-    state.autoTour = !state.autoTour;
-    autoBtn.classList.toggle("active", state.autoTour);
-  });
-
-  // Minimap click-to-jump
-  document.getElementById("minimap-svg").addEventListener("click", (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const sx = ((e.clientX - rect.left) / rect.width) * 224;
-    const sy = ((e.clientY - rect.top) / rect.height) * 128;
-    const wz = 68 - ((sx - 18) / 188) * 130;
-    const wx = ((sy - 18) / 90) * 48 - 22;
-    flyCamera([wx + 26, 26, wz - 26], [wx, 5, wz], 850);
+    if (state.viewMode === "interior") {
+      const fwd = new THREE.Vector3();
+      camera.getWorldDirection(fwd);
+      fwd.y = 0;
+      fwd.normalize();
+      camera.position.addScaledVector(fwd, -2.5);
+      controls.target.addScaledVector(fwd, -2.5);
+    } else {
+      const dir = new THREE.Vector3().subVectors(camera.position, controls.target).multiplyScalar(0.26);
+      camera.position.add(dir);
+    }
   });
 
-  // Lightbox for full-screen Architectural Concept Plate inspection
+  document.getElementById("btn-reset-cam").addEventListener("click", () => setViewMode("dollhouse"));
+
   const lightbox = document.getElementById("lightbox");
   document.getElementById("inspector-hero").addEventListener("click", () => {
     document.getElementById("lightbox-img").src = document.getElementById("inspector-img").src;
@@ -540,14 +827,6 @@ function bindUI() {
     lightbox.classList.add("open");
   });
   lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
-
-  renderer.domElement.addEventListener("pointerdown", () => {
-    camAnim = null;
-    if (state.autoTour) {
-      state.autoTour = false;
-      autoBtn.classList.remove("active");
-    }
-  });
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
@@ -557,12 +836,62 @@ function bindUI() {
 }
 
 // ==========================================================================
-// 10. Main 60fps Render, Water Shimmer, Pin Projection & Minimap Radar Loop
+// 11. Main 60fps Render & Smart Callout Tag Projection Loop
 // ==========================================================================
 const clock = new THREE.Clock();
 const projVec = new THREE.Vector3();
-const camDir2D = new THREE.Vector3();
-let autoTourTimer = 0;
+
+function isFloorTagActive(itemFloor) {
+  if (state.viewMode === "interior") {
+    // Show tags on current eye-height floor!
+    const camY = camera.position.y;
+    const activeWalkFloor = camY > 11.2 ? "second" : camera.position.z > 42 ? "adu" : "first";
+    if (activeWalkFloor === "first") return itemFloor === "first";
+    return itemFloor === activeWalkFloor;
+  }
+  if (state.cutaway === "second") return itemFloor === "second";
+  if (state.cutaway === "first") return itemFloor === "first" || itemFloor === "adu";
+  return true; // exploded or full
+}
+
+function projectTagList(list, enabled, maxWalkDist) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const isWalk = state.viewMode === "interior";
+  const isClosedExt = state.viewMode === "exterior" && state.cutaway === "full";
+
+  for (const item of list) {
+    if (!enabled || !isFloorTagActive(item.floor)) {
+      item.el.style.display = "none";
+      continue;
+    }
+    if (isClosedExt && item.room && item.room.id !== "pool-courtyard" && item.room.id !== "entry") {
+      item.el.style.display = "none";
+      continue;
+    }
+
+    projVec.copy(item.pos);
+    if (item.floor === "second") projVec.y += model.secondFloorGroup.position.y;
+
+    if (isWalk) {
+      const d = camera.position.distanceTo(projVec);
+      if (d > maxWalkDist || d < 0.8) {
+        item.el.style.display = "none";
+        continue;
+      }
+    }
+
+    projVec.project(camera);
+    const onScreen = projVec.z < 1.0 && projVec.x >= -0.98 && projVec.x <= 0.98 && projVec.y >= -0.94 && projVec.y <= 0.94;
+    if (!onScreen) {
+      item.el.style.display = "none";
+    } else {
+      item.el.style.display = "inline-flex";
+      item.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+      item.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+    }
+  }
+}
 
 function animate() {
   requestAnimationFrame(animate);
@@ -577,27 +906,16 @@ function animate() {
     if (p >= 1) camAnim = null;
   }
 
-  if (state.autoTour) {
-    autoTourTimer += dt;
-    if (autoTourTimer > 5.2) {
-      autoTourTimer = 0;
-      selectStop((state.stopIndex + 1) % stops.length);
-    }
-  } else {
-    autoTourTimer = 0;
-  }
-
   stepKeyboardWalk(dt);
   controls.update();
 
   camBounceLight.position.copy(camera.position);
-  camBounceLight.intensity = state.viewMode === "interior" ? 1.15 : 0.0;
+  camBounceLight.intensity = state.viewMode === "interior" ? 1.35 : 0.0;
 
-  model.roofGroup.position.y += (roofTargetY - model.roofGroup.position.y) * 0.12;
-  model.secondFloorGroup.position.y += (secondTargetY - model.secondFloorGroup.position.y) * 0.12;
+  model.roofGroup.position.y += (roofTargetY - model.roofGroup.position.y) * 0.14;
+  model.secondFloorGroup.position.y += (secondTargetY - model.secondFloorGroup.position.y) * 0.14;
   model.secondInteriorGroup.position.y = model.secondFloorGroup.position.y;
 
-  // Zero-CPU-upload water ripple via bumpMap UV drift
   if (model.mats.poolWater.bumpMap) {
     model.mats.poolWater.bumpMap.offset.x = (now * 0.00008) % 1;
     model.mats.poolWater.bumpMap.offset.y = (now * 0.00005) % 1;
@@ -605,61 +923,52 @@ function animate() {
 
   renderer.render(scene, camera);
 
-  // Project 3D Hotspot Pins cleanly
-  if (state.showPins) {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const exteriorClosed = state.viewMode === "exterior" && state.cutaway === "full";
-    const activeCut = stops[state.stopIndex]?.cutaway;
-    for (const p of pinElements) {
-      if (exteriorClosed && p.stop.mode === "interior" && p.stop.id !== "entry-stair") {
-        p.el.style.display = "none";
-        continue;
-      }
-      if (state.viewMode === "interior" && p.stop.mode === "interior" && p.stop.cutaway !== activeCut) {
-        p.el.style.display = "none";
-        continue;
-      }
-      projVec.copy(p.pos);
-      if (p.stop.cutaway === "second") projVec.y += model.secondFloorGroup.position.y;
-      projVec.project(camera);
-      const visible = projVec.z < 1.0 && projVec.x >= -1.05 && projVec.x <= 1.05 && projVec.y >= -1.05 && projVec.y <= 1.05;
-      if (!visible) {
-        p.el.style.display = "none";
-      } else {
-        p.el.style.display = "inline-flex";
-        p.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
-        p.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
-      }
-    }
-  }
+  projectTagList(roomTags, state.showRooms, 14.0);
+  projectTagList(doorTags, state.showDoors, 14.5);
+  projectTagList(winTags, state.showWindows, 19.0);
+}
 
-  const camDot = document.getElementById("minimap-cam-dot");
-  const camWedge = document.getElementById("minimap-cam-wedge");
-  if (camDot && camWedge) {
-    const cx = mapZtoMiniX(camera.position.z);
-    const cy = mapXtoMiniY(camera.position.x);
-    const clampedX = Math.max(6, Math.min(218, cx));
-    const clampedY = Math.max(6, Math.min(122, cy));
-    camDot.setAttribute("cx", clampedX.toFixed(1));
-    camDot.setAttribute("cy", clampedY.toFixed(1));
+// Initialize Complete 3D Floorplan Experience (with URL Deep-Link Support: ?room=laundry&walk=1&floor=first&wall=50)
+init3DCalloutTags();
+renderDirectoryList();
+bindUI();
+updateSunAndSky(state.sunHour);
 
-    camera.getWorldDirection(camDir2D);
-    const dx = (-camDir2D.z / 130) * 188;
-    const dy = (camDir2D.x / 48) * 90;
-    const ang = Math.atan2(dy, dx);
-    const r = 18;
-    const a1 = ang - 0.42, a2 = ang + 0.42;
-    camWedge.setAttribute(
-      "points",
-      `${clampedX.toFixed(1)},${clampedY.toFixed(1)} ${(clampedX + Math.cos(a1) * r).toFixed(1)},${(clampedY + Math.sin(a1) * r).toFixed(1)} ${(clampedX + Math.cos(a2) * r).toFixed(1)},${(clampedY + Math.sin(a2) * r).toFixed(1)}`
-    );
+const urlParams = new URLSearchParams(window.location.search);
+const initRoom = urlParams.get("room") || "laundry";
+const initWalk = urlParams.get("walk") === "1";
+const initFloor = urlParams.get("floor");
+const initWall = urlParams.get("wall");
+
+if (initWalk) {
+  stepInsideRoom(initRoom);
+  camAnim = null;
+  const rm = allRooms.find((r) => r.id === initRoom) || allRooms[0];
+  camera.position.set(...rm.eyePos);
+  controls.target.set(...makeWalkTargetFromLook(rm.eyePos, rm.eyeLook));
+} else if (initFloor === "first") {
+  setWallPercent(initWall ? parseInt(initWall, 10) : 50);
+  applyCutawayMode("first");
+  state.dirFloor = "first";
+  document.querySelectorAll("[data-dir-floor]").forEach((t) => t.classList.toggle("active", t.dataset.dirFloor === "first"));
+  renderDirectoryList();
+  configureControlsForMode("dollhouse");
+  syncRoomSelectionUI(initRoom !== "laundry" ? initRoom : "living");
+  camera.position.set(36, 56, -12);
+  controls.target.set(1.0, 1.5, -15.0);
+} else {
+  setWallPercent(initWall ? parseInt(initWall, 10) : 50);
+  applyCutawayMode(initFloor || "second");
+  configureControlsForMode("dollhouse");
+  syncRoomSelectionUI(initRoom);
+  if (urlParams.has("room")) {
+    focusRoomInFloorplan(initRoom);
+    camAnim = null;
+  } else {
+    flyCamera([24, 58, -19], [0.0, 12.0, -19.5], 700);
   }
 }
 
-initTourUI();
-bindUI();
-updateSunAndSky(state.sunHour);
-renderInspector(stops[0]);
-flyCamera(stops[0].camPos, stops[0].camTarget, 1100);
+window.__APP_3D__ = { state, setViewMode, applyCutawayMode, setWallPercent, focusRoomInFloorplan, stepInsideRoom };
+
 animate();
