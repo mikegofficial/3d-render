@@ -3,7 +3,7 @@
    ========================================================================== */
 import * as THREE from "./vendor/three.module.min.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { buildPropertyScene } from "./scene-builder.js?v=3";
+import { buildPropertyScene } from "./scene-builder.js?v=4";
 
 const plan = window.PLAN_3D_DATA;
 const designNotes = window.ROOM_DESIGN_NOTES || {};
@@ -108,6 +108,7 @@ const state = {
   roomId: "laundry",
   wallPercent: 100,
   sunHour: 11.0,
+  showFurniture: true,
   showRooms: true,
   showDoors: true,
   showWindows: true,
@@ -647,6 +648,7 @@ window.addEventListener("keydown", (e) => {
   if (k === "[") stepRelativeRoom(-1);
   if (k === "]") stepRelativeRoom(1);
   if (k === "g") setViewMode(state.viewMode === "interior" ? "dollhouse" : "interior");
+  if (k === "f") setFurnitureVisible(!state.showFurniture);
   if (k === "r") setViewMode("dollhouse");
 });
 
@@ -763,6 +765,9 @@ function bindUI() {
     btn.addEventListener("click", () => setWallPercent(parseInt(btn.dataset.wall, 10)));
   });
 
+  document.getElementById("toggle-furniture")?.addEventListener("change", (e) => {
+    setFurnitureVisible(e.target.checked);
+  });
   document.getElementById("toggle-rooms").addEventListener("change", (e) => {
     state.showRooms = e.target.checked;
   });
@@ -835,15 +840,24 @@ function bindUI() {
   });
 }
 
+function setFurnitureVisible(vis) {
+  state.showFurniture = vis;
+  model.setFurnitureVisible(vis);
+  renderer.shadowMap.needsUpdate = true;
+  const cb = document.getElementById("toggle-furniture");
+  if (cb) cb.checked = vis;
+}
+
 // ==========================================================================
-// 11. Main 60fps Render & Smart Callout Tag Projection Loop
+// 11. Main 60fps Render & Wall-Occluded Callout Tag Projection Loop
 // ==========================================================================
 const clock = new THREE.Clock();
 const projVec = new THREE.Vector3();
+const occRay = new THREE.Raycaster();
+const occDir = new THREE.Vector3();
 
 function isFloorTagActive(itemFloor) {
   if (state.viewMode === "interior") {
-    // Show tags on current eye-height floor!
     const camY = camera.position.y;
     const activeWalkFloor = camY > 11.2 ? "second" : camera.position.z > 42 ? "adu" : "first";
     if (activeWalkFloor === "first") return itemFloor === "first";
@@ -851,7 +865,7 @@ function isFloorTagActive(itemFloor) {
   }
   if (state.cutaway === "second") return itemFloor === "second";
   if (state.cutaway === "first") return itemFloor === "first" || itemFloor === "adu";
-  return true; // exploded or full
+  return true;
 }
 
 function projectTagList(list, enabled, maxWalkDist) {
@@ -876,6 +890,15 @@ function projectTagList(list, enabled, maxWalkDist) {
     if (isWalk) {
       const d = camera.position.distanceTo(projVec);
       if (d > maxWalkDist || d < 0.8) {
+        item.el.style.display = "none";
+        continue;
+      }
+      // Line-of-sight wall occlusion test: hide tags behind solid walls!
+      occDir.subVectors(projVec, camera.position).normalize();
+      occRay.set(camera.position, occDir);
+      occRay.far = Math.max(0.1, d - 0.9);
+      const wallHits = occRay.intersectObjects(model.wallMeshes, false);
+      if (wallHits.length > 0) {
         item.el.style.display = "none";
         continue;
       }
@@ -923,12 +946,12 @@ function animate() {
 
   renderer.render(scene, camera);
 
-  projectTagList(roomTags, state.showRooms, 14.0);
-  projectTagList(doorTags, state.showDoors, 14.5);
-  projectTagList(winTags, state.showWindows, 19.0);
+  projectTagList(roomTags, state.showRooms, 16.0);
+  projectTagList(doorTags, state.showDoors, 16.0);
+  projectTagList(winTags, state.showWindows, 22.0);
 }
 
-// Initialize Complete 3D Floorplan Experience (with URL Deep-Link Support: ?room=laundry&walk=1&floor=first&wall=50)
+// Initialize Complete 3D Floorplan Experience (with URL Deep-Link Support)
 init3DCalloutTags();
 renderDirectoryList();
 bindUI();
@@ -939,6 +962,9 @@ const initRoom = urlParams.get("room") || "laundry";
 const initWalk = urlParams.get("walk") === "1";
 const initFloor = urlParams.get("floor");
 const initWall = urlParams.get("wall");
+if (urlParams.get("furniture") === "0") {
+  setFurnitureVisible(false);
+}
 
 if (initWalk) {
   stepInsideRoom(initRoom);
@@ -969,6 +995,16 @@ if (initWalk) {
   }
 }
 
-window.__APP_3D__ = { state, setViewMode, applyCutawayMode, setWallPercent, focusRoomInFloorplan, stepInsideRoom };
+window.__APP_3D__ = {
+  state,
+  setViewMode,
+  applyCutawayMode,
+  setWallPercent,
+  setFurnitureVisible,
+  focusRoomInFloorplan,
+  stepInsideRoom,
+  camera,
+  controls,
+};
 
 animate();
