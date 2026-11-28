@@ -45,6 +45,9 @@ const fillLight = new THREE.DirectionalLight(0xeaf2ff, 0.72);
 fillLight.position.set(65, 48, -85); // Soft North-East sky bounce so North & Courtyard details read crisply
 scene.add(fillLight);
 
+const camBounceLight = new THREE.PointLight(0xfff4e4, 0.0, 26);
+scene.add(camBounceLight);
+
 const sunLight = new THREE.DirectionalLight(0xfff5e4, 2.35);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
@@ -289,22 +292,23 @@ function mapXtoMiniY(wx) {
 function renderInspector(st) {
   const heroImg = document.getElementById("inspector-img");
   const heroTag = document.getElementById("inspector-img-tag");
-  const isAduAlt = st.id === "primary-adu" && state.aduSubView;
+  const hasAlt = Boolean(st.altImage);
+  const showAlt = hasAlt && state.subView;
 
-  heroImg.src = isAduAlt ? "assets/adu-suite.jpg" : st.image;
-  heroImg.alt = st.title;
-  heroTag.textContent = isAduAlt ? "A5.2 · Rear ADU Living & Kitchenette" : st.imageTag;
+  heroImg.src = showAlt ? st.altImage : st.image;
+  heroImg.alt = showAlt ? st.altTitle : st.title;
+  heroTag.textContent = showAlt ? st.altImageTag : st.imageTag;
 
-  const subSwitch = st.id === "primary-adu"
+  const subSwitch = hasAlt
     ? `<div class="segmented-group" style="margin-bottom:12px;width:100%">
-         <button class="seg-btn ${!state.aduSubView ? "active" : ""}" style="flex:1;justify-content:center" id="sub-prim">Primary Spa Bath</button>
-         <button class="seg-btn ${state.aduSubView ? "active" : ""}" style="flex:1;justify-content:center" id="sub-adu">Rear ADU (607 SF)</button>
+         <button class="seg-btn ${!showAlt ? "active" : ""}" style="flex:1;justify-content:center" id="sub-main">${st.mainSubLabel}</button>
+         <button class="seg-btn ${showAlt ? "active" : ""}" style="flex:1;justify-content:center" id="sub-alt">${st.altSubLabel}</button>
        </div>`
     : "";
 
   document.getElementById("inspector-content").innerHTML = `
     <div class="stop-kicker">${st.kicker}</div>
-    <h2 class="stop-title">${isAduAlt ? "Detached Rear ADU Suite" : st.title}</h2>
+    <h2 class="stop-title">${showAlt ? st.altTitle : st.title}</h2>
     ${subSwitch}
     <p class="stop-summary">${st.summary}</p>
     <div class="dim-strip">
@@ -328,17 +332,18 @@ function renderInspector(st) {
     </ul>
   `;
 
-  if (st.id === "primary-adu") {
-    document.getElementById("sub-prim")?.addEventListener("click", () => {
-      state.aduSubView = false;
+  if (hasAlt) {
+    document.getElementById("sub-main")?.addEventListener("click", () => {
+      state.subView = false;
       renderInspector(st);
       flyCamera(st.camPos, st.camTarget, 900);
     });
-    document.getElementById("sub-adu")?.addEventListener("click", () => {
-      state.aduSubView = true;
+    document.getElementById("sub-alt")?.addEventListener("click", () => {
+      state.subView = true;
       renderInspector(st);
-      applyCutawayMode("full");
-      flyCamera([28, 8.5, 58], [-2, 4.0, 56], 1000);
+      if (st.altCamPos && st.altCamTarget) {
+        flyCamera(st.altCamPos, st.altCamTarget, 900);
+      }
     });
   }
 }
@@ -346,7 +351,7 @@ function renderInspector(st) {
 function selectStop(idx, updateModeUI = true) {
   if (idx < 0 || idx >= stops.length) return;
   state.stopIndex = idx;
-  state.aduSubView = false;
+  state.subView = false;
   const st = stops[idx];
 
   document.querySelectorAll(".stop-pill").forEach((el, i) => el.classList.toggle("active", i === idx));
@@ -367,10 +372,9 @@ function selectStop(idx, updateModeUI = true) {
   }
 
   if (st.mode === "interior") {
-    camera.fov = 58;
+    camera.fov = 66;
     camera.updateProjectionMatrix();
     controls.maxPolarAngle = Math.PI * 0.82;
-    // Keep full enclosure overhead when immersed inside at eye level!
     applyCutawayMode("full");
   } else {
     camera.fov = 45;
@@ -482,6 +486,13 @@ function bindUI() {
     hotspotLayer.style.display = state.showPins ? "block" : "none";
   });
 
+  document.getElementById("toggle-dark-band")?.addEventListener("change", (e) => {
+    const useMat = e.target.checked ? model.mats.bnbBlack : model.mats.bnbEcru;
+    model.upstairsBandMeshes.forEach((m) => {
+      m.material = useMat;
+    });
+  });
+
   document.getElementById("btn-toggle-inspector").addEventListener("click", (e) => {
     const drawer = document.getElementById("inspector-drawer");
     drawer.classList.toggle("collapsed");
@@ -579,6 +590,9 @@ function animate() {
   stepKeyboardWalk(dt);
   controls.update();
 
+  camBounceLight.position.copy(camera.position);
+  camBounceLight.intensity = state.viewMode === "interior" ? 1.15 : 0.0;
+
   model.roofGroup.position.y += (roofTargetY - model.roofGroup.position.y) * 0.12;
   model.secondFloorGroup.position.y += (secondTargetY - model.secondFloorGroup.position.y) * 0.12;
   model.secondInteriorGroup.position.y = model.secondFloorGroup.position.y;
@@ -591,13 +605,18 @@ function animate() {
 
   renderer.render(scene, camera);
 
-  // Project 3D Hotspot Pins cleanly (in Full-Roof Exterior mode, show exterior pins + Front Entry invite pin)
+  // Project 3D Hotspot Pins cleanly
   if (state.showPins) {
     const w = window.innerWidth;
     const h = window.innerHeight;
     const exteriorClosed = state.viewMode === "exterior" && state.cutaway === "full";
+    const activeCut = stops[state.stopIndex]?.cutaway;
     for (const p of pinElements) {
       if (exteriorClosed && p.stop.mode === "interior" && p.stop.id !== "entry-stair") {
+        p.el.style.display = "none";
+        continue;
+      }
+      if (state.viewMode === "interior" && p.stop.mode === "interior" && p.stop.cutaway !== activeCut) {
         p.el.style.display = "none";
         continue;
       }

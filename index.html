@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=1" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <!-- Full-Screen 3D WebGL Canvas -->
@@ -28,7 +28,7 @@
       </div>
       <div class="brand-copy">
         <h1>House 3D &amp; Interior Walkthrough</h1>
-        <span class="brand-sub">TRUE-SCALE 3D MASSING · 10-STOP INTERIOR &amp; MATERIAL TOUR</span>
+        <span class="brand-sub">TRUE-SCALE 3D MASSING · 12-STOP EXTERIOR &amp; INTERIOR TOUR</span>
       </div>
     </div>
 
@@ -79,6 +79,10 @@
         <span>Heritage Pecan Canopy</span>
         <input id="toggle-trees" type="checkbox" />
       </label>
+      <label class="toggle-line" for="toggle-dark-band">
+        <span>Dark 2nd-Fl B&amp;B Option</span>
+        <input id="toggle-dark-band" type="checkbox" />
+      </label>
     </section>
 
     <section class="glass-panel">
@@ -93,8 +97,8 @@
         <rect x="55" y="40" width="76" height="40" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="3 2" />
         <!-- Main Residence -->
         <path d="M132 40 H188 V20 H200 V102 H174 V82 H132 Z" fill="rgba(212,163,115,0.14)" stroke="rgba(212,163,115,0.55)" stroke-width="1.2" />
-        <!-- East Courtyard Pool -->
-        <rect x="148" y="86" width="24" height="14" rx="4" fill="rgba(36,155,144,0.45)" stroke="rgba(90,220,205,0.65)" stroke-width="1" />
+        <!-- D-Shaped East Courtyard Pool -->
+        <rect x="150" y="85" width="18" height="25" rx="9" fill="rgba(24,182,173,0.65)" stroke="rgba(130,248,238,0.85)" stroke-width="1.1" />
         <!-- Camera FOV Cone & Dot -->
         <polygon id="minimap-cam-wedge" points="180,60 195,54 195,66" fill="rgba(244,241,234,0.22)" />
         <g id="minimap-pins"></g>
@@ -120,9 +124,9 @@
   </aside>
 
   <!-- Subtle Navigation Hint Pill -->
-  <div class="nav-toast" aria-hidden="true">Left-drag Orbit · Right-drag Pan · Scroll Zoom · Keys 1–0 Jump Rooms · WASD Walk</div>
+  <div class="nav-toast" aria-hidden="true">Left-drag Orbit · Right-drag Pan · Scroll Zoom · Keys 1–0 / [ ] Tour · WASD Walk</div>
 
-  <!-- Bottom 10-Stop Guided Exterior & Interior Tour Dock -->
+  <!-- Bottom 12-Stop Guided Exterior & Interior Tour Dock -->
   <footer class="bottom-bar" role="toolbar" aria-label="Guided Property Walkthrough">
     <div class="cam-controls">
       <button id="btn-prev-stop" class="icon-btn" title="Previous Room ([)" aria-label="Previous stop">
@@ -157,7 +161,7 @@
     <div id="lightbox-caption" class="lightbox-caption"></div>
   </div>
 
-  <script src="tour-data.js?v=1"></script>
-  <script type="module" src="app.js?v=1"></script>
+  <script src="tour-data.js?v=2"></script>
+  <script type="module" src="app.js?v=2"></script>
 </body>
 </html>
