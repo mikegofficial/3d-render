@@ -640,11 +640,23 @@ const keysDown = new Set();
 window.addEventListener("keydown", (e) => {
   if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
   const k = e.key.toLowerCase();
+  const lb = document.getElementById("lightbox");
+  const gm = document.getElementById("gallery-modal");
+  if (lb && lb.classList.contains("open")) {
+    if (k === "escape") lb.classList.remove("open");
+    else if (k === "arrowleft") stepLightbox(-1);
+    else if (k === "arrowright") stepLightbox(1);
+    return;
+  }
+  if (gm && gm.classList.contains("open")) {
+    if (k === "escape") gm.classList.remove("open");
+    return;
+  }
   if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e"].includes(k)) {
     keysDown.add(k);
     camAnim = null;
   }
-  if (k === "escape") document.getElementById("lightbox").classList.remove("open");
+  if (k === "p") openGalleryModal();
   if (k === "[") stepRelativeRoom(-1);
   if (k === "]") stepRelativeRoom(1);
   if (k === "g") setViewMode(state.viewMode === "interior" ? "dollhouse" : "interior");
@@ -827,17 +839,123 @@ function bindUI() {
 
   const lightbox = document.getElementById("lightbox");
   document.getElementById("inspector-hero").addEventListener("click", () => {
-    document.getElementById("lightbox-img").src = document.getElementById("inspector-img").src;
-    document.getElementById("lightbox-caption").textContent = document.getElementById("inspector-img-tag").textContent;
-    lightbox.classList.add("open");
+    const src = document.getElementById("inspector-img").getAttribute("src");
+    const items = window.RENDER_GALLERY_ITEMS || [];
+    const idx = items.findIndex((it) => it.image === src);
+    if (idx >= 0) openLightboxAt(idx, items);
+    else {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox-caption").textContent = document.getElementById("inspector-img-tag").textContent;
+      lightbox.classList.add("open");
+    }
   });
-  lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+  lightbox.addEventListener("click", (e) => {
+    if (e.target === lightbox || e.target.id === "lightbox-close") lightbox.classList.remove("open");
+  });
+  document.getElementById("lightbox-prev")?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(-1); });
+  document.getElementById("lightbox-next")?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(1); });
+
+  const galleryModal = document.getElementById("gallery-modal");
+  document.getElementById("btn-open-gallery")?.addEventListener("click", () => openGalleryModal());
+  document.getElementById("btn-close-gallery")?.addEventListener("click", () => galleryModal.classList.remove("open"));
+  galleryModal?.addEventListener("click", (e) => {
+    if (e.target === galleryModal) galleryModal.classList.remove("open");
+  });
+  document.querySelectorAll("[data-gal-cat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      galleryCategory = btn.dataset.galCat;
+      document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b === btn));
+      renderGalleryGrid();
+    });
+  });
 
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
+}
+
+let galleryCategory = "all";
+let activeLightboxList = [];
+let activeLightboxIdx = 0;
+
+function getFilteredGalleryItems() {
+  const all = window.RENDER_GALLERY_ITEMS || [];
+  return galleryCategory === "all" ? all : all.filter((it) => it.category === galleryCategory);
+}
+
+function openLightboxAt(idx, list) {
+  activeLightboxList = list && list.length ? list : (window.RENDER_GALLERY_ITEMS || []);
+  if (!activeLightboxList.length) return;
+  activeLightboxIdx = ((idx % activeLightboxList.length) + activeLightboxList.length) % activeLightboxList.length;
+  const item = activeLightboxList[activeLightboxIdx];
+  document.getElementById("lightbox-img").src = item.image;
+  document.getElementById("lightbox-caption").textContent = `${item.badge} · ${item.title} — ${item.subtitle}`;
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function stepLightbox(delta) {
+  if (!activeLightboxList.length) activeLightboxList = window.RENDER_GALLERY_ITEMS || [];
+  if (!activeLightboxList.length) return;
+  openLightboxAt(activeLightboxIdx + delta, activeLightboxList);
+}
+
+function renderGalleryGrid() {
+  const grid = document.getElementById("gallery-grid");
+  if (!grid) return;
+  const list = getFilteredGalleryItems();
+  grid.innerHTML = list
+    .map((item, idx) => {
+      const actionHtml = item.roomId
+        ? `<button type="button" class="gal-btn gal-btn-primary" data-jump-room="${item.roomId}">View in 3D →</button>`
+        : item.elevUrl
+        ? `<a class="gal-btn gal-btn-primary" href="${item.elevUrl}" target="_blank" rel="noopener">Compare CAD ↗</a>`
+        : "";
+      return `
+        <article class="gal-card">
+          <div class="gal-thumb-wrap" data-lb-idx="${idx}">
+            <img src="${item.image}?v=5" alt="${item.title}" loading="lazy" />
+            <span class="gal-badge">${item.badge}</span>
+          </div>
+          <div class="gal-body">
+            <div class="gal-card-title">${item.title}</div>
+            <div class="gal-card-sub">${item.subtitle}</div>
+            <div class="gal-actions">
+              <button type="button" class="gal-btn" data-lb-idx="${idx}">Full Screen ⤢</button>
+              ${actionHtml}
+            </div>
+          </div>
+        </article>`;
+    })
+    .join("");
+
+  grid.querySelectorAll("[data-lb-idx]").forEach((el) => {
+    el.addEventListener("click", () => openLightboxAt(parseInt(el.dataset.lbIdx, 10), list));
+  });
+  grid.querySelectorAll("[data-jump-room]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const rid = btn.dataset.jumpRoom;
+      document.getElementById("gallery-modal").classList.remove("open");
+      if (rid === "pool-courtyard") {
+        setViewMode("exterior");
+      } else {
+        stepInsideRoom(rid);
+        const drawer = document.getElementById("inspector-drawer");
+        drawer.classList.remove("collapsed");
+        document.getElementById("btn-toggle-inspector").classList.add("active");
+      }
+    });
+  });
+}
+
+function openGalleryModal(cat) {
+  if (cat) {
+    galleryCategory = cat;
+    document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b.dataset.galCat === cat));
+  }
+  renderGalleryGrid();
+  document.getElementById("gallery-modal")?.classList.add("open");
 }
 
 function setFurnitureVisible(vis) {
@@ -964,6 +1082,9 @@ const initFloor = urlParams.get("floor");
 const initWall = urlParams.get("wall");
 if (urlParams.get("furniture") === "0") {
   setFurnitureVisible(false);
+}
+if (urlParams.get("gallery") === "1") {
+  openGalleryModal(urlParams.get("cat") || "all");
 }
 
 if (initWalk) {

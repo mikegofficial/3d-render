@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <!-- Full-Screen 3D WebGL Canvas -->
@@ -50,8 +50,9 @@
       <button id="cut-full" class="seg-btn" data-cutaway="full" title="Show Roofs &amp; Full Enclosure">Full Roof</button>
     </div>
 
-    <!-- Companion Viewers & Optional Specs Drawer -->
+    <!-- Companion Viewers & 2D Render Gallery -->
     <div class="topbar-right">
+      <button id="btn-open-gallery" class="ghost-btn gallery-cta-btn" title="Browse All 21 Photorealistic 2D Exterior &amp; Interior Renders (P)">2D Renders (21)</button>
       <a class="ghost-btn" href="https://mikegofficial.github.io/house-floorplan/" target="_blank" rel="noopener">2D Plan</a>
       <a class="ghost-btn" href="https://mikegofficial.github.io/house-exterior/" target="_blank" rel="noopener">2D Elevations</a>
       <button id="btn-toggle-inspector" class="ghost-btn" title="Toggle Room Schedule &amp; Optional Concept Render">Room Info</button>
@@ -168,14 +169,37 @@
     </div>
   </footer>
 
+  <!-- Full-Screen 21-Plate 2D Render Gallery Modal -->
+  <div id="gallery-modal" class="gallery-modal" role="dialog" aria-modal="true" aria-label="2D Architectural Render Gallery">
+    <div class="gallery-sheet">
+      <div class="gallery-head">
+        <div>
+          <span class="gallery-eyebrow">10.06.26 ARCHITECTURAL SET &amp; MATERIAL BOARDS</span>
+          <h2 class="gallery-title">2D Exterior &amp; Interior Renders</h2>
+        </div>
+        <div class="gallery-filters" role="tablist" aria-label="Filter 2D Renders">
+          <button class="gal-filter-btn active" data-gal-cat="all">All (21)</button>
+          <button class="gal-filter-btn" data-gal-cat="exterior">Exterior &amp; Pool (5)</button>
+          <button class="gal-filter-btn" data-gal-cat="second">2nd Floor (6)</button>
+          <button class="gal-filter-btn" data-gal-cat="first">1st Fl &amp; ADU (10)</button>
+        </div>
+        <button id="btn-close-gallery" class="gallery-close-btn" title="Close Gallery (Esc)" aria-label="Close gallery">✕</button>
+      </div>
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </div>
+  </div>
+
   <!-- Full-Screen Concept Render Lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-label="Expanded Architectural Render">
+    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" title="Previous Render (←)" aria-label="Previous render">‹</button>
     <img id="lightbox-img" src="assets/north-front.jpg" alt="Expanded architectural concept render" />
+    <button id="lightbox-next" class="lightbox-nav lightbox-next" title="Next Render (→)" aria-label="Next render">›</button>
+    <button id="lightbox-close" class="lightbox-close" title="Close (Esc)" aria-label="Close full-screen image">✕</button>
     <div id="lightbox-caption" class="lightbox-caption"></div>
   </div>
 
-  <script src="plan-3d-data.js?v=4"></script>
-  <script src="tour-data.js?v=4"></script>
-  <script type="module" src="app.js?v=4"></script>
+  <script src="plan-3d-data.js?v=5"></script>
+  <script src="tour-data.js?v=5"></script>
+  <script type="module" src="app.js?v=5"></script>
 </body>
 </html>

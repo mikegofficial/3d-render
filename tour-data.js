@@ -6,6 +6,8 @@ window.ROOM_DESIGN_NOTES = {
   "laundry": {
     kicker: "2ND FLOOR · LAUNDRY ROOM (A2.1 / DOOR 203)",
     title: "Upstairs Laundry & Utility Room",
+    image: "assets/laundry-room.jpg",
+    imageTag: "A5.2 · LG Washer/Dryer + Styler, Infiniti Black Counter & U.C. Hamper",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "3'-0\"×6'-8\"", lbl: "Door 203 + Transom" },
@@ -13,7 +15,7 @@ window.ROOM_DESIGN_NOTES = {
     ],
     summary: "Centrally positioned on the 2nd floor between Bath 2, Primary Bath, and the sunlit East gallery hallway — entered via 3'-0\" swing door 203 with overhead glass transom.",
     details: [
-      "West wall: Side-by-side front-load Washer (WASH) & Dryer (DRY) with continuous folding countertop and upper wall cabinets.",
+      "West wall: Side-by-side front-load Washer (WASH) & Dryer (DRY) with tall steam-care cabinet option, continuous leathered stone folding countertop, and upper wall cabinets.",
       "South wall: Built-in cabinetry with integrated pull-out Undercounter Laundry Hamper (UC LAUNDRY HAMPER).",
       "North-East corner: Recessed Water Heater closet/chase (W.H.), Wall-Mounted Ironing Board, and central Floor Drain (F.D.)."
     ]
@@ -21,6 +23,8 @@ window.ROOM_DESIGN_NOTES = {
   "primary-clst": {
     kicker: "2ND FLOOR · PRIMARY WALK-IN CLOSET (A2.1 / DOORS 206–208)",
     title: "Primary Walk-In Closet",
+    image: "assets/primary-closet.jpg",
+    imageTag: "A2.1 · Custom Dark Walnut Millwork & 9'×2' Operable Awning Clerestory O",
     dims: [
       { val: "18'-6\"×7'-10\"", lbl: "Walk-In Footprint" },
       { val: "9'-0\"×2'-0\"", lbl: "Clerestory Win O" },
@@ -28,7 +32,7 @@ window.ROOM_DESIGN_NOTES = {
     ],
     summary: "Full-length walk-in wardrobe along the South-West 2nd floor with triple pocket-door circulation: direct access from Primary Bath (Door 206) plus dual his-and-hers pocket doors (207 & 208) flanking the Primary Bedroom headboard wall.",
     details: [
-      "West wall: 9'-0\" × 2'-0\" operable awning clerestory window (Type O, 7'-0\" sill to 9'-0\" head) brings natural daylight above full-height hanging rods.",
+      "West wall: 9'-0\" × 2'-0\" operable awning clerestory window (Type O) brings natural daylight above custom hanging rods and drawers.",
       "Continuous perimeter shelving and hanging rods wrap the West, South, North, and East headboard partitions.",
       "9'-0\" flat ceiling height throughout."
     ]
@@ -36,6 +40,8 @@ window.ROOM_DESIGN_NOTES = {
   "primary-bdrm": {
     kicker: "2ND FLOOR · SOUTH SUITE (A2.1 / DOOR 209)",
     title: "Vaulted Primary Bedroom",
+    image: "assets/primary-bedroom.jpg",
+    imageTag: "A2.1 · Vaulted Ceiling, Curved SE Wallpaper Wall & Fluted Walnut Arch",
     dims: [
       { val: "Vaulted", lbl: "4:12 Shed Ceiling" },
       { val: "9'-0\"×6'-0\"", lbl: "South Slider N" },
@@ -252,6 +258,8 @@ window.ROOM_DESIGN_NOTES = {
   "mud-room": {
     kicker: "1ST FLOOR · MUD ROOM & KENNELS (A2.0 / DOORS 110–112)",
     title: "Mud Room, Pantry & Dog Kennel",
+    image: "assets/mud-room.jpg",
+    imageTag: "A5.1 · 12' Glass-Block Ribbon U, U.C. Dog Kennel & Built-In Feeding Niche",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "12'-0\"×2'-0\"", lbl: "Glass-Block Win U" },
@@ -259,8 +267,8 @@ window.ROOM_DESIGN_NOTES = {
     ],
     summary: "Hard-working utility hub linking Kitchen (Double Door 110 w/ transom), West side yard (Full-Lite Door 111 w/ transom), and 2-Car Garage (Door 112).",
     details: [
-      "West wall built-ins: Undercounter Dog Kennel (U.C. DOG KENNEL), Mops/Brooms closet, and Coats/Shoes storage.",
-      "East partition shared with Screened Patio features a 12'-0\" × 2'-0\" high glass-block transom (Type U, 8'-0\" sill) + secondary 30\" refrigerator."
+      "Built-ins: Matte Fenix & dark walnut pantry cabinetry, ventilated undercounter Dog Kennel, and recessed open-end feeding station with kibble drawer.",
+      "Partition shared with Screened Patio features a 12'-0\" × 2'-0\" wavy glass-block ribbon window (Type U) + secondary 30\" refrigerator."
     ]
   },
   "screened-patio": {
@@ -348,3 +356,201 @@ window.ROOM_DESIGN_NOTES = {
     ]
   }
 };
+
+/* Complete 21-Plate Photorealistic 2D Render Gallery (5 Exterior + 6 Upstairs + 10 1st Fl & ADU) */
+window.RENDER_GALLERY_ITEMS = [
+  // Exterior Orthographic Elevations & Courtyard (5)
+  {
+    id: "ext-north",
+    category: "exterior",
+    badge: "A3.0-1 · NORTH",
+    title: "North Front Orthographic Elevation",
+    subtitle: "Curved Iron Ore vertical brick entry, twin 10' glass-block slots V, black B&B channel & 4:12 shed overhang",
+    image: "assets/north-front.jpg",
+    elevUrl: "https://mikegofficial.github.io/house-exterior/?view=north&mode=compare"
+  },
+  {
+    id: "ext-east",
+    category: "exterior",
+    badge: "A3.0-2 · EAST",
+    title: "East Courtyard, Garage & ADU Elevation",
+    subtitle: "2nd-story matte black Board & Batten band, arched steel pool doors 108, curved dining bay D & ADU brick",
+    image: "assets/east-elevation.jpg",
+    elevUrl: "https://mikegofficial.github.io/house-exterior/?view=east&mode=compare"
+  },
+  {
+    id: "ext-south",
+    category: "exterior",
+    badge: "A3.1-3 · SOUTH",
+    title: "South ADU & Vaulted Primary Elevation",
+    subtitle: "ADU south slots B & 3-bay glazed door 301, curved brick corner, 9'×6' primary slider N & black B&B panel",
+    image: "assets/south-elevation.jpg",
+    elevUrl: "https://mikegofficial.github.io/house-exterior/?view=south&mode=compare"
+  },
+  {
+    id: "ext-west",
+    category: "exterior",
+    badge: "A3.1-4 · WEST",
+    title: "West Standing-Seam Roof, Carport & ADU",
+    subtitle: "4:12 standing-seam roof w/ Skylight T, clerestory awning O, open carport breezeway & ADU shed roof",
+    image: "assets/west-elevation.jpg",
+    elevUrl: "https://mikegofficial.github.io/house-exterior/?view=west&mode=compare"
+  },
+  {
+    id: "ext-courtyard",
+    category: "exterior",
+    badge: "A1.0 · COURTYARD",
+    title: "East Courtyard & Raised D-Pool",
+    subtitle: "Dragon-scale tiled raised D-shaped plunge pool, breeze-block screen & twin arched living room doors",
+    image: "assets/pool-courtyard.jpg",
+    roomId: "pool-courtyard"
+  },
+
+  // 2nd Floor Interior Concept Renders (6)
+  {
+    id: "int-primary-bed",
+    category: "second",
+    badge: "2ND FL · A2.1",
+    title: "Vaulted Primary Bedroom",
+    subtitle: "4:12 wood ceiling, gothic damask wallpaper on curved SE wall, fluted walnut arch & twin pocket doors 207/208",
+    image: "assets/primary-bedroom.jpg",
+    roomId: "primary-bdrm"
+  },
+  {
+    id: "int-primary-bath",
+    category: "second",
+    badge: "2ND FL · A5.2",
+    title: "Primary Bath Sanctuary (Bath 3)",
+    subtitle: "72\" black clawfoot tub under Skylight T, B&W star-and-cross mosaic floor & double walk-in shower",
+    image: "assets/primary-bath.jpg",
+    roomId: "bath-3"
+  },
+  {
+    id: "int-primary-closet",
+    category: "second",
+    badge: "2ND FL · A2.1",
+    title: "Primary Walk-In Closet",
+    subtitle: "18'-6\" dark stained walnut custom wardrobe under 9'×2' operable clerestory awning window O",
+    image: "assets/primary-closet.jpg",
+    roomId: "primary-clst"
+  },
+  {
+    id: "int-laundry",
+    category: "second",
+    badge: "2ND FL · A5.2",
+    title: "Upstairs Laundry & Utility Room",
+    subtitle: "Side-by-side graphite washer/dryer + steam closet, leathered Infiniti Black counter & pull-out hamper",
+    image: "assets/laundry-room.jpg",
+    roomId: "laundry"
+  },
+  {
+    id: "int-game-room",
+    category: "second",
+    badge: "2ND FL · A2.1",
+    title: "Upstairs Game Room",
+    subtitle: "9' perimeter LED cove, tambour reed wainscot, 3D sculpted wave wall & built-in dual workstation",
+    image: "assets/game-room.jpg",
+    roomId: "game-room"
+  },
+  {
+    id: "int-game-bath",
+    category: "second",
+    badge: "2ND FL · A5.2",
+    title: "Game Bath (Bath 2)",
+    subtitle: "Bijoux Black terrazzo 24\"×48\" slabs, glass-brick walk-in shower & clerestory window R",
+    image: "assets/game-bath.jpg",
+    roomId: "bath-2"
+  },
+
+  // 1st Floor & Detached ADU Interior Concept Renders (10)
+  {
+    id: "int-entry",
+    category: "first",
+    badge: "1ST FL · A5.2",
+    title: "Front Entry & Curved Stair",
+    subtitle: "Diagonal B&W checkerboard tile, curved stair wall w/ walnut rail & wide-fluted stained walnut arch",
+    image: "assets/entry-stair.jpg",
+    roomId: "entry"
+  },
+  {
+    id: "int-reading",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Reading Nook",
+    subtitle: "Moody gothic wallpaper, floor-to-ceiling collectibles shelving, twin 10' glass blocks V & linear hearth",
+    image: "assets/reading-nook.jpg",
+    roomId: "reading-nook"
+  },
+  {
+    id: "int-pool-bath",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Pool / Powder Bath",
+    subtitle: "Full-height Marigold metallic tile, floating stone vanity, pocket door 104 & courtyard pool door 105",
+    image: "assets/pool-bath.jpg",
+    roomId: "powder"
+  },
+  {
+    id: "int-office",
+    category: "first",
+    badge: "1ST FL · A2.0",
+    title: "Study / Downstairs Office",
+    subtitle: "Arched walnut door 101, floating corner workstation, 59\" live-edge shelves & moody rich wall palette",
+    image: "assets/office-study.jpg",
+    roomId: "office"
+  },
+  {
+    id: "int-office-bath",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Office Bath (Bath 1)",
+    subtitle: "3D sculpted black chevron shower tile, emerald porcelain floor & remnant Avocatus stone vanity",
+    image: "assets/office-bath.jpg",
+    roomId: "bath-1"
+  },
+  {
+    id: "int-living",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Living Room & Courtyard Arches",
+    subtitle: "12'×10' arched black steel French doors & sidelites (108), variegated wood slats & sunken lounge",
+    image: "assets/living-arches.jpg",
+    roomId: "living"
+  },
+  {
+    id: "int-kitchen",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Kitchen & Avocatus Quartzite Island",
+    subtitle: "10'-4\" Avocatus green quartzite island w/ tambour reed base, vertical black-stained walnut & dark bronze",
+    image: "assets/kitchen-avocatus.jpg",
+    roomId: "kitchen"
+  },
+  {
+    id: "int-dining",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Curved Dining Banquette",
+    subtitle: "Built-in Crypton curved bench beneath 4× curved windows D, Wenge table & 3× faceted pendants",
+    image: "assets/dining-banquette.jpg",
+    roomId: "dining"
+  },
+  {
+    id: "int-mud",
+    category: "first",
+    badge: "1ST FL · A5.1",
+    title: "Mud Room, Pantry & Dog Station",
+    subtitle: "12'×2' glass-block ribbon U, matte Fenix & walnut pantry, U.C. dog kennel & recessed bowl alcove",
+    image: "assets/mud-room.jpg",
+    roomId: "mud-room"
+  },
+  {
+    id: "int-adu",
+    category: "first",
+    badge: "DETACHED ADU · A5.2",
+    title: "Detached Rear ADU Living & Kitchenette",
+    subtitle: "Two-tone matte Fenix cabinetry, Black Diamond stone, stainless suite & twin 10' glass-block slots V",
+    image: "assets/adu-suite.jpg",
+    roomId: "adu-living"
+  }
+];
