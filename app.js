@@ -1196,6 +1196,14 @@ function closeLightbox() {
 }
 
 function setPinMode(on) {
+  const HC = window.HouseComments;
+  if (on && HC && HC.store.requirePasscode && !HC.store.unlocked) {
+    const drawer = document.getElementById("lb-comments-drawer");
+    drawer?.classList.remove("collapsed");
+    document.getElementById("lb-comments-toggle")?.classList.add("active");
+    document.getElementById("lb-passcode-input")?.focus();
+    return;
+  }
   pinMode = Boolean(on);
   document.getElementById("lb-pin-mode-btn")?.classList.toggle("active", pinMode);
   document.getElementById("lb-pin-banner")?.classList.toggle("visible", pinMode);
@@ -1325,10 +1333,14 @@ function renderLightboxComments() {
   syncAuthorUI();
 
   const badge = document.getElementById("lb-sync-badge");
+  const needsUnlock = HC.store.requirePasscode && !HC.store.unlocked;
   if (badge) {
-    if (HC.isConfigured()) {
-      badge.textContent = HC.store.loading ? "Syncing..." : HC.store.unlocked ? "Live Sheet Sync" : "Locked";
-      badge.classList.toggle("live", HC.store.unlocked);
+    if (needsUnlock) {
+      badge.textContent = "🔒 Locked";
+      badge.classList.remove("live");
+    } else if (HC.isConfigured()) {
+      badge.textContent = HC.store.loading ? "Syncing..." : "Live Sheet Sync";
+      badge.classList.add("live");
     } else {
       badge.textContent = "Local Preview";
       badge.classList.remove("live");
@@ -1341,7 +1353,6 @@ function renderLightboxComments() {
   const countPill = document.getElementById("lb-comments-count");
   const errEl = document.getElementById("lb-passcode-error");
 
-  const needsUnlock = HC.isConfigured() && !HC.store.unlocked;
   if (gate) gate.style.display = needsUnlock ? "block" : "none";
   if (generalForm) generalForm.style.display = needsUnlock ? "none" : "block";
   if (errEl) errEl.textContent = HC.store.authError || HC.store.syncError || "";
