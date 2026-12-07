@@ -643,13 +643,16 @@ window.addEventListener("keydown", (e) => {
   const lb = document.getElementById("lightbox");
   const gm = document.getElementById("gallery-modal");
   if (lb && lb.classList.contains("open")) {
-    if (k === "escape") lb.classList.remove("open");
-    else if (k === "arrowleft") stepLightbox(-1);
+    if (k === "escape") {
+      if (draftPin) cancelDraftPin();
+      else if (pinMode) setPinMode(false);
+      else closeLightbox();
+    } else if (k === "arrowleft") stepLightbox(-1);
     else if (k === "arrowright") stepLightbox(1);
     return;
   }
   if (gm && gm.classList.contains("open")) {
-    if (k === "escape") gm.classList.remove("open");
+    if (k === "escape") closeGalleryModal();
     return;
   }
   if (["w", "a", "s", "d", "arrowup", "arrowdown", "arrowleft", "arrowright", "q", "e"].includes(k)) {
@@ -842,30 +845,99 @@ function bindUI() {
     const src = document.getElementById("inspector-img").getAttribute("src");
     const items = window.RENDER_GALLERY_ITEMS || [];
     const idx = items.findIndex((it) => it.image === src);
-    if (idx >= 0) openLightboxAt(idx, items);
-    else {
-      document.getElementById("lightbox-img").src = src;
-      document.getElementById("lightbox-caption").textContent = document.getElementById("inspector-img-tag").textContent;
-      lightbox.classList.add("open");
-    }
+    if (idx >= 0) openLightboxAt(idx, items, { fromGallery: false });
   });
-  lightbox.addEventListener("click", (e) => {
-    if (e.target === lightbox || e.target.id === "lightbox-close") lightbox.classList.remove("open");
-  });
+
+  document.getElementById("lightbox-close")?.addEventListener("click", () => closeLightbox());
+  document.getElementById("lb-back-btn")?.addEventListener("click", () => backFromLightbox());
   document.getElementById("lightbox-prev")?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(-1); });
   document.getElementById("lightbox-next")?.addEventListener("click", (e) => { e.stopPropagation(); stepLightbox(1); });
 
+  document.getElementById("lb-jump-3d")?.addEventListener("click", () => {
+    const item = getActiveLightboxItem();
+    if (!item || !item.roomId) return;
+    jumpToRoomFromRender(item.roomId);
+  });
+
+  document.getElementById("lb-pin-mode-btn")?.addEventListener("click", () => setPinMode(!pinMode));
+  document.getElementById("lb-pin-banner-done")?.addEventListener("click", () => setPinMode(false));
+  document.getElementById("lb-general-drop-pin")?.addEventListener("click", () => setPinMode(true));
+
+  document.getElementById("lb-comments-toggle")?.addEventListener("click", () => {
+    const drawer = document.getElementById("lb-comments-drawer");
+    if (!drawer) return;
+    const willOpen = drawer.classList.contains("collapsed");
+    drawer.classList.toggle("collapsed", !willOpen);
+    document.getElementById("lb-comments-toggle")?.classList.toggle("active", willOpen);
+  });
+
+  // Drop pin on render image click when Pin Mode is active
+  const lbStage = document.getElementById("lb-image-stage");
+  const lbImg = document.getElementById("lightbox-img");
+  lbStage?.addEventListener("click", (e) => {
+    if (!pinMode) return;
+    if (e.target.closest(".lb-pin-marker") || e.target.closest(".lb-pin-composer")) return;
+    const rect = lbImg.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const xPct = Math.max(1, Math.min(99, ((e.clientX - rect.left) / rect.width) * 100));
+    const yPct = Math.max(1, Math.min(99, ((e.clientY - rect.top) / rect.height) * 100));
+    openDraftPin(xPct, yPct);
+  });
+
+  document.getElementById("lb-composer-cancel")?.addEventListener("click", () => cancelDraftPin());
+  document.getElementById("lb-composer-submit")?.addEventListener("click", () => submitDraftPin());
+  document.getElementById("lb-composer-text")?.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submitDraftPin();
+  });
+
+  document.getElementById("lb-general-submit")?.addEventListener("click", () => submitGeneralNote());
+  document.getElementById("lb-general-input")?.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submitGeneralNote();
+  });
+
+  // Author selector chips & custom input
+  document.querySelectorAll("[data-author-pick]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window.HouseComments?.setAuthor(btn.dataset.authorPick);
+      const custom = document.getElementById("lb-author-custom");
+      if (custom) custom.value = "";
+      syncAuthorUI();
+    });
+  });
+  document.getElementById("lb-author-custom")?.addEventListener("change", (e) => {
+    const val = e.target.value.trim();
+    if (val) {
+      window.HouseComments?.setAuthor(val);
+      syncAuthorUI();
+    }
+  });
+
+  // Passcode unlock gate
+  const submitPasscode = async () => {
+    const inp = document.getElementById("lb-passcode-input");
+    const val = inp ? inp.value.trim() : "";
+    if (!val || !window.HouseComments) return;
+    window.HouseComments.setPasscode(val);
+    await window.HouseComments.load();
+  };
+  document.getElementById("lb-passcode-submit")?.addEventListener("click", submitPasscode);
+  document.getElementById("lb-passcode-input")?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") submitPasscode();
+  });
+
   const galleryModal = document.getElementById("gallery-modal");
   document.getElementById("btn-open-gallery")?.addEventListener("click", () => openGalleryModal());
-  document.getElementById("btn-close-gallery")?.addEventListener("click", () => galleryModal.classList.remove("open"));
+  document.getElementById("btn-close-gallery")?.addEventListener("click", () => closeGalleryModal());
+  document.getElementById("btn-gallery-back-3d")?.addEventListener("click", () => closeGalleryModal());
   galleryModal?.addEventListener("click", (e) => {
-    if (e.target === galleryModal) galleryModal.classList.remove("open");
+    if (e.target === galleryModal) closeGalleryModal();
   });
   document.querySelectorAll("[data-gal-cat]").forEach((btn) => {
     btn.addEventListener("click", () => {
       galleryCategory = btn.dataset.galCat;
       document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b === btn));
       renderGalleryGrid();
+      replaceNavState({ view: "gallery", cat: galleryCategory, galleryScroll: 0 });
     });
   });
 
@@ -876,37 +948,102 @@ function bindUI() {
   });
 }
 
+// ==========================================================================
+// 10b. URL / Browser History Navigation & 2D Render Gallery + Pinned Comments
+// ==========================================================================
 let galleryCategory = "all";
 let activeLightboxList = [];
 let activeLightboxIdx = 0;
+let activeCommentId = null;
+let pinMode = false;
+let draftPin = null; // { x, y }
+let navDepth = 0;
+let currentNav = {
+  view: "3d", // "3d" | "gallery" | "render"
+  cat: "all",
+  renderId: null,
+  fromGallery: false,
+  galleryScroll: 0,
+  roomId: "laundry",
+  mode: "dollhouse",
+  floor: "second",
+};
+
+function buildUrlFromNav(nav) {
+  const params = new URLSearchParams();
+  if (nav.view === "gallery") {
+    params.set("view", "gallery");
+    if (nav.cat && nav.cat !== "all") params.set("cat", nav.cat);
+  } else if (nav.view === "render" && nav.renderId) {
+    params.set("view", "render");
+    params.set("render", nav.renderId);
+    if (nav.cat && nav.cat !== "all") params.set("cat", nav.cat);
+  } else {
+    if (nav.roomId && nav.roomId !== "laundry") params.set("room", nav.roomId);
+    if (nav.mode === "interior") params.set("walk", "1");
+    else if (nav.mode === "exterior") params.set("mode", "exterior");
+    if (nav.floor && nav.floor !== "second") params.set("floor", nav.floor);
+  }
+  const qs = params.toString();
+  return window.location.pathname + (qs ? `?${qs}` : "");
+}
+
+function pushNavState(patch) {
+  currentNav = Object.assign({}, currentNav, patch);
+  navDepth++;
+  try {
+    window.history.pushState(Object.assign({}, currentNav), "", buildUrlFromNav(currentNav));
+  } catch (_) {}
+}
+
+function replaceNavState(patch) {
+  currentNav = Object.assign({}, currentNav, patch);
+  try {
+    window.history.replaceState(Object.assign({}, currentNav), "", buildUrlFromNav(currentNav));
+  } catch (_) {}
+}
+
+function getActiveLightboxItem() {
+  return activeLightboxList[activeLightboxIdx] || null;
+}
 
 function getFilteredGalleryItems() {
   const all = window.RENDER_GALLERY_ITEMS || [];
-  return galleryCategory === "all" ? all : all.filter((it) => it.category === galleryCategory);
+  if (galleryCategory === "all") return all;
+  if (galleryCategory === "commented") {
+    const counts = window.HouseComments ? window.HouseComments.getCountsByTarget() : {};
+    return all.filter((it) => counts[it.id] && counts[it.id].total > 0);
+  }
+  return all.filter((it) => it.category === galleryCategory);
 }
 
-function openLightboxAt(idx, list) {
-  activeLightboxList = list && list.length ? list : (window.RENDER_GALLERY_ITEMS || []);
-  if (!activeLightboxList.length) return;
-  activeLightboxIdx = ((idx % activeLightboxList.length) + activeLightboxList.length) % activeLightboxList.length;
-  const item = activeLightboxList[activeLightboxIdx];
-  document.getElementById("lightbox-img").src = item.image;
-  document.getElementById("lightbox-caption").textContent = `${item.badge} · ${item.title} — ${item.subtitle}`;
-  document.getElementById("lightbox").classList.add("open");
-}
-
-function stepLightbox(delta) {
-  if (!activeLightboxList.length) activeLightboxList = window.RENDER_GALLERY_ITEMS || [];
-  if (!activeLightboxList.length) return;
-  openLightboxAt(activeLightboxIdx + delta, activeLightboxList);
+function updateCommentedFilterLabel() {
+  const btn = document.getElementById("gal-filter-commented");
+  if (!btn || !window.HouseComments) return;
+  const counts = window.HouseComments.getCountsByTarget();
+  const all = window.RENDER_GALLERY_ITEMS || [];
+  const n = all.filter((it) => counts[it.id] && counts[it.id].total > 0).length;
+  btn.textContent = `💬 Commented (${n})`;
 }
 
 function renderGalleryGrid() {
   const grid = document.getElementById("gallery-grid");
   if (!grid) return;
+  updateCommentedFilterLabel();
   const list = getFilteredGalleryItems();
+  const counts = window.HouseComments ? window.HouseComments.getCountsByTarget() : {};
+
+  if (!list.length) {
+    grid.innerHTML = `<div class="gal-empty-state">No renders have comments yet. Click any render and hit <strong>📍 Drop Pin</strong> to leave feedback!</div>`;
+    return;
+  }
+
   grid.innerHTML = list
     .map((item, idx) => {
+      const c = counts[item.id];
+      const badgeHtml = c && c.total > 0
+        ? `<span class="gal-comment-badge" title="${c.open} open / ${c.total} total comments">💬 ${c.open || c.total}</span>`
+        : "";
       const actionHtml = item.roomId
         ? `<button type="button" class="gal-btn gal-btn-primary" data-jump-room="${item.roomId}">View in 3D →</button>`
         : item.elevUrl
@@ -917,12 +1054,13 @@ function renderGalleryGrid() {
           <div class="gal-thumb-wrap" data-lb-idx="${idx}">
             <img src="${item.image}?v=5" alt="${item.title}" loading="lazy" />
             <span class="gal-badge">${item.badge}</span>
+            ${badgeHtml}
           </div>
           <div class="gal-body">
             <div class="gal-card-title">${item.title}</div>
             <div class="gal-card-sub">${item.subtitle}</div>
             <div class="gal-actions">
-              <button type="button" class="gal-btn" data-lb-idx="${idx}">Full Screen ⤢</button>
+              <button type="button" class="gal-btn" data-lb-idx="${idx}">Inspect &amp; Comment ⤢</button>
               ${actionHtml}
             </div>
           </div>
@@ -931,32 +1069,440 @@ function renderGalleryGrid() {
     .join("");
 
   grid.querySelectorAll("[data-lb-idx]").forEach((el) => {
-    el.addEventListener("click", () => openLightboxAt(parseInt(el.dataset.lbIdx, 10), list));
+    el.addEventListener("click", () => {
+      const scroll = grid.scrollTop || 0;
+      replaceNavState({ galleryScroll: scroll });
+      openLightboxAt(parseInt(el.dataset.lbIdx, 10), list, { fromGallery: true });
+    });
   });
   grid.querySelectorAll("[data-jump-room]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const rid = btn.dataset.jumpRoom;
-      document.getElementById("gallery-modal").classList.remove("open");
-      if (rid === "pool-courtyard") {
-        setViewMode("exterior");
-      } else {
-        stepInsideRoom(rid);
-        const drawer = document.getElementById("inspector-drawer");
-        drawer.classList.remove("collapsed");
-        document.getElementById("btn-toggle-inspector").classList.add("active");
-      }
+      const scroll = grid.scrollTop || 0;
+      replaceNavState({ galleryScroll: scroll });
+      jumpToRoomFromRender(btn.dataset.jumpRoom);
     });
   });
 }
 
-function openGalleryModal(cat) {
+function jumpToRoomFromRender(rid) {
+  document.getElementById("lightbox")?.classList.remove("open");
+  document.getElementById("gallery-modal")?.classList.remove("open");
+  setPinMode(false);
+  cancelDraftPin();
+  if (rid === "pool-courtyard") {
+    setViewMode("exterior");
+    pushNavState({ view: "3d", renderId: null, roomId: rid, mode: "exterior", floor: "adu" });
+  } else {
+    stepInsideRoom(rid);
+    const drawer = document.getElementById("inspector-drawer");
+    drawer?.classList.remove("collapsed");
+    document.getElementById("btn-toggle-inspector")?.classList.add("active");
+    pushNavState({ view: "3d", renderId: null, roomId: rid, mode: "interior", floor: state.dirFloor });
+  }
+}
+
+function openGalleryModal(cat, opts = {}) {
   if (cat) {
     galleryCategory = cat;
     document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b.dataset.galCat === cat));
   }
+  document.getElementById("lightbox")?.classList.remove("open");
+  setPinMode(false);
+  cancelDraftPin();
   renderGalleryGrid();
   document.getElementById("gallery-modal")?.classList.add("open");
+  const grid = document.getElementById("gallery-grid");
+  if (grid && typeof opts.restoreScroll === "number") {
+    grid.scrollTop = opts.restoreScroll;
+    requestAnimationFrame(() => { grid.scrollTop = opts.restoreScroll; });
+  }
+  if (!opts.skipHistory) {
+    pushNavState({ view: "gallery", cat: galleryCategory, renderId: null, galleryScroll: 0 });
+  }
 }
+
+function closeGalleryModal() {
+  if (navDepth > 0 && currentNav.view === "gallery") {
+    window.history.back();
+    return;
+  }
+  document.getElementById("gallery-modal")?.classList.remove("open");
+  replaceNavState({ view: "3d", renderId: null });
+}
+
+function openLightboxAt(idx, list, opts = {}) {
+  activeLightboxList = list && list.length ? list : (window.RENDER_GALLERY_ITEMS || []);
+  if (!activeLightboxList.length) return;
+  activeLightboxIdx = ((idx % activeLightboxList.length) + activeLightboxList.length) % activeLightboxList.length;
+  const item = activeLightboxList[activeLightboxIdx];
+  activeCommentId = null;
+  cancelDraftPin();
+
+  document.getElementById("lightbox-img").src = item.image;
+  document.getElementById("lb-title").textContent = `${item.badge} · ${item.title}`;
+  document.getElementById("lb-counter").textContent = `${activeLightboxIdx + 1} / ${activeLightboxList.length}`;
+  document.getElementById("lightbox-caption").textContent = item.subtitle || "";
+
+  const jumpBtn = document.getElementById("lb-jump-3d");
+  if (jumpBtn) jumpBtn.style.display = item.roomId ? "inline-flex" : "none";
+
+  const backBtn = document.getElementById("lb-back-btn");
+  if (backBtn) {
+    backBtn.textContent = opts.fromGallery === false ? "← Back to 3D Plan" : "← Back to 2D Renders";
+  }
+
+  document.getElementById("lightbox")?.classList.add("open");
+  renderLightboxComments();
+
+  if (!opts.skipHistory) {
+    const nextPatch = {
+      view: "render",
+      renderId: item.id,
+      cat: galleryCategory,
+      fromGallery: opts.fromGallery !== undefined ? opts.fromGallery : currentNav.fromGallery,
+    };
+    if (opts.replaceHistory || currentNav.view === "render") {
+      replaceNavState(nextPatch);
+    } else {
+      pushNavState(nextPatch);
+    }
+  }
+}
+
+function stepLightbox(delta) {
+  if (!activeLightboxList.length) activeLightboxList = window.RENDER_GALLERY_ITEMS || [];
+  if (!activeLightboxList.length) return;
+  openLightboxAt(activeLightboxIdx + delta, activeLightboxList, {
+    replaceHistory: true,
+    fromGallery: currentNav.fromGallery,
+  });
+}
+
+function backFromLightbox() {
+  setPinMode(false);
+  cancelDraftPin();
+  if (navDepth > 0 && currentNav.view === "render") {
+    window.history.back();
+    return;
+  }
+  // Deep-linked directly to a render with no prior history entry: go to Gallery
+  document.getElementById("lightbox")?.classList.remove("open");
+  openGalleryModal(galleryCategory, { skipHistory: true });
+  replaceNavState({ view: "gallery", cat: galleryCategory, renderId: null });
+}
+
+function closeLightbox() {
+  backFromLightbox();
+}
+
+function setPinMode(on) {
+  pinMode = Boolean(on);
+  document.getElementById("lb-pin-mode-btn")?.classList.toggle("active", pinMode);
+  document.getElementById("lb-pin-banner")?.classList.toggle("visible", pinMode);
+  document.getElementById("lb-image-stage")?.classList.toggle("pin-mode", pinMode);
+  if (!pinMode) cancelDraftPin();
+}
+
+function openDraftPin(xPct, yPct) {
+  draftPin = { x: xPct, y: yPct };
+  renderLightboxPins();
+  const comp = document.getElementById("lb-pin-composer");
+  const txt = document.getElementById("lb-composer-text");
+  const auth = document.getElementById("lb-composer-author");
+  if (!comp) return;
+  if (auth && window.HouseComments) auth.textContent = `as ${window.HouseComments.getAuthor()}`;
+  comp.style.display = "block";
+  // Place composer safely inside stage bounds
+  const leftPct = xPct > 62 ? Math.max(4, xPct - 34) : Math.min(66, xPct + 2);
+  const topPct = yPct > 68 ? Math.max(4, yPct - 34) : Math.min(68, yPct + 2);
+  comp.style.left = `${leftPct}%`;
+  comp.style.top = `${topPct}%`;
+  if (txt) {
+    txt.value = "";
+    txt.focus();
+  }
+}
+
+function cancelDraftPin() {
+  draftPin = null;
+  const comp = document.getElementById("lb-pin-composer");
+  if (comp) comp.style.display = "none";
+  renderLightboxPins();
+}
+
+async function submitDraftPin() {
+  const item = getActiveLightboxItem();
+  const txt = document.getElementById("lb-composer-text");
+  if (!item || !draftPin || !txt || !window.HouseComments) return;
+  const body = txt.value.trim();
+  if (!body) return;
+  const res = await window.HouseComments.create({
+    target: item.id,
+    targetLabel: `${item.badge} · ${item.title}`,
+    x: draftPin.x,
+    y: draftPin.y,
+    body,
+  });
+  if (res.ok) {
+    activeCommentId = res.comment?.id || null;
+    setPinMode(false);
+    cancelDraftPin();
+    // Ensure drawer is visible so user sees their posted comment
+    const drawer = document.getElementById("lb-comments-drawer");
+    drawer?.classList.remove("collapsed");
+    document.getElementById("lb-comments-toggle")?.classList.add("active");
+  }
+}
+
+async function submitGeneralNote() {
+  const item = getActiveLightboxItem();
+  const inp = document.getElementById("lb-general-input");
+  if (!item || !inp || !window.HouseComments) return;
+  const body = inp.value.trim();
+  if (!body) return;
+  const res = await window.HouseComments.create({
+    target: item.id,
+    targetLabel: `${item.badge} · ${item.title}`,
+    x: null,
+    y: null,
+    body,
+  });
+  if (res.ok) {
+    inp.value = "";
+    activeCommentId = res.comment?.id || null;
+  }
+}
+
+function syncAuthorUI() {
+  if (!window.HouseComments) return;
+  const cur = window.HouseComments.getAuthor();
+  document.querySelectorAll("[data-author-pick]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.authorPick === cur);
+  });
+  const auth = document.getElementById("lb-composer-author");
+  if (auth) auth.textContent = `as ${cur}`;
+}
+
+function renderLightboxPins() {
+  const layer = document.getElementById("lb-pins-layer");
+  if (!layer) return;
+  const item = getActiveLightboxItem();
+  const HC = window.HouseComments;
+  const threads = item && HC && HC.store.unlocked ? HC.getThreads(item.id) : [];
+
+  const parts = [];
+  for (const t of threads) {
+    if (t.x === null || t.y === null || t.x === undefined || t.y === undefined) continue;
+    const cls = `lb-pin-marker${t.resolved ? " resolved" : ""}${t.id === activeCommentId ? " active" : ""}`;
+    parts.push(
+      `<button type="button" class="${cls}" data-pin-id="${HC.escapeHtml(t.id)}" style="left:${t.x}%;top:${t.y}%" title="${HC.escapeHtml(t.author)}: ${HC.escapeHtml(t.body)}">${t.pinNumber}</button>`
+    );
+  }
+  if (draftPin) {
+    parts.push(`<div class="lb-pin-marker draft" style="left:${draftPin.x}%;top:${draftPin.y}%">+</div>`);
+  }
+  layer.innerHTML = parts.join("");
+
+  layer.querySelectorAll("[data-pin-id]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      activeCommentId = btn.dataset.pinId;
+      const drawer = document.getElementById("lb-comments-drawer");
+      drawer?.classList.remove("collapsed");
+      document.getElementById("lb-comments-toggle")?.classList.add("active");
+      renderLightboxComments();
+      const card = document.querySelector(`.lb-thread-card[data-thread-id="${CSS.escape(activeCommentId)}"]`);
+      card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+}
+
+function renderLightboxComments() {
+  const HC = window.HouseComments;
+  const item = getActiveLightboxItem();
+  if (!HC) return;
+
+  syncAuthorUI();
+
+  const badge = document.getElementById("lb-sync-badge");
+  if (badge) {
+    if (HC.isConfigured()) {
+      badge.textContent = HC.store.loading ? "Syncing..." : HC.store.unlocked ? "Live Sheet Sync" : "Locked";
+      badge.classList.toggle("live", HC.store.unlocked);
+    } else {
+      badge.textContent = "Local Preview";
+      badge.classList.remove("live");
+    }
+  }
+
+  const gate = document.getElementById("lb-passcode-gate");
+  const listEl = document.getElementById("lb-comments-list");
+  const generalForm = document.getElementById("lb-general-form");
+  const countPill = document.getElementById("lb-comments-count");
+  const errEl = document.getElementById("lb-passcode-error");
+
+  const needsUnlock = HC.isConfigured() && !HC.store.unlocked;
+  if (gate) gate.style.display = needsUnlock ? "block" : "none";
+  if (generalForm) generalForm.style.display = needsUnlock ? "none" : "block";
+  if (errEl) errEl.textContent = HC.store.authError || HC.store.syncError || "";
+
+  renderLightboxPins();
+
+  if (needsUnlock || !item) {
+    if (listEl) listEl.innerHTML = "";
+    if (countPill) countPill.textContent = "0";
+    return;
+  }
+
+  const threads = HC.getThreads(item.id);
+  const openCount = threads.filter((t) => !t.resolved).length;
+  if (countPill) countPill.textContent = String(openCount);
+
+  if (!threads.length) {
+    listEl.innerHTML = `
+      <div class="lb-empty-comments">
+        No feedback on this render yet.<br/>
+        Click <strong>📍 Drop Pin</strong> to point at a specific fixture, finish, or lighting detail — or write a general note below.
+      </div>`;
+    return;
+  }
+
+  listEl.innerHTML = threads
+    .map((t) => {
+      const hasPin = t.x !== null && t.y !== null && t.x !== undefined && t.y !== undefined;
+      const repliesHtml = t.replies.length
+        ? `<div class="lb-replies-list">${t.replies
+            .map((r) => `<div class="lb-reply-item"><strong>${HC.escapeHtml(r.author)}</strong>${HC.escapeHtml(r.body)}</div>`)
+            .join("")}</div>`
+        : "";
+      return `
+        <div class="lb-thread-card${t.resolved ? " resolved" : ""}${t.id === activeCommentId ? " active" : ""}" data-thread-id="${HC.escapeHtml(t.id)}">
+          <div class="lb-thread-head">
+            <div class="lb-thread-meta">
+              <span class="lb-pin-pill${hasPin ? "" : " general"}">${hasPin ? t.pinNumber : "💬"}</span>
+              <span class="lb-thread-author">${HC.escapeHtml(t.author)}</span>
+            </div>
+            <span class="lb-thread-time">${HC.escapeHtml(HC.formatTime(t.created_at))}</span>
+          </div>
+          <div class="lb-thread-body">${HC.escapeHtml(t.body)}</div>
+          ${repliesHtml}
+          <div class="lb-thread-actions">
+            <button type="button" class="lb-link-btn" data-reply-toggle="${HC.escapeHtml(t.id)}">Reply</button>
+            <button type="button" class="lb-link-btn" data-resolve-id="${HC.escapeHtml(t.id)}" data-resolved="${t.resolved ? "1" : "0"}">${t.resolved ? "Reopen" : "✓ Resolve"}</button>
+            <button type="button" class="lb-link-btn" data-delete-id="${HC.escapeHtml(t.id)}">Delete</button>
+          </div>
+          <div class="lb-reply-box" data-reply-box="${HC.escapeHtml(t.id)}" style="display:none;">
+            <input type="text" class="lb-reply-input" placeholder="Write a reply..." />
+            <button type="button" class="lb-submit-btn" data-reply-send="${HC.escapeHtml(t.id)}">Send</button>
+          </div>
+        </div>`;
+    })
+    .join("");
+
+  listEl.querySelectorAll(".lb-thread-card").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      if (e.target.closest("button, input")) return;
+      activeCommentId = card.dataset.threadId;
+      renderLightboxPins();
+      listEl.querySelectorAll(".lb-thread-card").forEach((c) => c.classList.toggle("active", c === card));
+    });
+  });
+
+  listEl.querySelectorAll("[data-reply-toggle]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const box = listEl.querySelector(`[data-reply-box="${CSS.escape(btn.dataset.replyToggle)}"]`);
+      if (!box) return;
+      const show = box.style.display === "none";
+      box.style.display = show ? "flex" : "none";
+      if (show) box.querySelector("input")?.focus();
+    });
+  });
+
+  listEl.querySelectorAll("[data-reply-send]").forEach((btn) => {
+    const send = async () => {
+      const pid = btn.dataset.replySend;
+      const box = listEl.querySelector(`[data-reply-box="${CSS.escape(pid)}"]`);
+      const inp = box?.querySelector("input");
+      if (!inp || !inp.value.trim()) return;
+      await HC.reply({
+        parentId: pid,
+        target: item.id,
+        targetLabel: `${item.badge} · ${item.title}`,
+        body: inp.value.trim(),
+      });
+    };
+    btn.addEventListener("click", send);
+    const box = listEl.querySelector(`[data-reply-box="${CSS.escape(btn.dataset.replySend)}"]`);
+    box?.querySelector("input")?.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") send();
+    });
+  });
+
+  listEl.querySelectorAll("[data-resolve-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextResolved = btn.dataset.resolved !== "1";
+      HC.setResolved(btn.dataset.resolveId, nextResolved);
+    });
+  });
+
+  listEl.querySelectorAll("[data-delete-id]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      HC.remove(btn.dataset.deleteId);
+    });
+  });
+}
+
+function applyNavStateFromHistory(nav) {
+  const target = nav || parseNavFromLocation();
+  currentNav = Object.assign({}, currentNav, target);
+  if (target.view === "render" && target.renderId) {
+    const items = window.RENDER_GALLERY_ITEMS || [];
+    galleryCategory = target.cat || "all";
+    document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b.dataset.galCat === galleryCategory));
+    const filtered = getFilteredGalleryItems();
+    const list = filtered.some((it) => it.id === target.renderId) ? filtered : items;
+    const idx = Math.max(0, list.findIndex((it) => it.id === target.renderId));
+    openLightboxAt(idx, list, { skipHistory: true, fromGallery: target.fromGallery !== false });
+  } else if (target.view === "gallery") {
+    openGalleryModal(target.cat || "all", { skipHistory: true, restoreScroll: target.galleryScroll || 0 });
+  } else {
+    document.getElementById("lightbox")?.classList.remove("open");
+    document.getElementById("gallery-modal")?.classList.remove("open");
+    setPinMode(false);
+    cancelDraftPin();
+    if (target.roomId && target.roomId !== state.roomId) {
+      if (target.mode === "interior") stepInsideRoom(target.roomId);
+      else if (target.mode === "exterior") setViewMode("exterior");
+      else focusRoomInFloorplan(target.roomId);
+    }
+  }
+}
+
+function parseNavFromLocation() {
+  const p = new URLSearchParams(window.location.search);
+  const viewParam = p.get("view");
+  const renderParam = p.get("render");
+  const catParam = p.get("cat") || "all";
+  if (viewParam === "render" && renderParam) {
+    return { view: "render", renderId: renderParam, cat: catParam, fromGallery: true };
+  }
+  if (viewParam === "gallery" || p.get("gallery") === "1") {
+    return { view: "gallery", cat: catParam, renderId: null, galleryScroll: 0 };
+  }
+  return {
+    view: "3d",
+    cat: "all",
+    renderId: null,
+    roomId: p.get("room") || "laundry",
+    mode: p.get("walk") === "1" ? "interior" : (p.get("mode") || "dollhouse"),
+    floor: p.get("floor") || "second",
+  };
+}
+
+window.addEventListener("popstate", (e) => {
+  if (navDepth > 0) navDepth--;
+  applyNavStateFromHistory(e.state || parseNavFromLocation());
+});
 
 function setFurnitureVisible(vis) {
   state.showFurniture = vis;
@@ -1083,9 +1629,6 @@ const initWall = urlParams.get("wall");
 if (urlParams.get("furniture") === "0") {
   setFurnitureVisible(false);
 }
-if (urlParams.get("gallery") === "1") {
-  openGalleryModal(urlParams.get("cat") || "all");
-}
 
 if (initWalk) {
   stepInsideRoom(initRoom);
@@ -1116,6 +1659,32 @@ if (initWalk) {
   }
 }
 
+// Initialize Comments Store & Subscribe UI Updates
+if (window.HouseComments) {
+  window.HouseComments.subscribe(() => {
+    updateCommentedFilterLabel();
+    if (document.getElementById("gallery-modal")?.classList.contains("open")) {
+      renderGalleryGrid();
+    }
+    if (document.getElementById("lightbox")?.classList.contains("open")) {
+      renderLightboxComments();
+    }
+  });
+  window.HouseComments.load();
+}
+
+// Restore Deep-Linked Gallery or Render View & Baseline History Entry
+const initialNav = parseNavFromLocation();
+currentNav = Object.assign({}, currentNav, initialNav, {
+  roomId: state.roomId,
+  mode: state.viewMode,
+  floor: state.dirFloor,
+});
+replaceNavState(currentNav);
+if (initialNav.view === "render" || initialNav.view === "gallery") {
+  applyNavStateFromHistory(initialNav);
+}
+
 window.__APP_3D__ = {
   state,
   setViewMode,
@@ -1124,6 +1693,8 @@ window.__APP_3D__ = {
   setFurnitureVisible,
   focusRoomInFloorplan,
   stepInsideRoom,
+  openGalleryModal,
+  openLightboxAt,
   camera,
   controls,
 };

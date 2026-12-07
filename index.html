@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <!-- Full-Screen 3D WebGL Canvas -->
@@ -173,15 +173,19 @@
   <div id="gallery-modal" class="gallery-modal" role="dialog" aria-modal="true" aria-label="2D Architectural Render Gallery">
     <div class="gallery-sheet">
       <div class="gallery-head">
-        <div>
-          <span class="gallery-eyebrow">10.06.26 ARCHITECTURAL SET &amp; MATERIAL BOARDS</span>
-          <h2 class="gallery-title">2D Exterior &amp; Interior Renders</h2>
+        <div class="gallery-head-left">
+          <button id="btn-gallery-back-3d" type="button" class="gal-back-btn" title="Return to 3D Floorplan (Esc)">← 3D Plan</button>
+          <div>
+            <span class="gallery-eyebrow">10.06.26 ARCHITECTURAL SET &amp; MATERIAL BOARDS</span>
+            <h2 class="gallery-title">2D Exterior &amp; Interior Renders</h2>
+          </div>
         </div>
         <div class="gallery-filters" role="tablist" aria-label="Filter 2D Renders">
           <button class="gal-filter-btn active" data-gal-cat="all">All (21)</button>
           <button class="gal-filter-btn" data-gal-cat="exterior">Exterior &amp; Pool (5)</button>
           <button class="gal-filter-btn" data-gal-cat="second">2nd Floor (6)</button>
           <button class="gal-filter-btn" data-gal-cat="first">1st Fl &amp; ADU (10)</button>
+          <button class="gal-filter-btn" data-gal-cat="commented" id="gal-filter-commented">💬 Commented (0)</button>
         </div>
         <button id="btn-close-gallery" class="gallery-close-btn" title="Close Gallery (Esc)" aria-label="Close gallery">✕</button>
       </div>
@@ -189,17 +193,94 @@
     </div>
   </div>
 
-  <!-- Full-Screen Concept Render Lightbox -->
-  <div id="lightbox" class="lightbox" role="dialog" aria-label="Expanded Architectural Render">
-    <button id="lightbox-prev" class="lightbox-nav lightbox-prev" title="Previous Render (←)" aria-label="Previous render">‹</button>
-    <img id="lightbox-img" src="assets/north-front.jpg" alt="Expanded architectural concept render" />
-    <button id="lightbox-next" class="lightbox-nav lightbox-next" title="Next Render (→)" aria-label="Next render">›</button>
-    <button id="lightbox-close" class="lightbox-close" title="Close (Esc)" aria-label="Close full-screen image">✕</button>
-    <div id="lightbox-caption" class="lightbox-caption"></div>
+  <!-- Full-Screen Concept Render Lightbox with Pinned Comments -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Expanded Architectural Render">
+    <div class="lb-topbar">
+      <div class="lb-topbar-left">
+        <button id="lb-back-btn" type="button" class="lb-action-btn lb-back-btn" title="Back to 2D Renders (Esc)">← Back to 2D Renders</button>
+        <div class="lb-title-wrap">
+          <span id="lb-counter" class="lb-counter">1 / 21</span>
+          <strong id="lb-title" class="lb-title">Render Title</strong>
+        </div>
+      </div>
+      <div class="lb-topbar-right">
+        <button id="lb-jump-3d" type="button" class="lb-action-btn" style="display:none;" title="Jump to this room in 3D Walkthrough">View in 3D →</button>
+        <button id="lb-pin-mode-btn" type="button" class="lb-action-btn lb-pin-btn" title="Click anywhere on the render to drop a comment pin">📍 Drop Pin</button>
+        <button id="lb-comments-toggle" type="button" class="lb-action-btn" title="Toggle Comments Panel">💬 Comments <span id="lb-comments-count" class="lb-count-pill">0</span></button>
+        <button id="lightbox-close" type="button" class="lb-close-btn" title="Close (Esc)" aria-label="Close full-screen image">✕</button>
+      </div>
+    </div>
+
+    <div class="lb-body">
+      <div class="lb-canvas-area" id="lb-canvas-area">
+        <div id="lb-pin-banner" class="lb-pin-banner" role="status">
+          <span>📍 Click anywhere on the render to drop a comment pin</span>
+          <button type="button" id="lb-pin-banner-done" class="lb-mini-btn">Done</button>
+        </div>
+
+        <button id="lightbox-prev" type="button" class="lightbox-nav lightbox-prev" title="Previous Render (←)" aria-label="Previous render">‹</button>
+
+        <div id="lb-image-stage" class="lb-image-stage">
+          <img id="lightbox-img" src="assets/north-front.jpg" alt="Expanded architectural concept render" />
+          <div id="lb-pins-layer" class="lb-pins-layer" aria-label="Render comment pins"></div>
+          <div id="lb-pin-composer" class="lb-pin-composer" style="display:none;">
+            <div class="lb-composer-head">
+              <span id="lb-composer-label">New Pin Comment</span>
+              <button type="button" id="lb-composer-cancel" class="lb-composer-x" aria-label="Cancel">✕</button>
+            </div>
+            <textarea id="lb-composer-text" rows="3" placeholder="What would you like to refine in this render?"></textarea>
+            <div class="lb-composer-foot">
+              <span id="lb-composer-author" class="lb-composer-author">as Kelsey</span>
+              <button type="button" id="lb-composer-submit" class="lb-submit-btn">Post Pin</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="lightbox-next" type="button" class="lightbox-nav lightbox-next" title="Next Render (→)" aria-label="Next render">›</button>
+
+        <div id="lightbox-caption" class="lightbox-caption"></div>
+      </div>
+
+      <aside id="lb-comments-drawer" class="lb-comments-drawer" aria-label="Render Comments">
+        <div class="lb-drawer-head">
+          <div class="lb-drawer-title-row">
+            <h3>Render Feedback</h3>
+            <span id="lb-sync-badge" class="lb-sync-badge">Local Preview</span>
+          </div>
+          <div class="lb-author-bar" id="lb-author-bar">
+            <span class="lb-author-lbl">Posting as:</span>
+            <button type="button" class="lb-author-chip" data-author-pick="Kelsey">Kelsey</button>
+            <button type="button" class="lb-author-chip" data-author-pick="Mike">Mike</button>
+            <input type="text" id="lb-author-custom" class="lb-author-input" placeholder="Other..." maxlength="30" aria-label="Custom author name" />
+          </div>
+        </div>
+
+        <div id="lb-passcode-gate" class="lb-passcode-gate" style="display:none;">
+          <p class="lb-gate-copy">Enter the shared passcode to view and post comments.</p>
+          <div class="lb-gate-row">
+            <input type="password" id="lb-passcode-input" class="lb-gate-input" placeholder="Passcode..." />
+            <button type="button" id="lb-passcode-submit" class="lb-submit-btn">Unlock</button>
+          </div>
+          <div id="lb-passcode-error" class="lb-gate-error"></div>
+        </div>
+
+        <div id="lb-comments-list" class="lb-comments-list"></div>
+
+        <div id="lb-general-form" class="lb-general-form">
+          <textarea id="lb-general-input" rows="2" placeholder="Leave a general note on this render (or click 📍 Drop Pin on the image)..."></textarea>
+          <div class="lb-general-actions">
+            <button type="button" id="lb-general-drop-pin" class="lb-mini-btn">📍 Drop Pin</button>
+            <button type="button" id="lb-general-submit" class="lb-submit-btn">Post Note</button>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 
-  <script src="plan-3d-data.js?v=5"></script>
-  <script src="tour-data.js?v=5"></script>
-  <script type="module" src="app.js?v=5"></script>
+  <script src="plan-3d-data.js?v=6"></script>
+  <script src="tour-data.js?v=6"></script>
+  <script src="comments-config.js?v=1"></script>
+  <script src="comments-client.js?v=1"></script>
+  <script type="module" src="app.js?v=6"></script>
 </body>
 </html>
