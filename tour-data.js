@@ -212,8 +212,8 @@ window.ROOM_DESIGN_NOTES = {
   "living": {
     kicker: "1ST FLOOR · CENTRAL GATHERING (A2.0 / DOOR 108)",
     title: "Living Room",
-    image: "assets/living-arches.jpg",
-    imageTag: "A5.0 · 12'×10' Arched Courtyard Doors 108 & Window E",
+    image: "assets/revisions/int-living-v2.jpg",
+    imageTag: "A5.0 · 12'×10' Arched Courtyard Doors 108 & Ambient Chesapeake Bamboo",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "12'-0\"×10'-0\"", lbl: "Courtyard Doors 108" },
@@ -513,9 +513,25 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Living Room & Courtyard Arches",
-    subtitle: "12'×10' arched black steel French doors & sidelites (108), variegated wood slats & sunken lounge",
-    image: "assets/living-arches.jpg",
-    roomId: "living"
+    subtitle: "12'×10' arched black steel French doors & sidelites (108), variegated wood slats & Ambient Chesapeake bamboo floors",
+    image: "assets/revisions/int-living-v2.jpg",
+    roomId: "living",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/living-arches.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · Chesapeake Bamboo",
+        date: "2026-12-07",
+        image: "assets/revisions/int-living-v2.jpg",
+        notes: "Updated living room wood floors to Ambient Chesapeake wide-plank strand-woven bamboo (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-kitchen",

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 </head>
 <body>
   <!-- Full-Screen 3D WebGL Canvas -->
@@ -213,6 +213,11 @@
 
     <div class="lb-body">
       <div class="lb-canvas-area" id="lb-canvas-area">
+        <div id="lb-version-bar" class="lb-version-bar" style="display:none;" role="group" aria-label="Render Revisions">
+          <div id="lb-version-pills" class="lb-version-pills"></div>
+          <button type="button" id="lb-compare-btn" class="lb-compare-btn" title="Compare Original (v1) vs Current Revision">⇄ Compare</button>
+        </div>
+
         <div id="lb-pin-banner" class="lb-pin-banner" role="status">
           <span>📍 Click anywhere on the render to drop a comment pin</span>
           <button type="button" id="lb-pin-banner-done" class="lb-mini-btn">Done</button>
@@ -222,6 +227,14 @@
 
         <div id="lb-image-stage" class="lb-image-stage">
           <img id="lightbox-img" src="assets/north-front.jpg" alt="Expanded architectural concept render" />
+          <div id="lb-compare-overlay" class="lb-compare-overlay" style="display:none;" aria-label="Before and After Comparison Slider">
+            <img id="lb-compare-before-img" src="assets/north-front.jpg" alt="Original v1 render" />
+            <div id="lb-compare-handle" class="lb-compare-handle">
+              <span class="lb-compare-knob">⇄</span>
+            </div>
+            <span id="lb-compare-left-tag" class="lb-compare-tag left">v1 · Original</span>
+            <span id="lb-compare-right-tag" class="lb-compare-tag right">v2</span>
+          </div>
           <div id="lb-pins-layer" class="lb-pins-layer" aria-label="Render comment pins"></div>
           <div id="lb-pin-composer" class="lb-pin-composer" style="display:none;">
             <div class="lb-composer-head">
@@ -278,9 +291,9 @@
   </div>
 
   <script src="plan-3d-data.js?v=6"></script>
-  <script src="tour-data.js?v=6"></script>
+  <script src="tour-data.js?v=7"></script>
   <script src="comments-config.js?v=3"></script>
   <script src="comments-client.js?v=3"></script>
-  <script type="module" src="app.js?v=7"></script>
+  <script type="module" src="app.js?v=8"></script>
 </body>
 </html>

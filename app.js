@@ -941,6 +941,34 @@ function bindUI() {
     });
   });
 
+  document.getElementById("lb-compare-btn")?.addEventListener("click", () => setCompareMode(!compareMode));
+  const compareOverlay = document.getElementById("lb-compare-overlay");
+  let draggingCompare = false;
+  const moveCompare = (clientX) => {
+    if (!compareOverlay) return;
+    const rect = compareOverlay.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.max(2, Math.min(98, ((clientX - rect.left) / rect.width) * 100));
+    updateCompareSplit(pct);
+  };
+  compareOverlay?.addEventListener("pointerdown", (e) => {
+    e.stopPropagation();
+    draggingCompare = true;
+    try { compareOverlay.setPointerCapture(e.pointerId); } catch (_) {}
+    moveCompare(e.clientX);
+  });
+  compareOverlay?.addEventListener("pointermove", (e) => {
+    if (!draggingCompare) return;
+    moveCompare(e.clientX);
+  });
+  const stopCompareDrag = (e) => {
+    if (!draggingCompare) return;
+    draggingCompare = false;
+    try { compareOverlay.releasePointerCapture(e.pointerId); } catch (_) {}
+  };
+  compareOverlay?.addEventListener("pointerup", stopCompareDrag);
+  compareOverlay?.addEventListener("pointercancel", stopCompareDrag);
+
   window.addEventListener("resize", () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
@@ -954,6 +982,9 @@ function bindUI() {
 let galleryCategory = "all";
 let activeLightboxList = [];
 let activeLightboxIdx = 0;
+let activeVersionNum = null;
+let compareMode = false;
+let compareSplitPct = 50;
 let activeCommentId = null;
 let pinMode = false;
 let draftPin = null; // { x, y }
@@ -962,12 +993,19 @@ let currentNav = {
   view: "3d", // "3d" | "gallery" | "render"
   cat: "all",
   renderId: null,
+  version: null,
   fromGallery: false,
   galleryScroll: 0,
   roomId: "laundry",
   mode: "dollhouse",
   floor: "second",
 };
+
+function getRenderVersions(item) {
+  if (!item) return [];
+  if (Array.isArray(item.versions) && item.versions.length > 0) return item.versions;
+  return [{ version: 1, label: "v1 · Original", image: item.image, notes: item.subtitle || "" }];
+}
 
 function buildUrlFromNav(nav) {
   const params = new URLSearchParams();
@@ -978,6 +1016,7 @@ function buildUrlFromNav(nav) {
     params.set("view", "render");
     params.set("render", nav.renderId);
     if (nav.cat && nav.cat !== "all") params.set("cat", nav.cat);
+    if (nav.version) params.set("v", String(nav.version));
   } else {
     if (nav.roomId && nav.roomId !== "laundry") params.set("room", nav.roomId);
     if (nav.mode === "interior") params.set("walk", "1");
@@ -1041,6 +1080,9 @@ function renderGalleryGrid() {
   grid.innerHTML = list
     .map((item, idx) => {
       const c = counts[item.id];
+      const versions = getRenderVersions(item);
+      const latestVer = versions[versions.length - 1];
+      const verBadge = versions.length > 1 ? `<span class="gal-ver-pill">v${latestVer.version}</span>` : "";
       const badgeHtml = c && c.total > 0
         ? `<span class="gal-comment-badge" title="${c.open} open / ${c.total} total comments">💬 ${c.open || c.total}</span>`
         : "";
@@ -1052,8 +1094,8 @@ function renderGalleryGrid() {
       return `
         <article class="gal-card">
           <div class="gal-thumb-wrap" data-lb-idx="${idx}">
-            <img src="${item.image}?v=5" alt="${item.title}" loading="lazy" />
-            <span class="gal-badge">${item.badge}</span>
+            <img src="${item.image}?v=7" alt="${item.title}" loading="lazy" />
+            <span class="gal-badge">${item.badge}${verBadge}</span>
             ${badgeHtml}
           </div>
           <div class="gal-body">
@@ -1087,17 +1129,18 @@ function renderGalleryGrid() {
 function jumpToRoomFromRender(rid) {
   document.getElementById("lightbox")?.classList.remove("open");
   document.getElementById("gallery-modal")?.classList.remove("open");
+  setCompareMode(false);
   setPinMode(false);
   cancelDraftPin();
   if (rid === "pool-courtyard") {
     setViewMode("exterior");
-    pushNavState({ view: "3d", renderId: null, roomId: rid, mode: "exterior", floor: "adu" });
+    pushNavState({ view: "3d", renderId: null, version: null, roomId: rid, mode: "exterior", floor: "adu" });
   } else {
     stepInsideRoom(rid);
     const drawer = document.getElementById("inspector-drawer");
     drawer?.classList.remove("collapsed");
     document.getElementById("btn-toggle-inspector")?.classList.add("active");
-    pushNavState({ view: "3d", renderId: null, roomId: rid, mode: "interior", floor: state.dirFloor });
+    pushNavState({ view: "3d", renderId: null, version: null, roomId: rid, mode: "interior", floor: state.dirFloor });
   }
 }
 
@@ -1107,6 +1150,7 @@ function openGalleryModal(cat, opts = {}) {
     document.querySelectorAll("[data-gal-cat]").forEach((b) => b.classList.toggle("active", b.dataset.galCat === cat));
   }
   document.getElementById("lightbox")?.classList.remove("open");
+  setCompareMode(false);
   setPinMode(false);
   cancelDraftPin();
   renderGalleryGrid();
@@ -1117,7 +1161,7 @@ function openGalleryModal(cat, opts = {}) {
     requestAnimationFrame(() => { grid.scrollTop = opts.restoreScroll; });
   }
   if (!opts.skipHistory) {
-    pushNavState({ view: "gallery", cat: galleryCategory, renderId: null, galleryScroll: 0 });
+    pushNavState({ view: "gallery", cat: galleryCategory, renderId: null, version: null, galleryScroll: 0 });
   }
 }
 
@@ -1127,7 +1171,90 @@ function closeGalleryModal() {
     return;
   }
   document.getElementById("gallery-modal")?.classList.remove("open");
-  replaceNavState({ view: "3d", renderId: null });
+  replaceNavState({ view: "3d", renderId: null, version: null });
+}
+
+function updateCompareSplit(pct) {
+  compareSplitPct = pct;
+  const overlay = document.getElementById("lb-compare-overlay");
+  if (overlay) overlay.style.setProperty("--split", `${pct.toFixed(2)}%`);
+}
+
+function setCompareMode(on) {
+  const item = getActiveLightboxItem();
+  const versions = getRenderVersions(item);
+  const canCompare = versions.length > 1;
+  compareMode = Boolean(on && canCompare);
+
+  const btn = document.getElementById("lb-compare-btn");
+  const overlay = document.getElementById("lb-compare-overlay");
+  btn?.classList.toggle("active", compareMode);
+
+  if (compareMode) {
+    if (pinMode) setPinMode(false);
+    const v1 = versions[0];
+    // Compare v1 (left) against active version if > 1, else latest version
+    let rightVer = versions.find((v) => v.version === activeVersionNum && v.version > 1) || versions[versions.length - 1];
+    activeVersionNum = rightVer.version;
+    document.getElementById("lightbox-img").src = rightVer.image;
+    document.getElementById("lb-compare-before-img").src = v1.image;
+    document.getElementById("lb-compare-left-tag").textContent = v1.label || "v1 · Original";
+    document.getElementById("lb-compare-right-tag").textContent = rightVer.label || `v${rightVer.version}`;
+    updateCompareSplit(50);
+    if (overlay) overlay.style.display = "block";
+    renderVersionBar();
+  } else if (overlay) {
+    overlay.style.display = "none";
+  }
+}
+
+function renderVersionBar() {
+  const item = getActiveLightboxItem();
+  const bar = document.getElementById("lb-version-bar");
+  const pillsEl = document.getElementById("lb-version-pills");
+  if (!bar || !pillsEl) return;
+
+  const versions = getRenderVersions(item);
+  if (versions.length <= 1) {
+    bar.style.display = "none";
+    return;
+  }
+
+  bar.style.display = "inline-flex";
+  pillsEl.innerHTML = versions
+    .map((v) => {
+      const active = v.version === activeVersionNum && !compareMode;
+      return `<button type="button" class="lb-ver-pill${active ? " active" : ""}" data-ver-num="${v.version}" title="${window.HouseComments ? window.HouseComments.escapeHtml(v.notes || v.label) : ""}">${window.HouseComments ? window.HouseComments.escapeHtml(v.label) : v.label}</button>`;
+    })
+    .join("");
+
+  pillsEl.querySelectorAll("[data-ver-num]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActiveRenderVersion(parseInt(btn.dataset.verNum, 10));
+    });
+  });
+
+  document.getElementById("lb-compare-btn")?.classList.toggle("active", compareMode);
+}
+
+function setActiveRenderVersion(verNum, opts = {}) {
+  const item = getActiveLightboxItem();
+  const versions = getRenderVersions(item);
+  if (!versions.length) return;
+  const picked = versions.find((v) => v.version === verNum) || versions[versions.length - 1];
+  activeVersionNum = picked.version;
+  if (compareMode) setCompareMode(false);
+
+  document.getElementById("lightbox-img").src = picked.image;
+  const caption = versions.length > 1
+    ? `${picked.label}${picked.notes ? " — " + picked.notes : ""}`
+    : (item.subtitle || "");
+  document.getElementById("lightbox-caption").textContent = caption;
+  renderVersionBar();
+
+  if (!opts.skipHistory && currentNav.view === "render") {
+    replaceNavState({ version: versions.length > 1 ? activeVersionNum : null });
+  }
 }
 
 function openLightboxAt(idx, list, opts = {}) {
@@ -1137,11 +1264,18 @@ function openLightboxAt(idx, list, opts = {}) {
   const item = activeLightboxList[activeLightboxIdx];
   activeCommentId = null;
   cancelDraftPin();
+  setCompareMode(false);
 
-  document.getElementById("lightbox-img").src = item.image;
+  const versions = getRenderVersions(item);
+  const requestedVer = opts.version ? parseInt(opts.version, 10) : null;
+  const chosenVer = (requestedVer && versions.find((v) => v.version === requestedVer)) || versions[versions.length - 1];
+  activeVersionNum = chosenVer.version;
+
+  document.getElementById("lightbox-img").src = chosenVer.image;
   document.getElementById("lb-title").textContent = `${item.badge} · ${item.title}`;
   document.getElementById("lb-counter").textContent = `${activeLightboxIdx + 1} / ${activeLightboxList.length}`;
-  document.getElementById("lightbox-caption").textContent = item.subtitle || "";
+  document.getElementById("lightbox-caption").textContent =
+    versions.length > 1 ? `${chosenVer.label}${chosenVer.notes ? " — " + chosenVer.notes : ""}` : (item.subtitle || "");
 
   const jumpBtn = document.getElementById("lb-jump-3d");
   if (jumpBtn) jumpBtn.style.display = item.roomId ? "inline-flex" : "none";
@@ -1152,12 +1286,14 @@ function openLightboxAt(idx, list, opts = {}) {
   }
 
   document.getElementById("lightbox")?.classList.add("open");
+  renderVersionBar();
   renderLightboxComments();
 
   if (!opts.skipHistory) {
     const nextPatch = {
       view: "render",
       renderId: item.id,
+      version: versions.length > 1 ? activeVersionNum : null,
       cat: galleryCategory,
       fromGallery: opts.fromGallery !== undefined ? opts.fromGallery : currentNav.fromGallery,
     };
@@ -1179,6 +1315,7 @@ function stepLightbox(delta) {
 }
 
 function backFromLightbox() {
+  setCompareMode(false);
   setPinMode(false);
   cancelDraftPin();
   if (navDepth > 0 && currentNav.view === "render") {
@@ -1188,7 +1325,7 @@ function backFromLightbox() {
   // Deep-linked directly to a render with no prior history entry: go to Gallery
   document.getElementById("lightbox")?.classList.remove("open");
   openGalleryModal(galleryCategory, { skipHistory: true });
-  replaceNavState({ view: "gallery", cat: galleryCategory, renderId: null });
+  replaceNavState({ view: "gallery", cat: galleryCategory, renderId: null, version: null });
 }
 
 function closeLightbox() {
@@ -1204,6 +1341,7 @@ function setPinMode(on) {
     document.getElementById("lb-passcode-input")?.focus();
     return;
   }
+  if (on && compareMode) setCompareMode(false);
   pinMode = Boolean(on);
   document.getElementById("lb-pin-mode-btn")?.classList.toggle("active", pinMode);
   document.getElementById("lb-pin-banner")?.classList.toggle("visible", pinMode);
@@ -1473,12 +1611,13 @@ function applyNavStateFromHistory(nav) {
     const filtered = getFilteredGalleryItems();
     const list = filtered.some((it) => it.id === target.renderId) ? filtered : items;
     const idx = Math.max(0, list.findIndex((it) => it.id === target.renderId));
-    openLightboxAt(idx, list, { skipHistory: true, fromGallery: target.fromGallery !== false });
+    openLightboxAt(idx, list, { skipHistory: true, fromGallery: target.fromGallery !== false, version: target.version });
   } else if (target.view === "gallery") {
     openGalleryModal(target.cat || "all", { skipHistory: true, restoreScroll: target.galleryScroll || 0 });
   } else {
     document.getElementById("lightbox")?.classList.remove("open");
     document.getElementById("gallery-modal")?.classList.remove("open");
+    setCompareMode(false);
     setPinMode(false);
     cancelDraftPin();
     if (target.roomId && target.roomId !== state.roomId) {
@@ -1494,8 +1633,9 @@ function parseNavFromLocation() {
   const viewParam = p.get("view");
   const renderParam = p.get("render");
   const catParam = p.get("cat") || "all";
+  const verParam = p.get("v");
   if (viewParam === "render" && renderParam) {
-    return { view: "render", renderId: renderParam, cat: catParam, fromGallery: true };
+    return { view: "render", renderId: renderParam, version: verParam ? parseInt(verParam, 10) : null, cat: catParam, fromGallery: true };
   }
   if (viewParam === "gallery" || p.get("gallery") === "1") {
     return { view: "gallery", cat: catParam, renderId: null, galleryScroll: 0 };
