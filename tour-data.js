@@ -6,8 +6,8 @@ window.ROOM_DESIGN_NOTES = {
   "laundry": {
     kicker: "2ND FLOOR · LAUNDRY ROOM (A2.1 / DOOR 203)",
     title: "Upstairs Laundry & Utility Room",
-    image: "assets/laundry-room.jpg",
-    imageTag: "A5.2 · LG Washer/Dryer + Styler, Infiniti Black Counter & U.C. Hamper",
+    image: "assets/revisions/int-laundry-v2.jpg",
+    imageTag: "A5.2 · Enclosed 8'×8' Layout, LG Washer/Dryer, Infiniti Black Counter & U.C. Hamper",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "3'-0\"×6'-8\"", lbl: "Door 203 + Transom" },
@@ -40,8 +40,8 @@ window.ROOM_DESIGN_NOTES = {
   "primary-bdrm": {
     kicker: "2ND FLOOR · SOUTH SUITE (A2.1 / DOOR 209)",
     title: "Vaulted Primary Bedroom",
-    image: "assets/primary-bedroom.jpg",
-    imageTag: "A2.1 · Vaulted Ceiling, Curved SE Wallpaper Wall & Fluted Walnut Arch",
+    image: "assets/revisions/int-primary-bed-v2.jpg",
+    imageTag: "A2.1 · 4:12 Shed Ceiling, Curved SE Corner, 9'×6' South Slider N & Fluted Walnut Arch",
     dims: [
       { val: "Vaulted", lbl: "4:12 Shed Ceiling" },
       { val: "9'-0\"×6'-0\"", lbl: "South Slider N" },
@@ -57,8 +57,8 @@ window.ROOM_DESIGN_NOTES = {
   "bath-3": {
     kicker: "2ND FLOOR · PRIMARY BATH / BATH 3 (A2.1 / A5.2)",
     title: "Primary Bath Sanctuary",
-    image: "assets/primary-bath.jpg",
-    imageTag: "A5.2 · 72\" Clawfoot Tub, Double Shower & Skylight T",
+    image: "assets/revisions/int-primary-bath-v2.jpg",
+    imageTag: "A5.2 · Arched Double Shower, South Double Vanity, North Clawfoot Tub & Skylight T",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling + Skylight T" },
       { val: "7'-2\"×3'-0\"", lbl: "Shower Window P" },
@@ -88,8 +88,8 @@ window.ROOM_DESIGN_NOTES = {
   "bath-2": {
     kicker: "2ND FLOOR · BATH 2 (A2.1 / DOOR 201)",
     title: "Upstairs Bath 2 & Closet 202",
-    image: "assets/game-bath.jpg",
-    imageTag: "A5.2 · Walk-In Shower, Window R & Closet 202",
+    image: "assets/revisions/int-game-bath-v2.jpg",
+    imageTag: "A5.2 · Frameless Glass Shower w/ Bijoux Black Terrazzo Walls, Clerestory R & Closet 202",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "5'-0\"×3'-0\"", lbl: "Clerestory Win R" },
@@ -104,8 +104,8 @@ window.ROOM_DESIGN_NOTES = {
   "game-room": {
     kicker: "2ND FLOOR · NORTH LOUNGE (A2.1 / DOOR 200)",
     title: "Upstairs Game Room",
-    image: "assets/game-room.jpg",
-    imageTag: "A2.1 · 9' Flat Ceiling, Dual Workstation & 7 Windows",
+    image: "assets/revisions/int-game-room-v2.jpg",
+    imageTag: "A2.1 · Closed NW TV Corner, Dual Workstation, Door 200 & Ambient Chesapeake Bamboo",
     dims: [
       { val: "9'-0\"", lbl: "Flat Ceiling" },
       { val: "4 × Type I", lbl: "1'-6\"×6' Slot Wins" },
@@ -150,8 +150,8 @@ window.ROOM_DESIGN_NOTES = {
   "reading-nook": {
     kicker: "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
     title: "Reading Nook",
-    image: "assets/revisions/int-reading-v2.jpg",
-    imageTag: "A5.1 · Curved NE Built-In Shelving & Twin 10' Glass Blocks V",
+    image: "assets/revisions/int-reading-v3.jpg",
+    imageTag: "A5.1 · Left Glass-Block Flush to FP Wall, Full-Height to Ceiling & Curved NE Shelving",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "2 × 1'-4\"×10'", lbl: "Glass Blocks V" },
@@ -166,8 +166,8 @@ window.ROOM_DESIGN_NOTES = {
   "powder": {
     kicker: "1ST FLOOR · POOL / POWDER BATH (A2.0 / DOORS 104 & 105)",
     title: "Pool / Powder Bath",
-    image: "assets/revisions/int-pool-bath-v2.jpg",
-    imageTag: "A5.1 · Rework Burgundy Wainscot, Marigold Metallic & Savoy Hive Floor",
+    image: "assets/revisions/int-pool-bath-v3.jpg",
+    imageTag: "A5.1 · Twin 2-Block Glass-Block Slots Behind Vanity, Rework Burgundy & Marigold Metallic",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "Pocket 104", lbl: "3'×8' + Transom" },
@@ -181,8 +181,8 @@ window.ROOM_DESIGN_NOTES = {
   "office": {
     kicker: "1ST FLOOR · NW STUDY (A2.0 / DOORS 101 & 102)",
     title: "Downstairs Study / Office",
-    image: "assets/revisions/int-office-v2.jpg",
-    imageTag: "A2.0 · Arched Door 101, Windows A/G & Ambient Chesapeake Bamboo",
+    image: "assets/revisions/int-office-v3.jpg",
+    imageTag: "A2.0 · True CAD Curved NE Alcove, Twin North Wins A, West Win G & Chesapeake Bamboo",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "2 × 1'-6\"×5'", lbl: "North Windows A" },
@@ -197,8 +197,8 @@ window.ROOM_DESIGN_NOTES = {
   "bath-1": {
     kicker: "1ST FLOOR · BATH 1 & CLOSET 103 (A2.0 / A5.1)",
     title: "Office Bath (Bath 1) & Hall Closet",
-    image: "assets/revisions/int-office-bath-v2.jpg",
-    imageTag: "A5.1 · Fenix Nero Ingo Vanity, Nero Velluto Shower & Full Green Tile Floor",
+    image: "assets/revisions/int-office-bath-v3.jpg",
+    imageTag: "A5.1 · Curbless Green Floor, Full-Width Flush Clerestory F & Porcelanosa Deco Nero Velluto",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "5'-0\"×3'-0\"", lbl: "Clerestory Win F" },
@@ -227,8 +227,8 @@ window.ROOM_DESIGN_NOTES = {
   "kitchen": {
     kicker: "1ST FLOOR · KITCHEN (A2.0 / A5.0)",
     title: "Kitchen & 10'-4\" Island",
-    image: "assets/kitchen-avocatus.jpg",
-    imageTag: "A5.0 · Waterfall Island, Appliance Wall & Mud Entry 110",
+    image: "assets/revisions/int-kitchen-v2.jpg",
+    imageTag: "A5.0 · Coffee Bar Left of Fridge, Fenix Nero Ingo Drawers, Walnut Wet-Bar Uppers & Tambour Island",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "10'-4\"×4'-1\"", lbl: "Center Island" },
@@ -243,8 +243,8 @@ window.ROOM_DESIGN_NOTES = {
   "dining": {
     kicker: "1ST FLOOR · CURVED BAY (A2.0 / DOOR 109)",
     title: "Curved Dining Bay",
-    image: "assets/dining-banquette.jpg",
-    imageTag: "A5.0 · 4× Curved Windows D, Pool Window C & Patio Door 109",
+    image: "assets/revisions/int-dining-v2.jpg",
+    imageTag: "A5.0 · 90° North Win C, Rounded Tambour Island End, Infiniti Black Range Wall & Chesapeake Bamboo",
     dims: [
       { val: "4 × 2'-9\"×7'", lbl: "Curved Glass D" },
       { val: "3'-0\"×10'-0\"", lbl: "North Pool Win C" },
@@ -258,8 +258,8 @@ window.ROOM_DESIGN_NOTES = {
   "mud-room": {
     kicker: "1ST FLOOR · MUD ROOM & KENNELS (A2.0 / DOORS 110–112)",
     title: "Mud Room, Pantry & Dog Kennel",
-    image: "assets/mud-room.jpg",
-    imageTag: "A5.1 · 12' Glass-Block Ribbon U, U.C. Dog Kennel & Built-In Feeding Niche",
+    image: "assets/revisions/int-mud-v2.jpg",
+    imageTag: "A5.1 · True Galley CAD Layout, 12' Glass-Block Ribbon U, 30\" Fridge & Dog Kennel",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "12'-0\"×2'-0\"", lbl: "Glass-Block Win U" },
@@ -300,8 +300,8 @@ window.ROOM_DESIGN_NOTES = {
   "adu-living": {
     kicker: "DETACHED ADU · LIVING & KITCHENETTE (A2.0 / D300–302)",
     title: "ADU Living, Kitchenette & W/D",
-    image: "assets/adu-suite.jpg",
-    imageTag: "A5.2 · 607 SF Detached 1-Bedroom Suite (-1'-6\" FFE)",
+    image: "assets/revisions/int-adu-v2.jpg",
+    imageTag: "A5.2 · True CAD Layout: East Linear Kitchenette, North Arched Bar Niche & W/D Closet",
     dims: [
       { val: "607 SF", lbl: "Total ADU Area" },
       { val: "10'-0\"", lbl: "Ceiling Height" },
@@ -343,8 +343,8 @@ window.ROOM_DESIGN_NOTES = {
   "pool-courtyard": {
     kicker: "EXTERIOR · EAST COURTYARD & NORTH FACADE (A1.0 / A3.0)",
     title: "Full Property & Raised D-Pool",
-    image: "assets/pool-courtyard.jpg",
-    imageTag: "A1.0 · Raised D-Shaped Pool & Courtyard Massing",
+    image: "assets/revisions/ext-courtyard-v2.jpg",
+    imageTag: "A1.0 · Matte Black 2nd-Story Board & Batten Band & Raised D-Shaped Pool",
     dims: [
       { val: "4,004 SF", lbl: "Total FAR (Main+ADU)" },
       { val: "33 Doors", lbl: "100–306 Schedule" },
@@ -401,9 +401,25 @@ window.RENDER_GALLERY_ITEMS = [
     category: "exterior",
     badge: "A1.0 · COURTYARD",
     title: "East Courtyard & Raised D-Pool",
-    subtitle: "Dragon-scale tiled raised D-shaped plunge pool, breeze-block screen & twin arched living room doors",
-    image: "assets/pool-courtyard.jpg",
-    roomId: "pool-courtyard"
+    subtitle: "Matte black 2nd-story vertical board & batten band, dragon-scale raised D-pool, breeze-block screen & arched doors",
+    image: "assets/revisions/ext-courtyard-v2.jpg",
+    roomId: "pool-courtyard",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/pool-courtyard.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · Black 2nd-Story B&B",
+        date: "2026-12-10",
+        image: "assets/revisions/ext-courtyard-v2.jpg",
+        notes: "Updated 2nd-story siding band to matte black vertical board-and-batten per exterior plans (Kelsey's request)"
+      }
+    ]
   },
 
   // 2nd Floor Interior Concept Renders (6)
@@ -412,18 +428,50 @@ window.RENDER_GALLERY_ITEMS = [
     category: "second",
     badge: "2ND FL · A2.1",
     title: "Vaulted Primary Bedroom",
-    subtitle: "4:12 wood ceiling, gothic damask wallpaper on curved SE wall, fluted walnut arch & twin pocket doors 207/208",
-    image: "assets/primary-bedroom.jpg",
-    roomId: "primary-bdrm"
+    subtitle: "Single-slope 4:12 walnut shed ceiling, curved SE foreground corner, 9'×6' South slider N, fluted walnut arch & twin pocket doors 207/208",
+    image: "assets/revisions/int-primary-bed-v2.jpg",
+    roomId: "primary-bdrm",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/primary-bedroom.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout & Shed Vault",
+        date: "2026-12-10",
+        image: "assets/revisions/int-primary-bed-v2.jpg",
+        notes: "Corrected layout to A2.1 CAD plan: true single-slope 4:12 walnut shed ceiling (not gable), curved SE corner in foreground, 9'×6' slider N on South/left wall, twin pocket doors 207/208 flanking headboard, and Ambient Chesapeake bamboo floors (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-primary-bath",
     category: "second",
     badge: "2ND FL · A5.2",
     title: "Primary Bath Sanctuary (Bath 3)",
-    subtitle: "72\" black clawfoot tub under Skylight T, B&W star-and-cross mosaic floor & double walk-in shower",
-    image: "assets/primary-bath.jpg",
-    roomId: "bath-3"
+    subtitle: "Arched double walk-in shower w/ flanking walnut shelving, South double vanity + makeup L-return, North 72\" black tub under Skylight T & B&W mosaic",
+    image: "assets/revisions/int-primary-bath-v2.jpg",
+    roomId: "bath-3",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/primary-bath.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-primary-bath-v2.jpg",
+        notes: "Corrected layout to A2.1/A5.2 CAD plans: arched double shower w/ bench + clerestory P + flanking shelving on West wall, South double vanity + L-return makeup counter + Closet Door 206 on left, North 72\" black tub alcove w/ arched niche under Skylight T + WC Door 205 on right (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-primary-closet",
@@ -439,27 +487,75 @@ window.RENDER_GALLERY_ITEMS = [
     category: "second",
     badge: "2ND FL · A5.2",
     title: "Upstairs Laundry & Utility Room",
-    subtitle: "Side-by-side graphite washer/dryer + steam closet, leathered Infiniti Black counter & pull-out hamper",
-    image: "assets/laundry-room.jpg",
-    roomId: "laundry"
+    subtitle: "Enclosed 8'×8' CAD layout (single hall Door 203), side-by-side graphite W/D, Infiniti Black counter, walnut uppers/lowers, W.H. closet & ironing board",
+    image: "assets/revisions/int-laundry-v2.jpg",
+    roomId: "laundry",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/laundry-room.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Enclosed Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-laundry-v2.jpg",
+        notes: "Corrected layout to A2.1/A5.2 CAD plans: removed erroneous exterior glass doors, enclosed ~8'×8' room w/ single East hall Door 203, West side-by-side W/D + hanging niche, South hamper cabinetry, North W.H. closet + recessed ironing board & central floor drain (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-game-room",
     category: "second",
     badge: "2ND FL · A2.1",
     title: "Upstairs Game Room",
-    subtitle: "9' perimeter LED cove, tambour reed wainscot, 3D sculpted wave wall & built-in dual workstation",
-    image: "assets/game-room.jpg",
-    roomId: "game-room"
+    subtitle: "Closed NW corner behind TV (no open hallway), twin North slot windows I, 3D wave wall, dual gaming workstation, Door 200 & Chesapeake bamboo",
+    image: "assets/revisions/int-game-room-v2.jpg",
+    roomId: "game-room",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/game-room.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · Closed Corner & CAD Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-game-room-v2.jpg",
+        notes: "Removed erroneous open hallway corner behind TV; matched A2.1 CAD layout with solid NW corner, casement S + slot I on West TV wall, twin North slot windows I, East dual workstation, private Door 200 w/ transom, and Ambient Chesapeake bamboo floors (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-game-bath",
     category: "second",
     badge: "2ND FL · A5.2",
     title: "Game Bath (Bath 2)",
-    subtitle: "Bijoux Black terrazzo 24\"×48\" slabs, glass-brick walk-in shower & clerestory window R",
-    image: "assets/game-bath.jpg",
-    roomId: "bath-2"
+    subtitle: "Frameless clear glass shower (no glass blocks) w/ Bijoux Black terrazzo 24\"×48\" shower walls, solid matte charcoal floor, clerestory R & Closet 202",
+    image: "assets/revisions/int-game-bath-v2.jpg",
+    roomId: "bath-2",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/game-bath.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout, Terrazzo Walls & Clear Glass",
+        date: "2026-12-10",
+        image: "assets/revisions/int-game-bath-v2.jpg",
+        notes: "Corrected layout to A2.1/A5.2 CAD plans (South vanity + toilet, full-width West shower w/ clerestory R, North Closet 202), moved Bijoux Black terrazzo onto shower walls only (matte dark charcoal floor), and replaced glass blocks with frameless clear glass (Kelsey's request)"
+      }
+    ]
   },
 
   // 1st Floor & Detached ADU Interior Concept Renders (10)
@@ -493,8 +589,8 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Reading Nook",
-    subtitle: "Moody gothic damask wallpaper, curved NE built-in walnut bookshelves, twin 10' glass blocks V & linear hearth",
-    image: "assets/revisions/int-reading-v2.jpg",
+    subtitle: "Left glass-block slot flush against fireplace wall, both slots full-height to 10' ceiling, curved NE walnut bookshelves & Chesapeake bamboo",
+    image: "assets/revisions/int-reading-v3.jpg",
     roomId: "reading-nook",
     versions: [
       {
@@ -510,6 +606,13 @@ window.RENDER_GALLERY_ITEMS = [
         date: "2026-12-10",
         image: "assets/revisions/int-reading-v2.jpg",
         notes: "Corrected room layout to match A2.0/A5.1 CAD plans: linear FP on West wall, twin 10' glass-block slots V on North wall above bench, and curved NE floor-to-ceiling walnut bookshelves (Kelsey's request)"
+      },
+      {
+        version: 3,
+        label: "v3 · Flush Corner & Ceiling Glass Blocks",
+        date: "2026-12-10",
+        image: "assets/revisions/int-reading-v3.jpg",
+        notes: "Moved left glass-block slot flush tight against the left fireplace wall corner and extended both glass-block windows all the way flush to the 10' ceiling with zero drywall header (Kelsey's request)"
       }
     ]
   },
@@ -518,8 +621,8 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Pool / Powder Bath",
-    subtitle: "Rework Burgundy 3×12 wainscot + bullnose, Marigold Garnet Red metallic upper tile, Ann Sacks Savoy Hive bronze floor & pocket door 104",
-    image: "assets/revisions/int-pool-bath-v2.jpg",
+    subtitle: "Twin 2-block full-height glass-block slots behind floating East vanity (no window over toilet), Rework Burgundy wainscot & Marigold metallic upper",
+    image: "assets/revisions/int-pool-bath-v3.jpg",
     roomId: "powder",
     versions: [
       {
@@ -535,6 +638,13 @@ window.RENDER_GALLERY_ITEMS = [
         date: "2026-12-10",
         image: "assets/revisions/int-pool-bath-v2.jpg",
         notes: "Corrected room layout to match A2.0/A5.1 CAD plans (floating East vanity, single 16\" glass-block slot V, North toilet, West pocket door 104) with Rework Burgundy wainscot + bullnose, Marigold Garnet Red metallic upper tile, and Ann Sacks Savoy Hive bronze metallic floor (Kelsey's request)"
+      },
+      {
+        version: 3,
+        label: "v3 · Twin East Glass-Block Slots",
+        date: "2026-12-10",
+        image: "assets/revisions/int-pool-bath-v3.jpg",
+        notes: "Removed window on toilet wall and added two 2-block-wide floor-to-ceiling glass-block windows behind the floating vanity on the right wall (Kelsey's request)"
       }
     ]
   },
@@ -543,8 +653,8 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A2.0",
     title: "Study / Downstairs Office",
-    subtitle: "Arched walnut door 101, curved NE corner w/ twin North windows A, West window G, floating walnut desk & Ambient Chesapeake bamboo floors",
-    image: "assets/revisions/int-office-v2.jpg",
+    subtitle: "True A2.0 CAD curved NE alcove w/ 2nd North window A, West window G + sofa, East desk + deep 33\" arched door 101 & Chesapeake bamboo",
+    image: "assets/revisions/int-office-v3.jpg",
     roomId: "office",
     versions: [
       {
@@ -560,6 +670,13 @@ window.RENDER_GALLERY_ITEMS = [
         date: "2026-12-10",
         image: "assets/revisions/int-office-v2.jpg",
         notes: "Corrected room layout to match A2.0 CAD plan (West window G + sofa, twin North windows A + curved NE corner, East desk + arched door 101) and updated flooring to Ambient Chesapeake bamboo (Kelsey's request)"
+      },
+      {
+        version: 3,
+        label: "v3 · True Curved NE Alcove",
+        date: "2026-12-10",
+        image: "assets/revisions/int-office-v3.jpg",
+        notes: "Rebuilt from scratch to match A2.0 CAD geometry: outward-curving NE alcove holding 2nd narrow North window A, West casement G + sofa, East desk + deep 33\" arched entry Door 101, and Ambient Chesapeake bamboo floors (Kelsey's request)"
       }
     ]
   },
@@ -568,8 +685,8 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Office Bath (Bath 1)",
-    subtitle: "Fenix Nero Ingo matte black vanity w/ Avocatus top, Porcelanosa Nero Velluto + 3D chevron shower, clerestory F & full emerald floor tile",
-    image: "assets/revisions/int-office-bath-v2.jpg",
+    subtitle: "Curbless green herringbone floor, full-width clerestory F flush to ceiling, Porcelanosa Deco Nero Velluto back wall & Fenix Nero Ingo vanity",
+    image: "assets/revisions/int-office-bath-v3.jpg",
     roomId: "bath-1",
     versions: [
       {
@@ -585,6 +702,13 @@ window.RENDER_GALLERY_ITEMS = [
         date: "2026-12-10",
         image: "assets/revisions/int-office-bath-v2.jpg",
         notes: "Corrected layout to match A2.0/A5.1 CAD plans (East vanity + toilet + shower bench, South-West clerestory shower, West Closet 103), extended green herringbone floor tile throughout, added Porcelanosa Nero Velluto shower walls & Fenix Nero Ingo vanity cabinets (Kelsey's request)"
+      },
+      {
+        version: 3,
+        label: "v3 · Curbless, Flush Clerestory & Deco Nero Velluto",
+        date: "2026-12-10",
+        image: "assets/revisions/int-office-bath-v3.jpg",
+        notes: "Made shower curbless with continuous green floor tile, widened clerestory window F full-width and flush to ceiling, and applied Porcelanosa Deco Nero Velluto 3D geometric tile to the back wall under the window with smooth Nero Velluto on side walls (Kelsey's request)"
       }
     ]
   },
@@ -625,35 +749,99 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Kitchen & Avocatus Quartzite Island",
-    subtitle: "10'-4\" Avocatus green quartzite island w/ tambour reed base, vertical black-stained walnut & dark bronze",
-    image: "assets/kitchen-avocatus.jpg",
-    roomId: "kitchen"
+    subtitle: "Coffee bar w/ Nespresso left of fridge, Fenix Nero Ingo drawers under TV/bookcase, walnut wet-bar uppers, reeded black tambour island & Chesapeake bamboo",
+    image: "assets/revisions/int-kitchen-v2.jpg",
+    roomId: "kitchen",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/kitchen-avocatus.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · Coffee Bar, Drawers, Walnut Uppers & Tambour",
+        date: "2026-12-10",
+        image: "assets/revisions/int-kitchen-v2.jpg",
+        notes: "Added Fenix Nero Ingo drawers under TV/bookcase, coffee bar + Nespresso to left of fridge, walnut upper cabinets above wet bar, matte black reeded tambour island support, and Ambient Chesapeake bamboo floors (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-dining",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Curved Dining Banquette",
-    subtitle: "Built-in Crypton curved bench beneath 4× curved windows D, Wenge table & 3× faceted pendants",
-    image: "assets/dining-banquette.jpg",
-    roomId: "dining"
+    subtitle: "Crisp 90° North corner w/ window C, landscaped courtyard view (no pool), rounded tambour island end, Infiniti Black range wall & Chesapeake bamboo",
+    image: "assets/revisions/int-dining-v2.jpg",
+    roomId: "dining",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/dining-banquette.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · 90° Corner, Rounded Island & Infiniti Black",
+        date: "2026-12-10",
+        image: "assets/revisions/int-dining-v2.jpg",
+        notes: "Squared left corner to 90° w/ tall narrow North window C, removed pool outside curved windows D, rounded island end w/ black reeded tambour base, updated range counter/backsplash to Infiniti Black leathered quartzite, and matched Ambient Chesapeake bamboo floors (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-mud",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Mud Room, Pantry & Dog Station",
-    subtitle: "12'×2' glass-block ribbon U, matte Fenix & walnut pantry, U.C. dog kennel & recessed bowl alcove",
-    image: "assets/mud-room.jpg",
-    roomId: "mud-room"
+    subtitle: "True A2.0/A5.1 galley layout: left closets + dog kennel + yard Door 111, straight Kitchen Door 110, right 30\" fridge + 12'×2' glass-block ribbon U",
+    image: "assets/revisions/int-mud-v2.jpg",
+    roomId: "mud-room",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/mud-room.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Galley Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-mud-v2.jpg",
+        notes: "Corrected room layout to A2.0/A5.1 CAD plans: left coat/mop closets + undercounter dog kennel + yard Door 111, straight-ahead Kitchen Double Door 110 w/ transom, right 30\" fridge + 12'×2' glass-block ribbon U + charcoal/walnut pantry cabinetry (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-adu",
     category: "first",
     badge: "DETACHED ADU · A5.2",
     title: "Detached Rear ADU Living & Kitchenette",
-    subtitle: "Two-tone matte Fenix cabinetry, Black Diamond stone, stainless suite & twin 10' glass-block slots V",
-    image: "assets/adu-suite.jpg",
-    roomId: "adu-living"
+    subtitle: "True A2.0/A5.2 CAD layout: East linear kitchenette, North arched bar niche w/ W/D closet + hall passage, West patio doors & Chesapeake bamboo",
+    image: "assets/revisions/int-adu-v2.jpg",
+    roomId: "adu-living",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/adu-suite.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-adu-v2.jpg",
+        notes: "Corrected layout to A2.0/A5.2 CAD plans: East wall linear kitchenette + Entry Door 300, North arched bar niche flanked by W/D closet Door 302 and open bedroom/bath hallway, West exterior patio Door 301 + sidelites, and Ambient Chesapeake bamboo floors (Kelsey's request)"
+      }
+    ]
   }
 ];
