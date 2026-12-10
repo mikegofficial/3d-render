@@ -50,34 +50,99 @@ def parse_iso(ts):
         return None
 
 
+def is_bot_message(c):
+    """Return True for automated Antigravity replies (including legacy Batch 0/1 IDs)."""
+    author = str(c.get("author", "")).strip().lower()
+    cid = str(c.get("id", "")).strip()
+    if author in {"antigravity", "bot", "assistant"}:
+        return True
+    if cid.endswith("_auto") or cid.endswith("_ag") or cid == "r_1796688733000_v2liv":
+        return True
+    return False
+
+
+def _sort_key(c):
+    parsed = parse_iso(c.get("created_at"))
+    return (parsed or dt.datetime.min.replace(tzinfo=dt.timezone.utc), str(c.get("id", "")))
+
+
+def _msg_summary(c):
+    return {
+        "id": c.get("id"),
+        "created_at": c.get("created_at"),
+        "author": c.get("author"),
+        "body": c.get("body"),
+    }
+
+
 def find_pending(comments, include_replied=False):
-    replied_ids = {str(c.get("parent_id", "")) for c in comments if c.get("parent_id")}
-    pending = []
+    """Return open threads whose latest message(s) are from a human (Kelsey or Mike)."""
+    roots = {}
+    replies_by_root = {}
     for c in comments:
-        if c.get("parent_id"):
+        pid = str(c.get("parent_id") or "").strip()
+        if pid:
+            replies_by_root.setdefault(pid, []).append(c)
+        else:
+            cid = str(c.get("id") or "").strip()
+            if cid:
+                roots[cid] = c
+
+    pending = []
+    for root_id, root in roots.items():
+        if root.get("resolved"):
             continue
-        if c.get("resolved"):
+        replies = sorted(replies_by_root.get(root_id, []), key=_sort_key)
+        thread = [root] + replies
+
+        last_bot_idx = -1
+        for idx, msg in enumerate(thread):
+            if is_bot_message(msg):
+                last_bot_idx = idx
+
+        new_messages = [m for m in thread[last_bot_idx + 1:] if not is_bot_message(m)]
+        if not new_messages and not include_replied:
             continue
-        author = str(c.get("author", "")).strip().lower()
-        if author == "mike" and not include_replied:
-            continue
-        if not include_replied and str(c.get("id", "")) in replied_ids:
-            continue
-        pending.append(c)
+
+        latest_msg = new_messages[-1] if new_messages else thread[-1]
+        kind = "follow_up_reply" if last_bot_idx >= 0 else "new_comment"
+        pending.append({
+            "id": root_id,
+            "root_id": root_id,
+            "target": str(root.get("target") or "unknown"),
+            "kind": kind,
+            "created_at": root.get("created_at"),
+            "latest_created_at": latest_msg.get("created_at"),
+            "latest_id": latest_msg.get("id"),
+            "author": latest_msg.get("author"),
+            "x": root.get("x"),
+            "y": root.get("y"),
+            "body": "\n".join(str(m.get("body") or "").strip() for m in (new_messages or [root])),
+            "new_messages": [_msg_summary(m) for m in new_messages],
+            "thread_history": [_msg_summary(m) for m in thread],
+        })
+
+    pending.sort(key=lambda item: parse_iso(item.get("latest_created_at")) or dt.datetime.min.replace(tzinfo=dt.timezone.utc))
     return pending
 
 
 def group_by_target(pending):
     grouped = {}
-    for c in pending:
-        tgt = str(c.get("target") or "unknown")
+    for item in pending:
+        tgt = item["target"]
         grouped.setdefault(tgt, []).append({
-            "id": c.get("id"),
-            "created_at": c.get("created_at"),
-            "author": c.get("author"),
-            "x": c.get("x"),
-            "y": c.get("y"),
-            "body": c.get("body"),
+            "id": item["root_id"],
+            "root_id": item["root_id"],
+            "kind": item["kind"],
+            "created_at": item["created_at"],
+            "latest_created_at": item["latest_created_at"],
+            "latest_id": item["latest_id"],
+            "author": item["author"],
+            "x": item["x"],
+            "y": item["y"],
+            "body": item["body"],
+            "new_messages": item["new_messages"],
+            "thread_history": item["thread_history"],
         })
     return grouped
 
@@ -93,13 +158,13 @@ def seconds_until_active_window(now_local, start_hour, end_hour):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Watch for un-replied 2D render comments.")
+    ap = argparse.ArgumentParser(description="Watch for un-replied 2D render comments and follow-up replies.")
     ap.add_argument("--interval", type=int, default=600, help="Poll interval in seconds (default: 600)")
-    ap.add_argument("--debounce", type=int, default=600, help="Quiet window in seconds after latest comment (default: 600)")
+    ap.add_argument("--debounce", type=int, default=600, help="Quiet window in seconds after latest comment/reply (default: 600)")
     ap.add_argument("--start-hour", type=int, default=8, help="Active window start hour PT (default: 8)")
     ap.add_argument("--end-hour", type=int, default=21, help="Active window end hour PT (default: 21)")
     ap.add_argument("--once", action="store_true", help="Check once and exit immediately")
-    ap.add_argument("--include-replied", action="store_true", help="Include already-replied open comments (for testing)")
+    ap.add_argument("--include-replied", action="store_true", help="Include already-replied open threads (for testing)")
     args = ap.parse_args()
 
     while True:
@@ -122,22 +187,25 @@ def main():
 
         if pending:
             now_utc = dt.datetime.now(dt.timezone.utc)
-            parsed_times = [parse_iso(c.get("created_at")) for c in pending]
+            parsed_times = [parse_iso(item.get("latest_created_at")) for item in pending]
             valid_times = [t for t in parsed_times if t is not None]
             newest = max(valid_times) if valid_times else None
             age_sec = int((now_utc - newest).total_seconds()) if newest else args.debounce
 
             if args.once or age_sec >= args.debounce:
+                follow_up_count = sum(1 for p in pending if p["kind"] == "follow_up_reply")
                 out = {
                     "ok": True,
                     "pending_count": len(pending),
+                    "new_comment_count": len(pending) - follow_up_count,
+                    "follow_up_reply_count": follow_up_count,
                     "newest_age_seconds": age_sec,
                     "checked_at_pt": now_local.isoformat(timespec="seconds"),
                     "by_render": group_by_target(pending),
                 }
                 print(json.dumps(out, indent=2))
                 return 0
-            # Quiet window not met yet: check again in 2 minutes so multi-pin sessions batch cleanly
+            # Quiet window not met yet: check again in 2 minutes so multi-pin/reply sessions batch cleanly
             wait_sec = max(30, min(120, args.debounce - age_sec + 5))
             time.sleep(wait_sec)
             continue
@@ -146,6 +214,8 @@ def main():
             print(json.dumps({
                 "ok": True,
                 "pending_count": 0,
+                "new_comment_count": 0,
+                "follow_up_reply_count": 0,
                 "checked_at_pt": now_local.isoformat(timespec="seconds"),
                 "by_render": {},
             }, indent=2))
