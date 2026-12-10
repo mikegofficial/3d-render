@@ -58,7 +58,7 @@ window.ROOM_DESIGN_NOTES = {
   "primary-bdrm": {
     "kicker": "2ND FLOOR · SOUTH SUITE (A2.1 / DOOR 209)",
     "title": "Vaulted Primary Bedroom",
-    "image": "assets/revisions/int-primary-bed-v3.jpg",
+    "image": "assets/revisions/int-primary-bed-v4.jpg",
     "imageTag": "A2.1 · 4:12 Shed Ceiling, Curved SE Corner, 9'×6' South Slider N & Fluted Walnut Arch",
     "dims": [
       {
@@ -84,7 +84,7 @@ window.ROOM_DESIGN_NOTES = {
   "bath-3": {
     "kicker": "2ND FLOOR · PRIMARY BATH / BATH 3 (A2.1 / A5.2)",
     "title": "Primary Bath Sanctuary",
-    "image": "assets/revisions/int-primary-bath-v3.jpg",
+    "image": "assets/revisions/int-primary-bath-v4.jpg",
     "imageTag": "A5.2 · Arched Double Shower, South Double Vanity, North Clawfoot Tub & Skylight T",
     "dims": [
       {
@@ -158,7 +158,7 @@ window.ROOM_DESIGN_NOTES = {
   "game-room": {
     "kicker": "2ND FLOOR · NORTH LOUNGE (A2.1 / DOOR 200)",
     "title": "Upstairs Game Room",
-    "image": "assets/revisions/int-game-room-v3.jpg",
+    "image": "assets/revisions/int-game-room-v4.jpg",
     "imageTag": "A2.1 · Closed NW TV Corner, Dual Workstation, Door 200 & Ambient Chesapeake Bamboo",
     "dims": [
       {
@@ -231,7 +231,7 @@ window.ROOM_DESIGN_NOTES = {
   "reading-nook": {
     "kicker": "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
     "title": "Reading Nook",
-    "image": "assets/revisions/int-reading-v4.jpg",
+    "image": "assets/revisions/int-reading-v5.jpg",
     "imageTag": "A5.1 · Left Glass-Block Flush to FP Wall, Full-Height to Ceiling & Curved NE Shelving",
     "dims": [
       {
@@ -256,7 +256,7 @@ window.ROOM_DESIGN_NOTES = {
   "powder": {
     "kicker": "1ST FLOOR · POOL / POWDER BATH (A2.0 / DOORS 104 & 105)",
     "title": "Pool / Powder Bath",
-    "image": "assets/revisions/int-pool-bath-v4.jpg",
+    "image": "assets/revisions/int-pool-bath-v5.jpg",
     "imageTag": "A5.1 · Twin 2-Block Glass-Block Slots Behind Vanity, Rework Burgundy & Marigold Metallic",
     "dims": [
       {
@@ -305,7 +305,7 @@ window.ROOM_DESIGN_NOTES = {
   "bath-1": {
     "kicker": "1ST FLOOR · BATH 1 & CLOSET 103 (A2.0 / A5.1)",
     "title": "Office Bath (Bath 1) & Hall Closet",
-    "image": "assets/revisions/int-office-bath-v4.jpg",
+    "image": "assets/revisions/int-office-bath-v5.jpg",
     "imageTag": "A5.1 · Curbless Green Floor, Full-Width Flush Clerestory F & Porcelanosa Deco Nero Velluto",
     "dims": [
       {
@@ -402,7 +402,7 @@ window.ROOM_DESIGN_NOTES = {
   "mud-room": {
     "kicker": "1ST FLOOR · MUD ROOM & KENNELS (A2.0 / DOORS 110–112)",
     "title": "Mud Room, Pantry & Dog Kennel",
-    "image": "assets/revisions/int-mud-v3.jpg",
+    "image": "assets/revisions/int-mud-v4.jpg",
     "imageTag": "A5.1 · True Galley CAD Layout, 12' Glass-Block Ribbon U, 30\" Fridge & Dog Kennel",
     "dims": [
       {
@@ -471,7 +471,7 @@ window.ROOM_DESIGN_NOTES = {
   "adu-living": {
     "kicker": "DETACHED ADU · LIVING & KITCHENETTE (A2.0 / D300–302)",
     "title": "ADU Living, Kitchenette & W/D",
-    "image": "assets/revisions/int-adu-v3.jpg",
+    "image": "assets/revisions/int-adu-v4.jpg",
     "imageTag": "A5.2 · True CAD Layout: East Linear Kitchenette, North Arched Bar Niche & W/D Closet",
     "dims": [
       {
@@ -632,8 +632,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A2.1",
     "title": "Vaulted Primary Bedroom",
-    "subtitle": "Vaulted ceiling lowest at bed wall w/ centered walnut slat ribbon (no arch), concave SE corner, zero right-wall windows & Chesapeake bamboo",
-    "image": "assets/revisions/int-primary-bed-v3.jpg",
+    "subtitle": "Concave SE foreground wall (zero convex column), vaulted ceiling lowest at bed wall, centered walnut slat ribbon & dark Ambient Chesapeake bamboo",
+    "image": "assets/revisions/int-primary-bed-v4.jpg",
     "roomId": "primary-bdrm",
     "versions": [
       {
@@ -656,6 +656,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-primary-bed-v3.jpg",
         "notes": "Reversed SE wall curve to concave, removed right-wall windows, removed archway behind bed, limited ceiling wood slats to bed-panel width, and sloped vaulted ceiling upward from lowest point at headboard wall toward viewer (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · True Concave SE Curve & Rich Dark Chesapeake Bamboo",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-primary-bed-v4.jpg",
+        "notes": "Eliminated the convex foreground pillar so the SE corner sweeps concavely, and updated flooring to true rich dark-brown Ambient Chesapeake strand-woven bamboo (Kelsey's request)"
       }
     ]
   },
@@ -664,8 +671,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A5.2",
     "title": "Primary Bath Sanctuary (Bath 3)",
-    "subtitle": "Narrower arched shower doorway w/ plaster piers + flanking walnut shelves, continuous flat right wall (no tub alcove) to WC Door 205 & Skylight T",
-    "image": "assets/revisions/int-primary-bath-v3.jpg",
+    "subtitle": "Centered skylight, arched wall niche behind Lena 72\" black clawfoot tub, heated vertical towel bars, wider shower behind archway & clean near-left floor",
+    "image": "assets/revisions/int-primary-bath-v4.jpg",
     "roomId": "bath-3",
     "versions": [
       {
@@ -688,6 +695,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-primary-bath-v3.jpg",
         "notes": "Narrowed arched shower doorway with solid piers on both sides and removed the bathtub alcove so the right wall behind the tub runs continuously flat to WC Door 205 (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · Lena Black Clawfoot Tub, Arched Niche, Centered Skylight & Heated Bars",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-primary-bath-v4.jpg",
+        "notes": "Added arched wall niche in flat right wall behind Signature Hardware Lena 72\" black clawfoot tub with black legs, moved skylight to center of ceiling, swapped towel hooks for heated vertical bars, emphasized wider shower behind archway, and removed foreground makeup vanity (Kelsey's request)"
       }
     ]
   },
@@ -737,8 +751,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A2.1",
     "title": "Upstairs Game Room",
-    "subtitle": "v2 CAD layout (closed NW corner, Door 200, dual workstation) wrapped in v1 organic 3D dark wave walls + LED wainscot ledge & Chesapeake bamboo",
-    "image": "assets/revisions/int-game-room-v3.jpg",
+    "subtitle": "Matching vertical slot windows flanking TV, back-left & back-right corner windows, organic 3D wave walls & dark Ambient Chesapeake bamboo",
+    "image": "assets/revisions/int-game-room-v4.jpg",
     "roomId": "game-room",
     "versions": [
       {
@@ -761,6 +775,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-game-room-v3.jpg",
         "notes": "Combined v2's CAD room layout with v1's continuous organic 3D sculpted dark wave walls, concealed LED wainscot ledge, and black reeded tambour wainscoting (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · Corner Slot Windows, Matching TV Slots & Dark Chesapeake Bamboo",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-game-room-v4.jpg",
+        "notes": "Matched left TV window to narrow vertical slot, moved back windows to back-left corner and back-right corner at end of desk, and updated flooring to rich dark Ambient Chesapeake bamboo (Kelsey's request)"
       }
     ]
   },
@@ -826,8 +847,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Reading Nook",
-    "subtitle": "Compact v2 narrow room proportions, zero left-wall window, twin 2-block-wide slots flush to ceiling with left slot tight against fireplace corner",
-    "image": "assets/revisions/int-reading-v4.jpg",
+    "subtitle": "Window bench stopping cleanly at full-height floor-to-ceiling curved bookshelves, gothic damask wallpaper on fireplace wall too & flush 2-block windows",
+    "image": "assets/revisions/int-reading-v5.jpg",
     "roomId": "reading-nook",
     "versions": [
       {
@@ -857,6 +878,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-reading-v4.jpg",
         "notes": "Restored compact narrow v2 layout with zero window on left fireplace wall, kept both back-wall glass-block windows strictly 2 blocks wide and flush to the 10' ceiling, and slid the left slot 100% flush tight against the left fireplace wall corner (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · Floor-to-Ceiling Bookshelves & Damask Wallpaper on Fireplace Wall",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-reading-v5.jpg",
+        "notes": "Stopped the window bench at the bookshelves so the curved bookshelves run all the way to the floor, and wrapped the dark gothic damask wallpaper onto the left fireplace wall as well (Kelsey's request)"
       }
     ]
   },
@@ -865,8 +893,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Pool / Powder Bath",
-    "subtitle": "True narrow 5'-6\" powder bath w/ both 2-block-wide glass-block slots strictly left of mirror, Rework Burgundy wainscot & Savoy Hive floor",
-    "image": "assets/revisions/int-pool-bath-v4.jpg",
+    "subtitle": "Intimate narrow powder bath w/ tight clearance between toilet and counter, glass blocks strictly left of mirror, Rework Burgundy & Savoy Hive",
+    "image": "assets/revisions/int-pool-bath-v5.jpg",
     "roomId": "powder",
     "versions": [
       {
@@ -896,6 +924,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-pool-bath-v4.jpg",
         "notes": "Narrowed room to true 5'-6\" CAD width and positioned both 2-glass-block-wide floor-to-ceiling windows strictly to the left of the mirror (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · True Snug Narrow Width (Tight Toilet-to-Counter Clearance)",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-pool-bath-v5.jpg",
+        "notes": "Narrowed the powder bath further so there is minimal clearance between the toilet and floating vanity counter, with zero back-wall window and glass blocks strictly left of the mirror (Kelsey's request)"
       }
     ]
   },
@@ -943,8 +978,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Office Bath (Bath 1)",
-    "subtitle": "Vertically-oriented Porcelanosa Deco Nero Velluto across entire left vanity/shower wall & back wall, curbless green floor & full-width flush clerestory F",
-    "image": "assets/revisions/int-office-bath-v4.jpg",
+    "subtitle": "Full continuous vertical Porcelanosa Deco Nero Velluto across entire left vanity + shower wall & back wall, curbless green floor & flush clerestory F",
+    "image": "assets/revisions/int-office-bath-v5.jpg",
     "roomId": "bath-1",
     "versions": [
       {
@@ -974,6 +1009,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-office-bath-v4.jpg",
         "notes": "Flipped Porcelanosa Deco Nero Velluto tile orientation to vertical and extended it across the entire left wall (vanity + shower) as well as the back wall under the window (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · Continuous Vertical Deco Nero Velluto on Left Shower Wall",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-office-bath-v5.jpg",
+        "notes": "Extended vertically-oriented Porcelanosa Deco Nero Velluto 3D tile continuously across the left shower wall as well so the entire left wall matches seamlessly (Kelsey's request)"
       }
     ]
   },
@@ -1078,8 +1120,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Mud Room, Pantry & Dog Station",
-    "subtitle": "Compact galley in Fenix Rosso Jaipur, full-height left cabinets + dog crate next to door, 2 open right shelves & Kitchen saloon doors",
-    "image": "assets/revisions/int-mud-v3.jpg",
+    "subtitle": "Compact Fenix Rosso Jaipur galley w/ dog crate directly against yard door (no narrow tall tower), 2 open shelves & Kitchen saloon doors",
+    "image": "assets/revisions/int-mud-v4.jpg",
     "roomId": "mud-room",
     "versions": [
       {
@@ -1102,6 +1144,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-mud-v3.jpg",
         "notes": "Shortened room length, changed all cabinets to Fenix Rosso Jaipur, placed dog crate directly next to far-left door with floor-to-ceiling cabinets to its left, added two open shelves before upper cabinets on right, and replaced Kitchen doors with swinging saloon doors (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · Removed Tall Cabinet Tower Next to Yard Door",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-mud-v4.jpg",
+        "notes": "Removed the erroneous narrow tall cabinet tower between the dog crate and the exterior yard door so the dog crate ends cleanly at the door frame (Kelsey's request)"
       }
     ]
   },
@@ -1110,8 +1159,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "DETACHED ADU · A5.2",
     "title": "Detached Rear ADU Living & Kitchenette",
-    "subtitle": "Fenix Nero Ingo kitchen cabinets w/ short wing wall, Zeal Ogassian 3D hex metallic backsplash, DW right of sink, zero interior brick & Chesapeake bamboo",
-    "image": "assets/revisions/int-adu-v3.jpg",
+    "subtitle": "Fenix Nero Ingo kitchen + Zeal hex backsplash, Fenix Rosso Jaipur arched bar cabinets & rich dark Ambient Chesapeake bamboo floor",
+    "image": "assets/revisions/int-adu-v4.jpg",
     "roomId": "adu-living",
     "versions": [
       {
@@ -1134,6 +1183,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-adu-v3.jpg",
         "notes": "Changed all kitchen cabinets to Fenix Nero Ingo, added TileBar Zeal Ogassian 3D 6\" hex metallic backsplash, moved dishwasher to other side of sink, added short cap wall, removed right-wall front door & interior brick & extra left window, made right patio panel the backyard door, and matched Ambient Chesapeake bamboo (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · Fenix Rosso Jaipur Bar Niche & Rich Dark Chesapeake Bamboo",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-adu-v4.jpg",
+        "notes": "Updated arched bar niche lower cabinets to Fenix Rosso Jaipur and darkened wood flooring to true rich dark-brown Ambient Chesapeake strand-woven bamboo (Kelsey's request)"
       }
     ]
   }
