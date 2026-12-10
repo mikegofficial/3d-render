@@ -133,8 +133,8 @@ window.ROOM_DESIGN_NOTES = {
   "entry": {
     kicker: "1ST FLOOR · NORTH ARRIVAL (A2.0 / DOOR 100)",
     title: "Front Entry, Deep Archways & Stair",
-    image: "assets/entry-stair.jpg",
-    imageTag: "A5.0 · Curved Stair, Shoe Bench & Deep Archways",
+    image: "assets/revisions/int-entry-v2.jpg",
+    imageTag: "A5.0 · Curved Stair, Flat Walnut Paneling & Black Frames",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "5'-0\"×10'-0\"", lbl: "Entry 100 + Lites" },
@@ -150,8 +150,8 @@ window.ROOM_DESIGN_NOTES = {
   "reading-nook": {
     kicker: "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
     title: "Reading Nook",
-    image: "assets/reading-nook.jpg",
-    imageTag: "A5.1 · Curved NE Corner & Twin 10' Glass Blocks V",
+    image: "assets/revisions/int-reading-v2.jpg",
+    imageTag: "A5.1 · Curved NE Built-In Shelving & Twin 10' Glass Blocks V",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "2 × 1'-4\"×10'", lbl: "Glass Blocks V" },
@@ -166,8 +166,8 @@ window.ROOM_DESIGN_NOTES = {
   "powder": {
     kicker: "1ST FLOOR · POOL / POWDER BATH (A2.0 / DOORS 104 & 105)",
     title: "Pool / Powder Bath",
-    image: "assets/pool-bath.jpg",
-    imageTag: "A5.1 · Dual Access (Interior Pocket 104 + Exterior Pool 105)",
+    image: "assets/revisions/int-pool-bath-v2.jpg",
+    imageTag: "A5.1 · Rework Burgundy Wainscot, Marigold Metallic & Savoy Hive Floor",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
       { val: "Pocket 104", lbl: "3'×8' + Transom" },
@@ -181,8 +181,8 @@ window.ROOM_DESIGN_NOTES = {
   "office": {
     kicker: "1ST FLOOR · NW STUDY (A2.0 / DOORS 101 & 102)",
     title: "Downstairs Study / Office",
-    image: "assets/office-study.jpg",
-    imageTag: "A2.0 · Arched Door 101, Pocket Door 102 & Windows A, G",
+    image: "assets/revisions/int-office-v2.jpg",
+    imageTag: "A2.0 · Arched Door 101, Windows A/G & Ambient Chesapeake Bamboo",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "2 × 1'-6\"×5'", lbl: "North Windows A" },
@@ -197,8 +197,8 @@ window.ROOM_DESIGN_NOTES = {
   "bath-1": {
     kicker: "1ST FLOOR · BATH 1 & CLOSET 103 (A2.0 / A5.1)",
     title: "Office Bath (Bath 1) & Hall Closet",
-    image: "assets/office-bath.jpg",
-    imageTag: "A5.1 · Walk-In Shower, Clerestory F & Closet 103",
+    image: "assets/revisions/int-office-bath-v2.jpg",
+    imageTag: "A5.1 · Fenix Nero Ingo Vanity, Nero Velluto Shower & Full Green Tile Floor",
     dims: [
       { val: "9'-0\"", lbl: "Ceiling Height" },
       { val: "5'-0\"×3'-0\"", lbl: "Clerestory Win F" },
@@ -212,7 +212,7 @@ window.ROOM_DESIGN_NOTES = {
   "living": {
     kicker: "1ST FLOOR · CENTRAL GATHERING (A2.0 / DOOR 108)",
     title: "Living Room",
-    image: "assets/revisions/int-living-v2.jpg",
+    image: "assets/revisions/int-living-v3.jpg",
     imageTag: "A5.0 · 12'×10' Arched Courtyard Doors 108 & Ambient Chesapeake Bamboo",
     dims: [
       { val: "10'-0\"", lbl: "Ceiling Height" },
@@ -468,53 +468,133 @@ window.RENDER_GALLERY_ITEMS = [
     category: "first",
     badge: "1ST FL · A5.2",
     title: "Front Entry & Curved Stair",
-    subtitle: "Diagonal B&W checkerboard tile, curved stair wall w/ walnut rail & wide-fluted stained walnut arch",
-    image: "assets/entry-stair.jpg",
-    roomId: "entry"
+    subtitle: "Diagonal B&W checkerboard tile, curved stair wall w/ flat walnut paneling, ~1' plaster reveal & matte black door/window frames",
+    image: "assets/revisions/int-entry-v2.jpg",
+    roomId: "entry",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/entry-stair.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · Flat Walnut & Black Frames",
+        date: "2026-12-10",
+        image: "assets/revisions/int-entry-v2.jpg",
+        notes: "Changed entry door/window frames to matte black and replaced fluted wood with flat walnut paneling starting above the bench, following the stair curve with ~1' reveal and wrapping over the archway (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-reading",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Reading Nook",
-    subtitle: "Moody gothic wallpaper, floor-to-ceiling collectibles shelving, twin 10' glass blocks V & linear hearth",
-    image: "assets/reading-nook.jpg",
-    roomId: "reading-nook"
+    subtitle: "Moody gothic damask wallpaper, curved NE built-in walnut bookshelves, twin 10' glass blocks V & linear hearth",
+    image: "assets/revisions/int-reading-v2.jpg",
+    roomId: "reading-nook",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/reading-nook.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout",
+        date: "2026-12-10",
+        image: "assets/revisions/int-reading-v2.jpg",
+        notes: "Corrected room layout to match A2.0/A5.1 CAD plans: linear FP on West wall, twin 10' glass-block slots V on North wall above bench, and curved NE floor-to-ceiling walnut bookshelves (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-pool-bath",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Pool / Powder Bath",
-    subtitle: "Full-height Marigold metallic tile, floating stone vanity, pocket door 104 & courtyard pool door 105",
-    image: "assets/pool-bath.jpg",
-    roomId: "powder"
+    subtitle: "Rework Burgundy 3×12 wainscot + bullnose, Marigold Garnet Red metallic upper tile, Ann Sacks Savoy Hive bronze floor & pocket door 104",
+    image: "assets/revisions/int-pool-bath-v2.jpg",
+    roomId: "powder",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/pool-bath.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout & Tile",
+        date: "2026-12-10",
+        image: "assets/revisions/int-pool-bath-v2.jpg",
+        notes: "Corrected room layout to match A2.0/A5.1 CAD plans (floating East vanity, single 16\" glass-block slot V, North toilet, West pocket door 104) with Rework Burgundy wainscot + bullnose, Marigold Garnet Red metallic upper tile, and Ann Sacks Savoy Hive bronze metallic floor (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-office",
     category: "first",
     badge: "1ST FL · A2.0",
     title: "Study / Downstairs Office",
-    subtitle: "Arched walnut door 101, floating corner workstation, 59\" live-edge shelves & moody rich wall palette",
-    image: "assets/office-study.jpg",
-    roomId: "office"
+    subtitle: "Arched walnut door 101, curved NE corner w/ twin North windows A, West window G, floating walnut desk & Ambient Chesapeake bamboo floors",
+    image: "assets/revisions/int-office-v2.jpg",
+    roomId: "office",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/office-study.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout & Bamboo",
+        date: "2026-12-10",
+        image: "assets/revisions/int-office-v2.jpg",
+        notes: "Corrected room layout to match A2.0 CAD plan (West window G + sofa, twin North windows A + curved NE corner, East desk + arched door 101) and updated flooring to Ambient Chesapeake bamboo (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-office-bath",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Office Bath (Bath 1)",
-    subtitle: "3D sculpted black chevron shower tile, emerald porcelain floor & remnant Avocatus stone vanity",
-    image: "assets/office-bath.jpg",
-    roomId: "bath-1"
+    subtitle: "Fenix Nero Ingo matte black vanity w/ Avocatus top, Porcelanosa Nero Velluto + 3D chevron shower, clerestory F & full emerald floor tile",
+    image: "assets/revisions/int-office-bath-v2.jpg",
+    roomId: "bath-1",
+    versions: [
+      {
+        version: 1,
+        label: "v1 · Original",
+        date: "2026-10-06",
+        image: "assets/office-bath.jpg",
+        notes: "Original 10.06.26 concept render"
+      },
+      {
+        version: 2,
+        label: "v2 · CAD Layout & Finishes",
+        date: "2026-12-10",
+        image: "assets/revisions/int-office-bath-v2.jpg",
+        notes: "Corrected layout to match A2.0/A5.1 CAD plans (East vanity + toilet + shower bench, South-West clerestory shower, West Closet 103), extended green herringbone floor tile throughout, added Porcelanosa Nero Velluto shower walls & Fenix Nero Ingo vanity cabinets (Kelsey's request)"
+      }
+    ]
   },
   {
     id: "int-living",
     category: "first",
     badge: "1ST FL · A5.1",
     title: "Living Room & Courtyard Arches",
-    subtitle: "12'×10' arched black steel French doors & sidelites (108), variegated wood slats & Ambient Chesapeake bamboo floors",
-    image: "assets/revisions/int-living-v2.jpg",
+    subtitle: "12'×10' arched black steel French doors & sidelites (108), clean white plaster walls, true B&W checkerboard foyer & Ambient Chesapeake bamboo floors",
+    image: "assets/revisions/int-living-v3.jpg",
     roomId: "living",
     versions: [
       {
@@ -530,6 +610,13 @@ window.RENDER_GALLERY_ITEMS = [
         date: "2026-12-07",
         image: "assets/revisions/int-living-v2.jpg",
         notes: "Updated living room wood floors to Ambient Chesapeake wide-plank strand-woven bamboo (Kelsey's request)"
+      },
+      {
+        version: 3,
+        label: "v3 · White Wall & Checkerboard",
+        date: "2026-12-10",
+        image: "assets/revisions/int-living-v3.jpg",
+        notes: "Removed fluted wood paneling beside the courtyard arches and updated the entry foyer floor to a true equal-sized diagonal B&W checkerboard (Kelsey's request)"
       }
     ]
   },
