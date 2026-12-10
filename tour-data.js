@@ -84,7 +84,7 @@ window.ROOM_DESIGN_NOTES = {
   "bath-3": {
     "kicker": "2ND FLOOR · PRIMARY BATH / BATH 3 (A2.1 / A5.2)",
     "title": "Primary Bath Sanctuary",
-    "image": "assets/revisions/int-primary-bath-v4.jpg",
+    "image": "assets/revisions/int-primary-bath-v5.jpg",
     "imageTag": "A5.2 · Arched Double Shower, South Double Vanity, North Clawfoot Tub & Skylight T",
     "dims": [
       {
@@ -231,7 +231,7 @@ window.ROOM_DESIGN_NOTES = {
   "reading-nook": {
     "kicker": "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
     "title": "Reading Nook",
-    "image": "assets/revisions/int-reading-v5.jpg",
+    "image": "assets/revisions/int-reading-v6.jpg",
     "imageTag": "A5.1 · Left Glass-Block Flush to FP Wall, Full-Height to Ceiling & Curved NE Shelving",
     "dims": [
       {
@@ -256,7 +256,7 @@ window.ROOM_DESIGN_NOTES = {
   "powder": {
     "kicker": "1ST FLOOR · POOL / POWDER BATH (A2.0 / DOORS 104 & 105)",
     "title": "Pool / Powder Bath",
-    "image": "assets/revisions/int-pool-bath-v5.jpg",
+    "image": "assets/revisions/int-pool-bath-v6.jpg",
     "imageTag": "A5.1 · Twin 2-Block Glass-Block Slots Behind Vanity, Rework Burgundy & Marigold Metallic",
     "dims": [
       {
@@ -305,7 +305,7 @@ window.ROOM_DESIGN_NOTES = {
   "bath-1": {
     "kicker": "1ST FLOOR · BATH 1 & CLOSET 103 (A2.0 / A5.1)",
     "title": "Office Bath (Bath 1) & Hall Closet",
-    "image": "assets/revisions/int-office-bath-v5.jpg",
+    "image": "assets/revisions/int-office-bath-v6.jpg",
     "imageTag": "A5.1 · Curbless Green Floor, Full-Width Flush Clerestory F & Porcelanosa Deco Nero Velluto",
     "dims": [
       {
@@ -402,7 +402,7 @@ window.ROOM_DESIGN_NOTES = {
   "mud-room": {
     "kicker": "1ST FLOOR · MUD ROOM & KENNELS (A2.0 / DOORS 110–112)",
     "title": "Mud Room, Pantry & Dog Kennel",
-    "image": "assets/revisions/int-mud-v4.jpg",
+    "image": "assets/revisions/int-mud-v5.jpg",
     "imageTag": "A5.1 · True Galley CAD Layout, 12' Glass-Block Ribbon U, 30\" Fridge & Dog Kennel",
     "dims": [
       {
@@ -671,8 +671,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A5.2",
     "title": "Primary Bath Sanctuary (Bath 3)",
-    "subtitle": "Centered skylight, arched wall niche behind Lena 72\" black clawfoot tub, heated vertical towel bars, wider shower behind archway & clean near-left floor",
-    "image": "assets/revisions/int-primary-bath-v4.jpg",
+    "subtitle": "B&W star-and-cross center floor runner flanked by honed white marble tile, full-length walnut vanity to near wall, Lena black clawfoot tub & centered skylight",
+    "image": "assets/revisions/int-primary-bath-v5.jpg",
     "roomId": "bath-3",
     "versions": [
       {
@@ -702,6 +702,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-primary-bath-v4.jpg",
         "notes": "Added arched wall niche in flat right wall behind Signature Hardware Lena 72\" black clawfoot tub with black legs, moved skylight to center of ceiling, swapped towel hooks for heated vertical bars, emphasized wider shower behind archway, and removed foreground makeup vanity (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · Full-Length Vanity to Near Wall & Inverted Star-and-Cross Center Floor",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-primary-bath-v5.jpg",
+        "notes": "Extended floating walnut vanity all the way to the near-left foreground wall and inverted the floor pattern so B&W star-and-cross mosaic runs down the middle with white marble-look tile on both sides (Kelsey's request)"
       }
     ]
   },
@@ -847,8 +854,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Reading Nook",
-    "subtitle": "Window bench stopping cleanly at full-height floor-to-ceiling curved bookshelves, gothic damask wallpaper on fireplace wall too & flush 2-block windows",
-    "image": "assets/revisions/int-reading-v5.jpg",
+    "subtitle": "Cozy narrow ~7' parlor w/ closely spaced flush-to-ceiling glass-block windows, damask wallpaper on both walls, bench stopping at floor-to-ceiling bookshelves",
+    "image": "assets/revisions/int-reading-v6.jpg",
     "roomId": "reading-nook",
     "versions": [
       {
@@ -885,6 +892,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-reading-v5.jpg",
         "notes": "Stopped the window bench at the bookshelves so the curved bookshelves run all the way to the floor, and wrapped the dark gothic damask wallpaper onto the left fireplace wall as well (Kelsey's request)"
+      },
+      {
+        "version": 6,
+        "label": "v6 · Much Narrower Cozy Nook & Closely Spaced Flush Glass-Block Windows",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-reading-v6.jpg",
+        "notes": "Narrowed the entire reading nook significantly with much less space between the two flush-to-ceiling glass-block windows while keeping the left window tight against the damask fireplace wall and floor-to-ceiling curved bookshelves (Kelsey's request)"
       }
     ]
   },
@@ -893,8 +907,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Pool / Powder Bath",
-    "subtitle": "Intimate narrow powder bath w/ tight clearance between toilet and counter, glass blocks strictly left of mirror, Rework Burgundy & Savoy Hive",
-    "image": "assets/revisions/int-pool-bath-v5.jpg",
+    "subtitle": "Narrow powder bath w/ floating counter flush to back wall, ceiling-height glass blocks left of mirror, v4 vibrant upper finish & Rework Burgundy wainscot",
+    "image": "assets/revisions/int-pool-bath-v6.jpg",
     "roomId": "powder",
     "versions": [
       {
@@ -931,6 +945,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-pool-bath-v5.jpg",
         "notes": "Narrowed the powder bath further so there is minimal clearance between the toilet and floating vanity counter, with zero back-wall window and glass blocks strictly left of the mirror (Kelsey's request)"
+      },
+      {
+        "version": 6,
+        "label": "v6 · Full-Depth Counter to Back Wall, Ceiling-Height Window & v4 Upper Finish",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-pool-bath-v6.jpg",
+        "notes": "Extended floating countertop flush to back wall, extended right-wall glass-block window all the way flush to the 10' ceiling, and restored v4's upper wall finish (Kelsey's request)"
       }
     ]
   },
@@ -978,8 +999,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Office Bath (Bath 1)",
-    "subtitle": "Full continuous vertical Porcelanosa Deco Nero Velluto across entire left vanity + shower wall & back wall, curbless green floor & flush clerestory F",
-    "image": "assets/revisions/int-office-bath-v5.jpg",
+    "subtitle": "Strictly vertical Porcelanosa Deco Nero Velluto across entire left vanity + shower wall & back wall, curbless green floor & full-width flush clerestory F",
+    "image": "assets/revisions/int-office-bath-v6.jpg",
     "roomId": "bath-1",
     "versions": [
       {
@@ -1016,6 +1037,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-office-bath-v5.jpg",
         "notes": "Extended vertically-oriented Porcelanosa Deco Nero Velluto 3D tile continuously across the left shower wall as well so the entire left wall matches seamlessly (Kelsey's request)"
+      },
+      {
+        "version": 6,
+        "label": "v6 · Vertical Deco Nero Velluto on Left Shower Wall",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-office-bath-v6.jpg",
+        "notes": "Rotated the Deco Nero Velluto 3D tile on the left shower wall 90° so its faceted ribs run vertically to match the left vanity wall and back wall seamlessly (Kelsey's request)"
       }
     ]
   },
@@ -1120,8 +1148,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Mud Room, Pantry & Dog Station",
-    "subtitle": "Compact Fenix Rosso Jaipur galley w/ dog crate directly against yard door (no narrow tall tower), 2 open shelves & Kitchen saloon doors",
-    "image": "assets/revisions/int-mud-v4.jpg",
+    "subtitle": "Compact Fenix Rosso Jaipur galley w/ full-height left cabinets directly meeting dog crate (no drawer/bowls), 2 open shelves & Kitchen saloon doors",
+    "image": "assets/revisions/int-mud-v5.jpg",
     "roomId": "mud-room",
     "versions": [
       {
@@ -1151,6 +1179,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-mud-v4.jpg",
         "notes": "Removed the erroneous narrow tall cabinet tower between the dog crate and the exterior yard door so the dog crate ends cleanly at the door frame (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · Removed Drawer & Dog Bowls Left of Dog Crate",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-mud-v5.jpg",
+        "notes": "Removed the drawer and dog bowls to the left of the dog crate and extended the full-height Fenix Rosso Jaipur cabinets directly up to the dog crate (Kelsey's request)"
       }
     ]
   },
