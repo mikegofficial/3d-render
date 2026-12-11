@@ -12,6 +12,7 @@ grouped JSON payload to stdout and exits 0 to wake up the agent.
 import argparse
 import datetime as dt
 import json
+import re
 import sys
 import time
 import urllib.parse
@@ -22,6 +23,27 @@ ENDPOINT = "https://script.google.com/macros/s/AKfycbw33y_FXS9ozloUiLsMm1GQ1QAVp
 PASSCODE = "jellybones"
 SITE = "3d-render"
 TZ = ZoneInfo("America/Los_Angeles")
+_META_RE = re.compile(r"^\[v(\d+)(?:\s*[·•|-]\s*([^\]]+))?\]\s*", re.IGNORECASE)
+_INTENT_ONLY_RE = re.compile(r"^\[(Layout|Finish|Keep Look)\]\s*", re.IGNORECASE)
+
+
+def parse_comment_meta(body):
+    text = str(body or "").strip()
+    m = _META_RE.match(text)
+    if m:
+        return {
+            "viewing_version": int(m.group(1)),
+            "intent_tag": m.group(2).strip() if m.group(2) else None,
+            "clean_body": text[m.end():].strip(),
+        }
+    m2 = _INTENT_ONLY_RE.match(text)
+    if m2:
+        return {
+            "viewing_version": None,
+            "intent_tag": m2.group(1).strip(),
+            "clean_body": text[m2.end():].strip(),
+        }
+    return {"viewing_version": None, "intent_tag": None, "clean_body": text}
 
 
 def fetch_comments():
@@ -67,11 +89,14 @@ def _sort_key(c):
 
 
 def _msg_summary(c):
+    meta = parse_comment_meta(c.get("body"))
     return {
         "id": c.get("id"),
         "created_at": c.get("created_at"),
         "author": c.get("author"),
         "body": c.get("body"),
+        "viewing_version": meta["viewing_version"],
+        "intent_tag": meta["intent_tag"],
     }
 
 
@@ -105,6 +130,8 @@ def find_pending(comments, include_replied=False):
             continue
 
         latest_msg = new_messages[-1] if new_messages else thread[-1]
+        latest_meta = parse_comment_meta(latest_msg.get("body"))
+        root_meta = parse_comment_meta(root.get("body"))
         kind = "follow_up_reply" if last_bot_idx >= 0 else "new_comment"
         pending.append({
             "id": root_id,
@@ -117,6 +144,8 @@ def find_pending(comments, include_replied=False):
             "author": latest_msg.get("author"),
             "x": root.get("x"),
             "y": root.get("y"),
+            "viewing_version": latest_meta["viewing_version"] or root_meta["viewing_version"],
+            "intent_tag": latest_meta["intent_tag"] or root_meta["intent_tag"],
             "body": "\n".join(str(m.get("body") or "").strip() for m in (new_messages or [root])),
             "new_messages": [_msg_summary(m) for m in new_messages],
             "thread_history": [_msg_summary(m) for m in thread],
@@ -140,6 +169,8 @@ def group_by_target(pending):
             "author": item["author"],
             "x": item["x"],
             "y": item["y"],
+            "viewing_version": item["viewing_version"],
+            "intent_tag": item["intent_tag"],
             "body": item["body"],
             "new_messages": item["new_messages"],
             "thread_history": item["thread_history"],

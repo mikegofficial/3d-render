@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=8" />
+  <link rel="stylesheet" href="styles.css?v=9" />
 </head>
 <body>
   <!-- Full-Screen 3D WebGL Canvas -->
@@ -204,9 +204,10 @@
         </div>
       </div>
       <div class="lb-topbar-right">
-        <button id="lb-jump-3d" type="button" class="lb-action-btn" style="display:none;" title="Jump to this room in 3D Walkthrough">View in 3D →</button>
-        <button id="lb-pin-mode-btn" type="button" class="lb-action-btn lb-pin-btn" title="Click anywhere on the render to drop a comment pin">📍 Drop Pin</button>
-        <button id="lb-comments-toggle" type="button" class="lb-action-btn" title="Toggle Comments Panel">💬 Comments <span id="lb-comments-count" class="lb-count-pill">0</span></button>
+        <button id="lb-jump-3d" type="button" class="lb-action-btn lb-desk-only" style="display:none;" title="Jump to this room in 3D Walkthrough">View in 3D →</button>
+        <button id="lb-pins-toggle-btn" type="button" class="lb-action-btn lb-pins-toggle active lb-desk-only" aria-pressed="true" title="Show or hide comment pins on the image (H)">👁 Pins <span id="lb-pins-state-lbl" class="lb-count-pill">On</span></button>
+        <button id="lb-pin-mode-btn" type="button" class="lb-action-btn lb-pin-btn lb-desk-only" title="Click anywhere on the render to drop a comment pin">📍 Drop Pin</button>
+        <button id="lb-comments-toggle" type="button" class="lb-action-btn lb-desk-only" title="Toggle Comments Panel">💬 Comments <span id="lb-comments-count" class="lb-count-pill">0</span></button>
         <button id="lightbox-close" type="button" class="lb-close-btn" title="Close (Esc)" aria-label="Close full-screen image">✕</button>
       </div>
     </div>
@@ -215,11 +216,16 @@
       <div class="lb-canvas-area" id="lb-canvas-area">
         <div id="lb-version-bar" class="lb-version-bar" style="display:none;" role="group" aria-label="Render Revisions">
           <div id="lb-version-pills" class="lb-version-pills"></div>
-          <button type="button" id="lb-compare-btn" class="lb-compare-btn" title="Compare Original (v1) vs Current Revision">⇄ Compare</button>
+          <div id="lb-compare-pickers" class="lb-compare-pickers" style="display:none;">
+            <select id="lb-compare-left-select" class="lb-compare-select" aria-label="Left comparison version"></select>
+            <span class="lb-compare-vs">vs</span>
+            <select id="lb-compare-right-select" class="lb-compare-select" aria-label="Right comparison version"></select>
+          </div>
+          <button type="button" id="lb-compare-btn" class="lb-compare-btn" title="Compare any two render versions side-by-side">⇄ Compare</button>
         </div>
 
         <div id="lb-pin-banner" class="lb-pin-banner" role="status">
-          <span>📍 Click anywhere on the render to drop a comment pin</span>
+          <span>📍 Tap anywhere on the render to drop a pin</span>
           <button type="button" id="lb-pin-banner-done" class="lb-mini-btn">Done</button>
         </div>
 
@@ -228,7 +234,7 @@
         <div id="lb-image-stage" class="lb-image-stage">
           <img id="lightbox-img" src="assets/north-front.jpg" alt="Expanded architectural concept render" />
           <div id="lb-compare-overlay" class="lb-compare-overlay" style="display:none;" aria-label="Before and After Comparison Slider">
-            <img id="lb-compare-before-img" src="assets/north-front.jpg" alt="Original v1 render" />
+            <img id="lb-compare-before-img" src="assets/north-front.jpg" alt="Comparison left render" />
             <div id="lb-compare-handle" class="lb-compare-handle">
               <span class="lb-compare-knob">⇄</span>
             </div>
@@ -241,7 +247,12 @@
               <span id="lb-composer-label">New Pin Comment</span>
               <button type="button" id="lb-composer-cancel" class="lb-composer-x" aria-label="Cancel">✕</button>
             </div>
-            <textarea id="lb-composer-text" rows="3" placeholder="What would you like to refine in this render?"></textarea>
+            <div class="lb-intent-chips" data-intent-group="pin" role="group" aria-label="Optional feedback type">
+              <button type="button" class="lb-intent-chip" data-intent="Layout">Layout</button>
+              <button type="button" class="lb-intent-chip" data-intent="Finish">Finish</button>
+              <button type="button" class="lb-intent-chip" data-intent="Keep Look">Keep Look</button>
+            </div>
+            <textarea id="lb-composer-text" rows="3" placeholder="What would you like to refine here?"></textarea>
             <div class="lb-composer-foot">
               <span id="lb-composer-author" class="lb-composer-author">as Kelsey</span>
               <button type="button" id="lb-composer-submit" class="lb-submit-btn">Post Pin</button>
@@ -254,7 +265,13 @@
         <div id="lightbox-caption" class="lightbox-caption"></div>
       </div>
 
+      <div id="lb-drawer-backdrop" class="lb-drawer-backdrop" aria-hidden="true"></div>
+
       <aside id="lb-comments-drawer" class="lb-comments-drawer" aria-label="Render Comments">
+        <div class="lb-drawer-sheet-bar">
+          <div class="lb-drawer-grab"></div>
+          <button type="button" id="lb-drawer-close-btn" class="lb-drawer-close-btn" aria-label="Close comments">Done</button>
+        </div>
         <div class="lb-drawer-head">
           <div class="lb-drawer-title-row">
             <h3>Render Feedback</h3>
@@ -280,7 +297,12 @@
         <div id="lb-comments-list" class="lb-comments-list"></div>
 
         <div id="lb-general-form" class="lb-general-form">
-          <textarea id="lb-general-input" rows="2" placeholder="Leave a general note on this render (or click 📍 Drop Pin on the image)..."></textarea>
+          <div class="lb-intent-chips" data-intent-group="general" role="group" aria-label="Optional feedback type">
+            <button type="button" class="lb-intent-chip" data-intent="Layout">Layout</button>
+            <button type="button" class="lb-intent-chip" data-intent="Finish">Finish</button>
+            <button type="button" class="lb-intent-chip" data-intent="Keep Look">Keep Look</button>
+          </div>
+          <textarea id="lb-general-input" rows="2" placeholder="Leave a general note on this render (or tap 📍 Drop Pin)..."></textarea>
           <div class="lb-general-actions">
             <button type="button" id="lb-general-drop-pin" class="lb-mini-btn">📍 Drop Pin</button>
             <button type="button" id="lb-general-submit" class="lb-submit-btn">Post Note</button>
@@ -288,12 +310,32 @@
         </div>
       </aside>
     </div>
+
+    <!-- Mobile Thumb-Friendly Action Bar (visible <= 900px) -->
+    <div id="lb-mobile-bar" class="lb-mobile-bar" role="toolbar" aria-label="Render Actions">
+      <button type="button" id="lb-mob-pins-btn" class="lb-mob-btn active" aria-pressed="true">
+        <span class="lb-mob-ico">👁</span>
+        <span id="lb-mob-pins-lbl">Pins On</span>
+      </button>
+      <button type="button" id="lb-mob-pin-mode-btn" class="lb-mob-btn">
+        <span class="lb-mob-ico">📍</span>
+        <span>Drop Pin</span>
+      </button>
+      <button type="button" id="lb-mob-compare-btn" class="lb-mob-btn">
+        <span class="lb-mob-ico">⇄</span>
+        <span>Compare</span>
+      </button>
+      <button type="button" id="lb-mob-comments-btn" class="lb-mob-btn">
+        <span class="lb-mob-ico">💬</span>
+        <span>Notes <em id="lb-mob-comments-count" class="lb-mob-badge">0</em></span>
+      </button>
+    </div>
   </div>
 
   <script src="plan-3d-data.js?v=6"></script>
   <script src="tour-data.js?v=13"></script>
   <script src="comments-config.js?v=3"></script>
   <script src="comments-client.js?v=3"></script>
-  <script type="module" src="app.js?v=8"></script>
+  <script type="module" src="app.js?v=9"></script>
 </body>
 </html>

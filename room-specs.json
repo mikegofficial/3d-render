@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-11",
+  "globalMaterials": {
+    "mainWoodFloor": "Ambient Bamboo in Chesapeake (rich dark smoked-walnut brown wide-plank strand-woven bamboo — never light oak/honey)",
+    "windowDoorFrames": "Matte black window and door frames throughout",
+    "fenixNeroIngo": "Fenix NTM Nero Ingo (ultra-matte jet black)",
+    "fenixRossoJaipur": "Fenix NTM Rosso Jaipur (ultra-matte terracotta red)",
+    "fenixViolaOrissa": "Fenix NTM Viola Orissa (ultra-matte deep aubergine)"
+  },
+  "renders": {
+    "ext-north": {
+      "roomId": null,
+      "narrowSpace": false,
+      "recommendedFov": 45,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 1,
+      "lockedElements": [
+        "North front orthographic elevation per exterior CAD sheets"
+      ]
+    },
+    "ext-east": {
+      "roomId": null,
+      "narrowSpace": false,
+      "recommendedFov": 45,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 1,
+      "lockedElements": [
+        "East courtyard, garage, and ADU elevation per exterior CAD sheets"
+      ]
+    },
+    "ext-south": {
+      "roomId": null,
+      "narrowSpace": false,
+      "recommendedFov": 45,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 1,
+      "lockedElements": [
+        "South ADU and vaulted primary elevation per exterior CAD sheets"
+      ]
+    },
+    "ext-west": {
+      "roomId": null,
+      "narrowSpace": false,
+      "recommendedFov": 45,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 1,
+      "lockedElements": [
+        "West standing-seam roof, carport, and ADU elevation per exterior CAD sheets"
+      ]
+    },
+    "ext-courtyard": {
+      "roomId": "pool-courtyard",
+      "narrowSpace": false,
+      "recommendedFov": 50,
+      "bestFinishVersion": 2,
+      "bestLayoutVersion": 2,
+      "lockedElements": [
+        "2nd-story vertical board-and-batten siding is matte black (v2)",
+        "Raised D-shaped courtyard pool with dark plaster and stone coping"
+      ]
+    },
+    "int-primary-bed": {
+      "roomId": "primary-bdrm",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 4,
+      "lockedElements": [
+        "Single-slope vaulted ceiling rising toward viewer (lowest point at headboard wall)",
+        "Ceiling walnut wood slats restricted to centered ribbon matching headboard slat width only",
+        "No archway behind bed — clean straight vertical walnut slats behind headboard",
+        "No windows on right (North) wall — solid dark wallpapered wall",
+        "SE foreground corner wall curves concavely (inward) around room corner, NOT convex",
+        "Ambient Bamboo in Chesapeake dark brown floors"
+      ]
+    },
+    "int-primary-bath": {
+      "roomId": "bath-3",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 5,
+      "bestLayoutVersion": 5,
+      "lockedElements": [
+        "Shower chamber is wider than the arched doorway into the shower (flanked by solid plaster piers)",
+        "Vertical matte-black heated towel warmer bars on plaster piers (not hooks)",
+        "No bathtub alcove — continuous flat wall behind tub running straight back to WC door 205",
+        "Arched tiled wall niche recessed into continuous wall behind tub",
+        "Signature Hardware Lena 72\" black clawfoot bathtub with black legs",
+        "Makeup vanity is out of frame to the left of the entry door",
+        "Overhead skylight centered in the middle of the ceiling",
+        "Floating walnut vanity extends all the way forward to near-left wall",
+        "Floor: black-and-white star-and-cross mosaic down the middle, white marble-look tile on both sides"
+      ]
+    },
+    "int-primary-closet": {
+      "roomId": "primary-clst",
+      "narrowSpace": true,
+      "recommendedFov": 54,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 1,
+      "lockedElements": [
+        "Ambient Bamboo in Chesapeake floors if wood visible",
+        "Custom dark walnut closet millwork"
+      ]
+    },
+    "int-laundry": {
+      "roomId": "laundry",
+      "narrowSpace": true,
+      "recommendedFov": 52,
+      "bestFinishVersion": 3,
+      "bestLayoutVersion": 3,
+      "lockedElements": [
+        "Compact enclosed 8'x8' room — no exterior glass doors",
+        "View from Door 203: side-by-side W/D + hanging niche straight ahead on West wall, hamper cabinetry + tall corner closet on South/left wall, W.H. closet + recessed ironing board on North/right wall"
+      ]
+    },
+    "int-game-room": {
+      "roomId": "game-room",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 1,
+      "bestLayoutVersion": 5,
+      "lockedElements": [
+        "v1 continuous organic 3D dark wave texture on ALL walls (never plain plaster or diamond accent panel)",
+        "Warm LED uplighting along continuous wainscot ledge + black reeded tambour wainscoting",
+        "Closed NW corner behind TV (no open hallway corner)",
+        "Matched narrow vertical slot windows flanking the TV on left wall",
+        "Back-wall windows pushed strictly into back-left corner and back-right corner (at end of gaming desk)",
+        "Dual gaming workstation on right wall + private Door 200 with transom",
+        "Ambient Bamboo in Chesapeake rich dark-brown floors"
+      ]
+    },
+    "int-game-bath": {
+      "roomId": "bath-2",
+      "narrowSpace": true,
+      "recommendedFov": 52,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 4,
+      "lockedElements": [
+        "Bijoux Black terrazzo 24x48 slabs on shower walls ONLY (not floor)",
+        "Solid matte dark charcoal porcelain floor tile",
+        "Frameless clear glass shower enclosure — zero glass blocks",
+        "Clerestory window R spans entire wall-to-wall width of shower",
+        "Vanity cabinets in ultra-matte deep aubergine Fenix Viola Orissa"
+      ]
+    },
+    "int-entry": {
+      "roomId": "entry",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 2,
+      "bestLayoutVersion": 2,
+      "lockedElements": [
+        "Smooth flat dark walnut paneling (NOT fluted) starting above bench, following stair curve with ~1' plaster reveal, wrapping up and over archway",
+        "All entry door frames and window frames matte black",
+        "True equal-sized black-and-white checkerboard entry floor"
+      ]
+    },
+    "int-reading": {
+      "roomId": "reading-nook",
+      "narrowSpace": true,
+      "recommendedFov": 50,
+      "bestFinishVersion": 2,
+      "bestLayoutVersion": 7,
+      "lockedElements": [
+        "Compact narrow nook proportions — NEVER wide mid-century lounge",
+        "Dark gothic damask wallpaper on ALL walls including left fireplace wall",
+        "Moroccan brass pendant lantern cluster + rust velvet reading chair + vintage portrait gallery wall + linear fireplace on left wall",
+        "ZERO window on left fireplace wall",
+        "Both back-wall glass-block windows are strictly 2 glass blocks wide each, flush to 10' ceiling with zero drywall header, closely spaced",
+        "Left glass-block window butts 100% flush tight against left fireplace wall corner",
+        "Window bench stops cleanly at curved dark walnut bookshelves; bookshelves extend all the way to the floor",
+        "Ambient Bamboo in Chesapeake dark brown floors"
+      ]
+    },
+    "int-pool-bath": {
+      "roomId": "powder",
+      "narrowSpace": true,
+      "recommendedFov": 50,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 6,
+      "lockedElements": [
+        "True tight 5'-6\" narrow powder bath — minimal clearance between toilet and floating counter",
+        "Wainscoting: TileBar Rework Burgundy 3x12 matte porcelain tile + Rework Burgundy bullnose trim",
+        "Upper walls (v4 finish): TileBar Marigold Garnet Red 24x48 artisan decor metallic matte porcelain tile",
+        "Floor: Ann Sacks Savoy Hive Mosaic in Bronze Metallic",
+        "ZERO window on back toilet wall",
+        "Two 2-block-wide floor-to-ceiling glass-block windows behind floating vanity, both strictly to the left of the mirror, extending flush to 10' ceiling",
+        "Floating black stone countertop + walnut shelf extends flush all the way to back wall"
+      ]
+    },
+    "int-office": {
+      "roomId": "office",
+      "narrowSpace": false,
+      "recommendedFov": 55,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 4,
+      "lockedElements": [
+        "A2.0 CAD geometry: outward-curving NE alcove, floating walnut desk, deep arched Door 101",
+        "Left foreground window positioned toward lower foreground corner, taller and skinnier",
+        "Ambient Bamboo in Chesapeake dark brown floors"
+      ]
+    },
+    "int-office-bath": {
+      "roomId": "bath-1",
+      "narrowSpace": true,
+      "recommendedFov": 52,
+      "bestFinishVersion": 6,
+      "bestLayoutVersion": 6,
+      "lockedElements": [
+        "Green herringbone floor tile runs continuously throughout entire bathroom into curbless walk-in shower",
+        "Vanity cabinets in Fenix Nero Ingo ultra-matte black with Avocatus green quartzite top",
+        "Porcelanosa Deco Nero Velluto 3D geometric tile oriented STRICTLY VERTICALLY across entire left wall (vanity + inside shower) AND back shower wall",
+        "Clerestory window F spans full shower width and runs flush to ceiling with zero tile header"
+      ]
+    },
+    "int-living": {
+      "roomId": "living",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 3,
+      "bestLayoutVersion": 3,
+      "lockedElements": [
+        "Ambient Bamboo in Chesapeake dark brown floors",
+        "No fluted wood paneling beside courtyard arches — smooth white drywall",
+        "Entry floor visible through arched glass partition is true equal-sized diagonal B&W checkerboard"
+      ]
+    },
+    "int-kitchen": {
+      "roomId": "kitchen",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 4,
+      "lockedElements": [
+        "Ambient Bamboo in Chesapeake dark brown floors",
+        "Avocatus green quartzite island top with matte black reeded tambour island support (NOT quartzite base)",
+        "Single solid walnut linear up/down wood suspension pendant over island",
+        "Dark walnut upper cabinets above wet bar + built-in under-counter ice maker to left of bar sink",
+        "Dedicated coffee bar + Nespresso counter space to left of refrigerator",
+        "Functional drawers under TV/bookcase in Fenix Nero Ingo"
+      ]
+    },
+    "int-dining": {
+      "roomId": "dining",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 3,
+      "bestLayoutVersion": 3,
+      "lockedElements": [
+        "Left wall has outside/protruding 90-degree corner (dining bay sticks out past living room) with North window C",
+        "No pool outside curved dining windows — landscaped courtyard/patio view",
+        "Rounded dining-side end of island with matte black reeded tambour base",
+        "Cooktop counter + backsplash in Infinity Black leathered quartzite",
+        "Kitchen upper cabinets in dark walnut, lower cabinets in Fenix Nero Ingo",
+        "Ambient Bamboo in Chesapeake dark brown floors"
+      ]
+    },
+    "int-mud": {
+      "roomId": "mud-room",
+      "narrowSpace": true,
+      "recommendedFov": 50,
+      "bestFinishVersion": 5,
+      "bestLayoutVersion": 5,
+      "lockedElements": [
+        "Compact ~10-foot galley length (anchor strictly to 3D CAD geometry on any layout rebuild)",
+        "ALL cabinets in matte terracotta-red Fenix Rosso Jaipur",
+        "Left wall: full-height floor-to-ceiling cabinets cleanly up to dog crate (no drawer, no dog bowls); dog crate ends cleanly right at exterior door frame (no narrow tall tower next to door)",
+        "Straight-ahead kitchen doorway has swinging saloon doors",
+        "Right wall: 30\" fridge, 12'x2' glass-block ribbon, two open floating shelves before starting upper cabinets"
+      ]
+    },
+    "int-adu": {
+      "roomId": "adu-living",
+      "narrowSpace": false,
+      "recommendedFov": 56,
+      "bestFinishVersion": 4,
+      "bestLayoutVersion": 4,
+      "lockedElements": [
+        "All kitchen upper and lower cabinets in matte black Fenix Nero Ingo",
+        "Backsplash: TileBar Zeal Ogassian 3D 6\" hex metallic porcelain tile",
+        "Dishwasher on near/right side of sink; short white return wing wall capping near end of cabinets",
+        "Front entry door NOT visible on right wall; no interior brick column; no extra narrow window right of patio doors",
+        "Right-most glass patio panel is hinged door to backyard",
+        "Arched bar niche lower cabinets in matte Fenix Rosso Jaipur",
+        "Ambient Bamboo in Chesapeake rich dark-brown floors"
+      ]
+    }
+  }
+}

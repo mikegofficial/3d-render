@@ -649,6 +649,7 @@ window.addEventListener("keydown", (e) => {
       else closeLightbox();
     } else if (k === "arrowleft") stepLightbox(-1);
     else if (k === "arrowright") stepLightbox(1);
+    else if (k === "h") setPinsVisible(!showPins);
     return;
   }
   if (gm && gm.classList.contains("open")) {
@@ -859,17 +860,91 @@ function bindUI() {
     jumpToRoomFromRender(item.roomId);
   });
 
+  document.getElementById("lb-pins-toggle-btn")?.addEventListener("click", () => setPinsVisible(!showPins));
+  document.getElementById("lb-mob-pins-btn")?.addEventListener("click", () => setPinsVisible(!showPins));
+
   document.getElementById("lb-pin-mode-btn")?.addEventListener("click", () => setPinMode(!pinMode));
+  document.getElementById("lb-mob-pin-mode-btn")?.addEventListener("click", () => {
+    setCommentsDrawerOpen(false);
+    setPinMode(!pinMode);
+  });
   document.getElementById("lb-pin-banner-done")?.addEventListener("click", () => setPinMode(false));
-  document.getElementById("lb-general-drop-pin")?.addEventListener("click", () => setPinMode(true));
+  document.getElementById("lb-general-drop-pin")?.addEventListener("click", () => {
+    if (window.innerWidth <= 900) setCommentsDrawerOpen(false);
+    setPinMode(true);
+  });
 
   document.getElementById("lb-comments-toggle")?.addEventListener("click", () => {
     const drawer = document.getElementById("lb-comments-drawer");
     if (!drawer) return;
-    const willOpen = drawer.classList.contains("collapsed");
-    drawer.classList.toggle("collapsed", !willOpen);
-    document.getElementById("lb-comments-toggle")?.classList.toggle("active", willOpen);
+    setCommentsDrawerOpen(drawer.classList.contains("collapsed"));
   });
+  document.getElementById("lb-mob-comments-btn")?.addEventListener("click", () => {
+    const drawer = document.getElementById("lb-comments-drawer");
+    if (!drawer) return;
+    setCommentsDrawerOpen(drawer.classList.contains("collapsed"));
+  });
+  document.getElementById("lb-drawer-backdrop")?.addEventListener("click", () => setCommentsDrawerOpen(false));
+  document.getElementById("lb-drawer-close-btn")?.addEventListener("click", () => setCommentsDrawerOpen(false));
+
+  document.getElementById("lb-mob-compare-btn")?.addEventListener("click", () => {
+    setCommentsDrawerOpen(false);
+    setCompareMode(!compareMode);
+  });
+
+  // Optional feedback intent chips (Layout / Finish / Keep Look)
+  document.querySelectorAll(".lb-intent-chips").forEach((groupEl) => {
+    const group = groupEl.dataset.intentGroup;
+    groupEl.querySelectorAll(".lb-intent-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const val = chip.dataset.intent || "";
+        const isAlreadyActive = chip.classList.contains("active");
+        groupEl.querySelectorAll(".lb-intent-chip").forEach((c) => c.classList.remove("active"));
+        const nextVal = isAlreadyActive ? "" : val;
+        if (!isAlreadyActive) chip.classList.add("active");
+        if (group === "pin") pinIntent = nextVal;
+        else generalIntent = nextVal;
+      });
+    });
+  });
+
+  // Compare Any Two Versions dropdowns
+  document.getElementById("lb-compare-left-select")?.addEventListener("change", (e) => {
+    compareLeftVer = parseInt(e.target.value, 10);
+    updateCompareView();
+  });
+  document.getElementById("lb-compare-right-select")?.addEventListener("change", (e) => {
+    compareRightVer = parseInt(e.target.value, 10);
+    activeVersionNum = compareRightVer;
+    updateCompareView();
+  });
+
+  // Horizontal swipe between renders on touch devices (when not comparing or dropping a pin)
+  const lbCanvas = document.getElementById("lb-canvas-area");
+  let touchStartX = null;
+  let touchStartY = null;
+  lbCanvas?.addEventListener("touchstart", (e) => {
+    if (compareMode || pinMode || e.touches.length !== 1) {
+      touchStartX = null;
+      return;
+    }
+    if (e.target.closest(".lb-version-bar, .lb-pin-composer, .lb-pin-marker, button, select")) {
+      touchStartX = null;
+      return;
+    }
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+  lbCanvas?.addEventListener("touchend", (e) => {
+    if (touchStartX === null || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    touchStartY = null;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 48) {
+      stepLightbox(dx < 0 ? 1 : -1);
+    }
+  }, { passive: true });
 
   // Drop pin on render image click when Pin Mode is active
   const lbStage = document.getElementById("lb-image-stage");
@@ -984,10 +1059,15 @@ let activeLightboxList = [];
 let activeLightboxIdx = 0;
 let activeVersionNum = null;
 let compareMode = false;
+let compareLeftVer = null;
+let compareRightVer = null;
 let compareSplitPct = 50;
 let activeCommentId = null;
+let showPins = true;
 let pinMode = false;
 let draftPin = null; // { x, y }
+let pinIntent = "";
+let generalIntent = "";
 let navDepth = 0;
 let currentNav = {
   view: "3d", // "3d" | "gallery" | "render"
@@ -1174,10 +1254,113 @@ function closeGalleryModal() {
   replaceNavState({ view: "3d", renderId: null, version: null });
 }
 
+function setCommentsDrawerOpen(open) {
+  const drawer = document.getElementById("lb-comments-drawer");
+  const backdrop = document.getElementById("lb-drawer-backdrop");
+  if (!drawer) return;
+  const isOpen = Boolean(open);
+  drawer.classList.toggle("collapsed", !isOpen);
+  document.getElementById("lb-comments-toggle")?.classList.toggle("active", isOpen);
+  document.getElementById("lb-mob-comments-btn")?.classList.toggle("active", isOpen);
+  backdrop?.classList.toggle("visible", isOpen && window.innerWidth <= 900);
+}
+
+function syncPinsVisibilityUI() {
+  const layer = document.getElementById("lb-pins-layer");
+  const effectiveVisible = showPins && !compareMode;
+  layer?.classList.toggle("pins-hidden", !effectiveVisible);
+
+  const deskBtn = document.getElementById("lb-pins-toggle-btn");
+  const deskLbl = document.getElementById("lb-pins-state-lbl");
+  if (deskBtn) {
+    deskBtn.classList.toggle("active", showPins);
+    deskBtn.setAttribute("aria-pressed", showPins ? "true" : "false");
+  }
+  if (deskLbl) deskLbl.textContent = showPins ? "On" : "Off";
+
+  const mobBtn = document.getElementById("lb-mob-pins-btn");
+  const mobLbl = document.getElementById("lb-mob-pins-lbl");
+  if (mobBtn) {
+    mobBtn.classList.toggle("active", showPins);
+    mobBtn.setAttribute("aria-pressed", showPins ? "true" : "false");
+  }
+  if (mobLbl) mobLbl.textContent = showPins ? "Pins On" : "Pins Off";
+}
+
+function setPinsVisible(on) {
+  showPins = Boolean(on);
+  syncPinsVisibilityUI();
+}
+
+function resetIntentChips(group) {
+  if (group === "pin") pinIntent = "";
+  else generalIntent = "";
+  document.querySelectorAll(`.lb-intent-chips[data-intent-group="${group}"] .lb-intent-chip`).forEach((c) => {
+    c.classList.remove("active");
+  });
+}
+
+function formatCommentWithMeta(rawBody, intent) {
+  const clean = String(rawBody || "").trim();
+  if (!clean) return "";
+  // Don't double-tag if author already typed a [vN] prefix
+  if (/^\[v\d+/i.test(clean)) return clean;
+  const item = getActiveLightboxItem();
+  const versions = getRenderVersions(item);
+  const parts = [];
+  if (versions.length > 1 && activeVersionNum) parts.push(`v${activeVersionNum}`);
+  if (intent) parts.push(intent);
+  return parts.length ? `[${parts.join(" · ")}] ${clean}` : clean;
+}
+
+function parseCommentMeta(rawBody) {
+  const str = String(rawBody || "");
+  const m = str.match(/^\[(v\d+)(?:\s*[·•|-]\s*([^\]]+))?\]\s*/i);
+  if (m) {
+    return {
+      versionTag: m[1].toLowerCase(),
+      intentTag: m[2] ? m[2].trim() : "",
+      text: str.slice(m[0].length),
+    };
+  }
+  const mIntent = str.match(/^\[(Layout|Finish|Keep Look)\]\s*/i);
+  if (mIntent) {
+    return {
+      versionTag: "",
+      intentTag: mIntent[1],
+      text: str.slice(mIntent[0].length),
+    };
+  }
+  return { versionTag: "", intentTag: "", text: str };
+}
+
 function updateCompareSplit(pct) {
   compareSplitPct = pct;
   const overlay = document.getElementById("lb-compare-overlay");
   if (overlay) overlay.style.setProperty("--split", `${pct.toFixed(2)}%`);
+}
+
+function updateCompareView() {
+  const item = getActiveLightboxItem();
+  const versions = getRenderVersions(item);
+  if (versions.length < 2) return;
+
+  const leftVer = versions.find((v) => v.version === compareLeftVer) || versions[0];
+  const rightVer = versions.find((v) => v.version === compareRightVer) || versions[versions.length - 1];
+  compareLeftVer = leftVer.version;
+  compareRightVer = rightVer.version;
+
+  document.getElementById("lightbox-img").src = rightVer.image;
+  document.getElementById("lb-compare-before-img").src = leftVer.image;
+  document.getElementById("lb-compare-left-tag").textContent = leftVer.label || `v${leftVer.version}`;
+  document.getElementById("lb-compare-right-tag").textContent = rightVer.label || `v${rightVer.version}`;
+
+  const leftSel = document.getElementById("lb-compare-left-select");
+  const rightSel = document.getElementById("lb-compare-right-select");
+  if (leftSel) leftSel.value = String(leftVer.version);
+  if (rightSel) rightSel.value = String(rightVer.version);
+
+  document.getElementById("lightbox-caption").textContent = `Comparing ${leftVer.label} vs ${rightVer.label}`;
 }
 
 function setCompareMode(on) {
@@ -1187,44 +1370,80 @@ function setCompareMode(on) {
   compareMode = Boolean(on && canCompare);
 
   const btn = document.getElementById("lb-compare-btn");
+  const mobBtn = document.getElementById("lb-mob-compare-btn");
   const overlay = document.getElementById("lb-compare-overlay");
+  const pickers = document.getElementById("lb-compare-pickers");
+  const pillsEl = document.getElementById("lb-version-pills");
+
   btn?.classList.toggle("active", compareMode);
+  mobBtn?.classList.toggle("compare-active", compareMode);
+  if (pickers) pickers.style.display = compareMode ? "inline-flex" : "none";
+  if (pillsEl) pillsEl.style.display = compareMode ? "none" : "inline-flex";
 
   if (compareMode) {
     if (pinMode) setPinMode(false);
-    const v1 = versions[0];
-    // Compare v1 (left) against active version if > 1, else latest version
-    let rightVer = versions.find((v) => v.version === activeVersionNum && v.version > 1) || versions[versions.length - 1];
+    // Default Right to active version (if > 1) or latest; Left to previous version (or v1)
+    const rightVer = versions.find((v) => v.version === activeVersionNum && v.version > 1) || versions[versions.length - 1];
+    const rightIdx = versions.findIndex((v) => v.version === rightVer.version);
+    const leftVer = versions[Math.max(0, rightIdx - 1)] || versions[0];
+    compareLeftVer = leftVer.version;
+    compareRightVer = rightVer.version;
     activeVersionNum = rightVer.version;
-    document.getElementById("lightbox-img").src = rightVer.image;
-    document.getElementById("lb-compare-before-img").src = v1.image;
-    document.getElementById("lb-compare-left-tag").textContent = v1.label || "v1 · Original";
-    document.getElementById("lb-compare-right-tag").textContent = rightVer.label || `v${rightVer.version}`;
+
+    // Populate Left/Right version selectors
+    const optsHtml = versions
+      .map((v) => `<option value="${v.version}">v${v.version}${v.version === 1 ? " (Orig)" : ""}</option>`)
+      .join("");
+    const leftSel = document.getElementById("lb-compare-left-select");
+    const rightSel = document.getElementById("lb-compare-right-select");
+    if (leftSel) leftSel.innerHTML = optsHtml;
+    if (rightSel) rightSel.innerHTML = optsHtml;
+
+    updateCompareView();
     updateCompareSplit(50);
     if (overlay) overlay.style.display = "block";
     renderVersionBar();
-  } else if (overlay) {
-    overlay.style.display = "none";
+  } else {
+    if (overlay) overlay.style.display = "none";
+    const picked = versions.find((v) => v.version === activeVersionNum) || versions[versions.length - 1];
+    if (picked) {
+      document.getElementById("lightbox-img").src = picked.image;
+      const caption = versions.length > 1
+        ? `${picked.label}${picked.notes ? " — " + picked.notes : ""}`
+        : (item?.subtitle || "");
+      document.getElementById("lightbox-caption").textContent = caption;
+    }
+    renderVersionBar();
   }
+
+  // Auto-hide pins during compare, restore user's showPins preference when exiting
+  syncPinsVisibilityUI();
 }
 
 function renderVersionBar() {
   const item = getActiveLightboxItem();
   const bar = document.getElementById("lb-version-bar");
   const pillsEl = document.getElementById("lb-version-pills");
+  const mobCompareBtn = document.getElementById("lb-mob-compare-btn");
   if (!bar || !pillsEl) return;
 
   const versions = getRenderVersions(item);
+  if (mobCompareBtn) mobCompareBtn.disabled = versions.length <= 1;
+
   if (versions.length <= 1) {
     bar.style.display = "none";
     return;
   }
 
   bar.style.display = "inline-flex";
+  const isCompact = window.innerWidth <= 640 && versions.length >= 4;
   pillsEl.innerHTML = versions
     .map((v) => {
       const active = v.version === activeVersionNum && !compareMode;
-      return `<button type="button" class="lb-ver-pill${active ? " active" : ""}" data-ver-num="${v.version}" title="${window.HouseComments ? window.HouseComments.escapeHtml(v.notes || v.label) : ""}">${window.HouseComments ? window.HouseComments.escapeHtml(v.label) : v.label}</button>`;
+      const rawLabel = isCompact ? `v${v.version}` : v.label;
+      const safeLabel = window.HouseComments ? window.HouseComments.escapeHtml(rawLabel) : rawLabel;
+      const safeTitle = window.HouseComments ? window.HouseComments.escapeHtml(v.notes || v.label) : "";
+      return `<button type="button" class="lb-ver-pill${active ? " active" : ""}" data-ver-num="${v.version}" title="${safeTitle}">${safeLabel}</button>`;
     })
     .join("");
 
@@ -1235,6 +1454,7 @@ function renderVersionBar() {
   });
 
   document.getElementById("lb-compare-btn")?.classList.toggle("active", compareMode);
+  document.getElementById("lb-mob-compare-btn")?.classList.toggle("compare-active", compareMode);
 }
 
 function setActiveRenderVersion(verNum, opts = {}) {
@@ -1282,10 +1502,22 @@ function openLightboxAt(idx, list, opts = {}) {
 
   const backBtn = document.getElementById("lb-back-btn");
   if (backBtn) {
-    backBtn.textContent = opts.fromGallery === false ? "← Back to 3D Plan" : "← Back to 2D Renders";
+    const isMob = window.innerWidth <= 900;
+    backBtn.textContent = opts.fromGallery === false
+      ? (isMob ? "← 3D" : "← Back to 3D Plan")
+      : (isMob ? "← All" : "← Back to 2D Renders");
   }
 
   document.getElementById("lightbox")?.classList.add("open");
+
+  // On mobile phones, start comments collapsed so the photo fills the screen cleanly
+  if (window.innerWidth <= 900) {
+    setCommentsDrawerOpen(false);
+  } else {
+    setCommentsDrawerOpen(true);
+  }
+
+  syncPinsVisibilityUI();
   renderVersionBar();
   renderLightboxComments();
 
@@ -1318,6 +1550,7 @@ function backFromLightbox() {
   setCompareMode(false);
   setPinMode(false);
   cancelDraftPin();
+  setCommentsDrawerOpen(false);
   if (navDepth > 0 && currentNav.view === "render") {
     window.history.back();
     return;
@@ -1335,15 +1568,15 @@ function closeLightbox() {
 function setPinMode(on) {
   const HC = window.HouseComments;
   if (on && HC && HC.store.requirePasscode && !HC.store.unlocked) {
-    const drawer = document.getElementById("lb-comments-drawer");
-    drawer?.classList.remove("collapsed");
-    document.getElementById("lb-comments-toggle")?.classList.add("active");
+    setCommentsDrawerOpen(true);
     document.getElementById("lb-passcode-input")?.focus();
     return;
   }
   if (on && compareMode) setCompareMode(false);
+  if (on && !showPins) setPinsVisible(true);
   pinMode = Boolean(on);
   document.getElementById("lb-pin-mode-btn")?.classList.toggle("active", pinMode);
+  document.getElementById("lb-mob-pin-mode-btn")?.classList.toggle("active", pinMode);
   document.getElementById("lb-pin-banner")?.classList.toggle("visible", pinMode);
   document.getElementById("lb-image-stage")?.classList.toggle("pin-mode", pinMode);
   if (!pinMode) cancelDraftPin();
@@ -1355,10 +1588,14 @@ function openDraftPin(xPct, yPct) {
   const comp = document.getElementById("lb-pin-composer");
   const txt = document.getElementById("lb-composer-text");
   const auth = document.getElementById("lb-composer-author");
+  const lbl = document.getElementById("lb-composer-label");
   if (!comp) return;
+  const item = getActiveLightboxItem();
+  const versions = getRenderVersions(item);
+  if (lbl) lbl.textContent = versions.length > 1 && activeVersionNum ? `New Pin on v${activeVersionNum}` : "New Pin Comment";
   if (auth && window.HouseComments) auth.textContent = `as ${window.HouseComments.getAuthor()}`;
   comp.style.display = "block";
-  // Place composer safely inside stage bounds
+  // Place composer safely inside stage bounds on desktop (mobile CSS docks it at bottom)
   const leftPct = xPct > 62 ? Math.max(4, xPct - 34) : Math.min(66, xPct + 2);
   const topPct = yPct > 68 ? Math.max(4, yPct - 34) : Math.min(68, yPct + 2);
   comp.style.left = `${leftPct}%`;
@@ -1371,6 +1608,7 @@ function openDraftPin(xPct, yPct) {
 
 function cancelDraftPin() {
   draftPin = null;
+  resetIntentChips("pin");
   const comp = document.getElementById("lb-pin-composer");
   if (comp) comp.style.display = "none";
   renderLightboxPins();
@@ -1380,8 +1618,9 @@ async function submitDraftPin() {
   const item = getActiveLightboxItem();
   const txt = document.getElementById("lb-composer-text");
   if (!item || !draftPin || !txt || !window.HouseComments) return;
-  const body = txt.value.trim();
-  if (!body) return;
+  const rawBody = txt.value.trim();
+  if (!rawBody) return;
+  const body = formatCommentWithMeta(rawBody, pinIntent);
   const res = await window.HouseComments.create({
     target: item.id,
     targetLabel: `${item.badge} · ${item.title}`,
@@ -1393,10 +1632,9 @@ async function submitDraftPin() {
     activeCommentId = res.comment?.id || null;
     setPinMode(false);
     cancelDraftPin();
-    // Ensure drawer is visible so user sees their posted comment
-    const drawer = document.getElementById("lb-comments-drawer");
-    drawer?.classList.remove("collapsed");
-    document.getElementById("lb-comments-toggle")?.classList.add("active");
+    if (window.innerWidth > 900) {
+      setCommentsDrawerOpen(true);
+    }
   }
 }
 
@@ -1404,8 +1642,9 @@ async function submitGeneralNote() {
   const item = getActiveLightboxItem();
   const inp = document.getElementById("lb-general-input");
   if (!item || !inp || !window.HouseComments) return;
-  const body = inp.value.trim();
-  if (!body) return;
+  const rawBody = inp.value.trim();
+  if (!rawBody) return;
+  const body = formatCommentWithMeta(rawBody, generalIntent);
   const res = await window.HouseComments.create({
     target: item.id,
     targetLabel: `${item.badge} · ${item.title}`,
@@ -1415,6 +1654,7 @@ async function submitGeneralNote() {
   });
   if (res.ok) {
     inp.value = "";
+    resetIntentChips("general");
     activeCommentId = res.comment?.id || null;
   }
 }
@@ -1448,14 +1688,13 @@ function renderLightboxPins() {
     parts.push(`<div class="lb-pin-marker draft" style="left:${draftPin.x}%;top:${draftPin.y}%">+</div>`);
   }
   layer.innerHTML = parts.join("");
+  syncPinsVisibilityUI();
 
   layer.querySelectorAll("[data-pin-id]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
       activeCommentId = btn.dataset.pinId;
-      const drawer = document.getElementById("lb-comments-drawer");
-      drawer?.classList.remove("collapsed");
-      document.getElementById("lb-comments-toggle")?.classList.add("active");
+      setCommentsDrawerOpen(true);
       renderLightboxComments();
       const card = document.querySelector(`.lb-thread-card[data-thread-id="${CSS.escape(activeCommentId)}"]`);
       card?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1489,6 +1728,7 @@ function renderLightboxComments() {
   const listEl = document.getElementById("lb-comments-list");
   const generalForm = document.getElementById("lb-general-form");
   const countPill = document.getElementById("lb-comments-count");
+  const mobCountPill = document.getElementById("lb-mob-comments-count");
   const errEl = document.getElementById("lb-passcode-error");
 
   if (gate) gate.style.display = needsUnlock ? "block" : "none";
@@ -1500,18 +1740,20 @@ function renderLightboxComments() {
   if (needsUnlock || !item) {
     if (listEl) listEl.innerHTML = "";
     if (countPill) countPill.textContent = "0";
+    if (mobCountPill) mobCountPill.textContent = "0";
     return;
   }
 
   const threads = HC.getThreads(item.id);
   const openCount = threads.filter((t) => !t.resolved).length;
   if (countPill) countPill.textContent = String(openCount);
+  if (mobCountPill) mobCountPill.textContent = String(openCount);
 
   if (!threads.length) {
     listEl.innerHTML = `
       <div class="lb-empty-comments">
         No feedback on this render yet.<br/>
-        Click <strong>📍 Drop Pin</strong> to point at a specific fixture, finish, or lighting detail — or write a general note below.
+        Tap <strong>📍 Drop Pin</strong> to point at a specific fixture, finish, or lighting detail — or write a general note below.
       </div>`;
     return;
   }
@@ -1519,6 +1761,10 @@ function renderLightboxComments() {
   listEl.innerHTML = threads
     .map((t) => {
       const hasPin = t.x !== null && t.y !== null && t.x !== undefined && t.y !== undefined;
+      const meta = parseCommentMeta(t.body);
+      const tagsHtml = (meta.versionTag || meta.intentTag)
+        ? `<div class="lb-comment-tags">${meta.versionTag ? `<span class="lb-ver-tag">${HC.escapeHtml(meta.versionTag)}</span>` : ""}${meta.intentTag ? `<span class="lb-intent-tag">${HC.escapeHtml(meta.intentTag)}</span>` : ""}</div>`
+        : "";
       const repliesHtml = t.replies.length
         ? `<div class="lb-replies-list">${t.replies
             .map((r) => `<div class="lb-reply-item"><strong>${HC.escapeHtml(r.author)}</strong>${HC.escapeHtml(r.body)}</div>`)
@@ -1533,7 +1779,8 @@ function renderLightboxComments() {
             </div>
             <span class="lb-thread-time">${HC.escapeHtml(HC.formatTime(t.created_at))}</span>
           </div>
-          <div class="lb-thread-body">${HC.escapeHtml(t.body)}</div>
+          ${tagsHtml}
+          <div class="lb-thread-body">${HC.escapeHtml(meta.text)}</div>
           ${repliesHtml}
           <div class="lb-thread-actions">
             <button type="button" class="lb-link-btn" data-reply-toggle="${HC.escapeHtml(t.id)}">Reply</button>
@@ -1733,6 +1980,13 @@ function projectTagList(list, enabled, maxWalkDist) {
 
 function animate() {
   requestAnimationFrame(animate);
+  // Pause 3D WebGL work while full-screen 2D Lightbox or Gallery covers the viewport (big mobile battery & smoothness win)
+  const lbOpen = document.getElementById("lightbox")?.classList.contains("open");
+  const galOpen = document.getElementById("gallery-modal")?.classList.contains("open");
+  if (lbOpen || galOpen) {
+    clock.getDelta();
+    return;
+  }
   const dt = Math.min(clock.getDelta(), 0.05);
   const now = performance.now();
 
@@ -1777,8 +2031,16 @@ const initRoom = urlParams.get("room") || "laundry";
 const initWalk = urlParams.get("walk") === "1";
 const initFloor = urlParams.get("floor");
 const initWall = urlParams.get("wall");
+const initClean = urlParams.get("clean") === "1";
+const initFov = parseFloat(urlParams.get("fov") || "");
 if (urlParams.get("furniture") === "0") {
   setFurnitureVisible(false);
+}
+if (initClean) {
+  document.body.classList.add("clean-capture");
+  state.showRooms = false;
+  state.showDoors = false;
+  state.showWindows = false;
 }
 
 if (initWalk) {
@@ -1787,6 +2049,13 @@ if (initWalk) {
   const rm = allRooms.find((r) => r.id === initRoom) || allRooms[0];
   camera.position.set(...rm.eyePos);
   controls.target.set(...makeWalkTargetFromLook(rm.eyePos, rm.eyeLook));
+  if (Number.isFinite(initFov) && initFov >= 30 && initFov <= 95) {
+    camera.fov = initFov;
+    camera.updateProjectionMatrix();
+  } else if (initClean) {
+    camera.fov = 56;
+    camera.updateProjectionMatrix();
+  }
 } else if (initFloor === "first") {
   setWallPercent(initWall ? parseInt(initWall, 10) : 50);
   applyCutawayMode("first");
@@ -1846,8 +2115,29 @@ window.__APP_3D__ = {
   stepInsideRoom,
   openGalleryModal,
   openLightboxAt,
+  setPinsVisible,
+  setCompareMode,
   camera,
   controls,
 };
 
-animate();
+window.__CAPTURE_PNG__ = () => {
+  controls.update();
+  camBounceLight.position.copy(camera.position);
+  camBounceLight.intensity = state.viewMode === "interior" ? 1.35 : 0.0;
+  renderer.render(scene, camera);
+  return renderer.domElement.toDataURL("image/png");
+};
+
+if (initClean) {
+  controls.update();
+  camBounceLight.position.copy(camera.position);
+  camBounceLight.intensity = state.viewMode === "interior" ? 1.35 : 0.0;
+  renderer.render(scene, camera);
+  window.__SCENE_READY__ = true;
+} else {
+  animate();
+  requestAnimationFrame(() => {
+    window.__SCENE_READY__ = true;
+  });
+}
