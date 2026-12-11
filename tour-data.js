@@ -133,7 +133,7 @@ window.ROOM_DESIGN_NOTES = {
   "bath-2": {
     "kicker": "2ND FLOOR · BATH 2 (A2.1 / DOOR 201)",
     "title": "Upstairs Bath 2 & Closet 202",
-    "image": "assets/revisions/int-game-bath-v3.jpg",
+    "image": "assets/revisions/int-game-bath-v4.jpg",
     "imageTag": "A5.2 · Frameless Glass Shower w/ Bijoux Black Terrazzo Walls, Clerestory R & Closet 202",
     "dims": [
       {
@@ -158,7 +158,7 @@ window.ROOM_DESIGN_NOTES = {
   "game-room": {
     "kicker": "2ND FLOOR · NORTH LOUNGE (A2.1 / DOOR 200)",
     "title": "Upstairs Game Room",
-    "image": "assets/revisions/int-game-room-v4.jpg",
+    "image": "assets/revisions/int-game-room-v5.jpg",
     "imageTag": "A2.1 · Closed NW TV Corner, Dual Workstation, Door 200 & Ambient Chesapeake Bamboo",
     "dims": [
       {
@@ -231,7 +231,7 @@ window.ROOM_DESIGN_NOTES = {
   "reading-nook": {
     "kicker": "1ST FLOOR · NE PARLOR (A2.0 / A5.1)",
     "title": "Reading Nook",
-    "image": "assets/revisions/int-reading-v6.jpg",
+    "image": "assets/revisions/int-reading-v7.jpg",
     "imageTag": "A5.1 · Left Glass-Block Flush to FP Wall, Full-Height to Ceiling & Curved NE Shelving",
     "dims": [
       {
@@ -353,7 +353,7 @@ window.ROOM_DESIGN_NOTES = {
   "kitchen": {
     "kicker": "1ST FLOOR · KITCHEN (A2.0 / A5.0)",
     "title": "Kitchen & 10'-4\" Island",
-    "image": "assets/revisions/int-kitchen-v3.jpg",
+    "image": "assets/revisions/int-kitchen-v4.jpg",
     "imageTag": "A5.0 · Coffee Bar Left of Fridge, Fenix Nero Ingo Drawers, Walnut Wet-Bar Uppers & Tambour Island",
     "dims": [
       {
@@ -758,8 +758,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A2.1",
     "title": "Upstairs Game Room",
-    "subtitle": "Matching vertical slot windows flanking TV, back-left & back-right corner windows, organic 3D wave walls & dark Ambient Chesapeake bamboo",
-    "image": "assets/revisions/int-game-room-v4.jpg",
+    "subtitle": "Wall-to-wall matte Fenix Nero Ingo cabinetry spanning entire TV wall, corner slot windows, organic 3D wave walls & dark Chesapeake bamboo",
+    "image": "assets/revisions/int-game-room-v5.jpg",
     "roomId": "game-room",
     "versions": [
       {
@@ -789,6 +789,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-game-room-v4.jpg",
         "notes": "Matched left TV window to narrow vertical slot, moved back windows to back-left corner and back-right corner at end of desk, and updated flooring to rich dark Ambient Chesapeake bamboo (Kelsey's request)"
+      },
+      {
+        "version": 5,
+        "label": "v5 · Full-Wall Fenix Nero Ingo Media Cabinetry",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-game-room-v5.jpg",
+        "notes": "Extended the media cabinetry in matte black Fenix Nero Ingo to span the entire length of the left TV wall (Kelsey's request)"
       }
     ]
   },
@@ -797,8 +804,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "second",
     "badge": "2ND FL · A5.2",
     "title": "Game Bath (Bath 2)",
-    "subtitle": "Full-width clerestory window R across shower, Fenix Viola Orissa vanity, frameless clear glass & Bijoux Black terrazzo shower walls",
-    "image": "assets/revisions/int-game-bath-v3.jpg",
+    "subtitle": "Tonester Midnight Vendetta limewash walls, Fenix Viola Orissa vanity, full-width clerestory window R & Bijoux Black terrazzo shower walls",
+    "image": "assets/revisions/int-game-bath-v4.jpg",
     "roomId": "bath-2",
     "versions": [
       {
@@ -821,6 +828,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-game-bath-v3.jpg",
         "notes": "Widened clerestory window R to span the entire shower width and updated vanity cabinets to matte Fenix Viola Orissa (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · Tonester Midnight Vendetta Limewash Walls",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-game-bath-v4.jpg",
+        "notes": "Updated bathroom walls to Tonester Paints Midnight Vendetta MobWash limewash paired with Fenix Viola Orissa vanity and Bijoux Black terrazzo shower walls (Kelsey's request)"
       }
     ]
   },
@@ -854,8 +868,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Reading Nook",
-    "subtitle": "Cozy narrow ~7' parlor w/ closely spaced flush-to-ceiling glass-block windows, damask wallpaper on both walls, bench stopping at floor-to-ceiling bookshelves",
-    "image": "assets/revisions/int-reading-v6.jpg",
+    "subtitle": "Both flush-to-ceiling windows strictly 2 blocks wide, cantilevered floating bench revealing glass blocks underneath & full-length right walnut bookshelf",
+    "image": "assets/revisions/int-reading-v7.jpg",
     "roomId": "reading-nook",
     "versions": [
       {
@@ -899,6 +913,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-reading-v6.jpg",
         "notes": "Narrowed the entire reading nook significantly with much less space between the two flush-to-ceiling glass-block windows while keeping the left window tight against the damask fireplace wall and floor-to-ceiling curved bookshelves (Kelsey's request)"
+      },
+      {
+        "version": 7,
+        "label": "v7 · Both Windows 2-Block Wide, Floating Bench & Full-Length Bookshelf",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-reading-v7.jpg",
+        "notes": "Narrowed left window to strictly 2 glass blocks wide, made the window bench floating so glass blocks show underneath, and extended the right-wall walnut bookshelves all the way down the wall (Kelsey's request)"
       }
     ]
   },
@@ -1084,8 +1105,8 @@ window.RENDER_GALLERY_ITEMS = [
     "category": "first",
     "badge": "1ST FL · A5.1",
     "title": "Kitchen & Avocatus Quartzite Island",
-    "subtitle": "Solid walnut linear up/down island pendant, under-counter ice maker left of bar sink, coffee bar, walnut wet-bar uppers & Chesapeake bamboo",
-    "image": "assets/revisions/int-kitchen-v3.jpg",
+    "subtitle": "TileBar Terrapin polished metal honeycomb backsplash, fluted walnut TV wall paneling, walnut linear island pendant & Chesapeake bamboo",
+    "image": "assets/revisions/int-kitchen-v4.jpg",
     "roomId": "kitchen",
     "versions": [
       {
@@ -1108,6 +1129,13 @@ window.RENDER_GALLERY_ITEMS = [
         "date": "2026-12-10",
         "image": "assets/revisions/int-kitchen-v3.jpg",
         "notes": "Replaced island light with solid walnut linear up/down wood suspension pendant and added under-counter ice maker to the left of the bar sink (Kelsey's request)"
+      },
+      {
+        "version": 4,
+        "label": "v4 · TileBar Terrapin Metallic Backsplash & Fluted Walnut TV Wall",
+        "date": "2026-12-10",
+        "image": "assets/revisions/int-kitchen-v4.jpg",
+        "notes": "Updated wet-bar backsplash to TileBar Terrapin 2.75\"x3.5\" geometric polished metal mosaic tile and added vertical fluted walnut paneling behind the TV (Kelsey's request)"
       }
     ]
   },
